@@ -7183,9 +7183,16 @@ async function loadStudentPinsForClass(){
       const name=String(st.name||'').trim();
       const studentKey=await pinManagerSha256(schoolId+'|'+cls+'|'+pinManagerNormalizeName(name));
       const ref=firestoreDb.collection('student_access').doc(studentKey);
-      const snap=await ref.get();
-      const d=snap.exists?(snap.data()||{}):null;
-      const diagnostic = !d ? {ok:false,missing:true,issues:['لا يوجد سجل في student_access']} : {
+      let snap=null,readDenied=false;
+      try{snap=await ref.get();}
+      catch(readError){
+        const readCode=String(readError&&readError.code||'').toLowerCase();
+        const readMessage=String(readError&&readError.message||readError||'').toLowerCase();
+        if(readCode.includes('permission-denied')||readMessage.includes('missing or insufficient permissions')||readMessage.includes('permission_denied'))readDenied=true;
+        else throw readError;
+      }
+      const d=snap&&snap.exists?(snap.data()||{}):null;
+      const diagnostic = !d ? {ok:false,missing:!readDenied,issues:[readDenied?'تعذرت قراءة السجل بهذه الصلاحيات؛ ستتحقق قواعد Firestore من أي محاولة إنشاء':'لا يوجد سجل في student_access']} : {
         ok:true, missing:false, issues:[],
         studentKey: d.studentKey === studentKey,
         schoolId: String(d.schoolId||'') === String(schoolId),
