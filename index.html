@@ -8039,6 +8039,13 @@ function removeDuplicateLiveWorksheetButtons(){
 // the app dynamically updates many tables and modals, so rescanning the full DOM
 // after every mutation can lock the browser on slower managed devices.
 removeDuplicateLiveWorksheetButtons();
+// إعادة فحص واحدة فقط بعد اكتمال تحميل الصفحة لالتقاط أي زر مدير
+// أُضيف أثناء تحميل الملفات؛ دون MutationObserver أو فحص متكرر.
+if(document.readyState!=='complete'){
+ window.addEventListener('load',removeDuplicateLiveWorksheetButtons,{once:true});
+}else{
+ removeDuplicateLiveWorksheetButtons();
+}
 window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,openGrading,closeGrading,refreshGrading,loadGradingAnswers};
 })();
 </script>
