@@ -7094,6 +7094,33 @@ async function pinManagerSha256(value) {
 }
 function pinManagerNormalizeName(value){return String(value||'').trim().replace(/\s+/g,' ').toLowerCase();}
 function pinManagerSchoolId(){return (firebaseProfile&&firebaseProfile.schoolId)||'global';}
+function getStudentPinPermittedClasses(){
+  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true)return [];
+  if(firebaseProfile.role==='staff'){
+    const assigned=Array.isArray(firebaseProfile.classIds)?firebaseProfile.classIds.map(x=>String(x).trim()).filter(Boolean):[];
+    return assigned.filter(cls=>Object.prototype.hasOwnProperty.call(allClassesData||{},cls));
+  }
+  if(firebaseProfile.role==='admin'||firebaseProfile.role==='schoolAdmin'){
+    const managerClasses=typeof getManagerTeacherClasses==='function'?getManagerTeacherClasses():['السادس 2','السادس 4','السادس 6'];
+    return Array.from(new Set((managerClasses||[]).map(x=>String(x).trim()).filter(Boolean)));
+  }
+  return [];
+}
+function refreshStudentPinClassOptions(){
+  const select=document.getElementById('pinManagerClass');
+  if(!select)return;
+  const permitted=getStudentPinPermittedClasses();
+  const previous=select.value;
+  select.innerHTML='<option value="">-- اختر الصف --</option>';
+  permitted.forEach(cls=>{
+    const option=document.createElement('option');
+    option.value=cls;option.textContent=cls;select.appendChild(option);
+  });
+  if(previous&&permitted.includes(previous))select.value=previous;
+  else if(permitted.length)select.value=permitted[0];
+  const migrate=document.getElementById('pinManagerMigrateBtn');
+  if(migrate)migrate.style.display=(firebaseProfile&&['admin','schoolAdmin'].includes(firebaseProfile.role))?'inline-block':'none';
+}
 function installStudentPinManager(){
   const anchor=document.getElementById('homeworkResultsDropdown');
   if(!anchor||document.getElementById('studentPinManagerDropdown'))return;
@@ -7132,10 +7159,12 @@ function installStudentPinManager(){
 }
 function canManageStudentPins(){
   return !!(firebaseCurrentUser&&firebaseProfile&&firebaseProfile.active===true&&firebaseProfile.approved===true&&
-    (firebaseProfile.role==='admin'||firebaseProfile.role==='schoolAdmin'));
+    (firebaseProfile.role==='admin'||firebaseProfile.role==='schoolAdmin'||
+     (firebaseProfile.role==='staff'&&getStudentPinPermittedClasses().length>0)));
 }
 async function openStudentPinManager(){
-  if(!canManageStudentPins()){alert('إدارة الأرقام السرية متاحة للمدير فقط.');return;}
+  if(!canManageStudentPins()){alert('إدارة الأرقام السرية متاحة للمعلم المعتمد وللمدير، وفق الصفوف المصرح بها.');return;}
+  refreshStudentPinClassOptions();
   const m=document.getElementById('studentPinManagerModal');if(m)m.style.display='flex';
   await loadStudentPinsForClass();
 }
@@ -7144,6 +7173,7 @@ async function loadStudentPinsForClass(){
   const cls=document.getElementById('pinManagerClass').value;
   const body=document.getElementById('pinManagerBody'),status=document.getElementById('pinManagerStatus');
   if(!cls){status.textContent='اختر الصف أولاً.';body.innerHTML='';return;}
+  if(!getStudentPinPermittedClasses().includes(cls)){status.textContent='هذا الصف غير مصرح به لهذا الحساب.';body.innerHTML='';currentStudentPinRows=[];return;}
   const students=(allClassesData&&allClassesData[cls]&&Array.isArray(allClassesData[cls].students))?allClassesData[cls].students:[];
   if(!students.length){status.textContent='لا توجد أسماء طلاب محملة لهذا الصف في برنامج النقاط.';body.innerHTML='';currentStudentPinRows=[];return;}
   status.textContent='⏳ جارٍ تحميل الأرقام المحفوظة...';
@@ -7186,7 +7216,9 @@ function renderStudentPinRows(){
   }).join('');
 }
 async function generateMissingStudentPins(){
-  if(!canManageStudentPins())return;
+  if(!canManageStudentPins()){alert('ليس لديك صلاحية إنشاء الأرقام السرية.');return;}
+  const selectedClass=document.getElementById('pinManagerClass').value;
+  if(!getStudentPinPermittedClasses().includes(selectedClass)){alert('هذا الصف غير مصرح به لهذا الحساب.');return;}
   if(!currentStudentPinRows.length){await loadStudentPinsForClass();if(!currentStudentPinRows.length)return;}
   const btn=document.getElementById('pinManagerGenerateBtn');btn.disabled=true;btn.textContent='⏳ جارٍ الإنشاء...';
   try{
@@ -7300,7 +7332,11 @@ function printStudentPins(){
 }
 document.addEventListener('DOMContentLoaded',function(){
   installStudentPinManager();
-  const updatePinManagerVisibility=()=>{const a=document.getElementById('studentPinManagerDropdown');if(a){const next=canManageStudentPins()?'block':'none';if(a.style.display!==next)a.style.display=next;}};
+  const updatePinManagerVisibility=()=>{
+    const a=document.getElementById('studentPinManagerDropdown');
+    if(a){const next=canManageStudentPins()?'block':'none';if(a.style.display!==next)a.style.display=next;}
+    if(document.getElementById('studentPinManagerModal')&&canManageStudentPins())refreshStudentPinClassOptions();
+  };
   updatePinManagerVisibility();
   setInterval(updatePinManagerVisibility,15000);
 });
