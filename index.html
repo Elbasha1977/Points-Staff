@@ -586,11 +586,19 @@ body{overscroll-behavior-y:auto}
             </div>
 
             <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
-    <button id="lwsAnswersLaunchBtn" data-feature="liveWorksheets" class="btn" type="button"
-        onclick="POINTS_LWS.openGrading()" style="background:linear-gradient(135deg,#059669,#047857);min-width:240px;padding:13px 22px;font-size:16px;">
-        📚 إجابات الطلاب والتصحيح
-    </button>
-</div>
+                <button id="lwsLaunchBtn" data-feature="liveWorksheets" class="btn" type="button"
+                    onclick="POINTS_LWS.open()" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);min-width:220px;padding:13px 22px;font-size:16px;">
+                    📝 Live Worksheets
+                </button>
+                <button id="staffCertificateVerifyBtn" class="btn" type="button"
+                    onclick="openHomeworkCertificateVerifier()" style="background:linear-gradient(135deg,#9333ea,#db2777);min-width:220px;padding:13px 22px;font-size:16px;">
+                    🔎 التحقق من الشهادات
+                </button>
+                <button id="lwsAnswersLaunchBtn" data-feature="liveWorksheets" class="btn" type="button"
+                    onclick="POINTS_LWS.openGrading()" style="background:linear-gradient(135deg,#059669,#047857);min-width:240px;padding:13px 22px;font-size:16px;">
+                    📚 إجابات الطلاب والتصحيح
+                </button>
+            </div>
 
 <div class="row1">
                 <div class="dropdown">
@@ -1974,7 +1982,53 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '
+<!-- إزالة الأزرار المكررة أسفل الصفحة مع الإبقاء على الأزرار الأصلية أعلى الصفحة -->
+<script>
+(function () {
+  const keepIds = new Set(['lwsLaunchBtn', 'staffCertificateVerifyBtn']);
+  const labels = [
+    { test: /live\s*worksheets/i, modal: '#liveWorksheetsModal' },
+    { test: /التحقق\s+من\s+الشهادات/, modal: '#pointsHomeworkCertificateVerifier' }
+  ];
+
+  function clean(root) {
+    if (!root || root.nodeType !== 1) return;
+    const items = [];
+    if (root.matches && root.matches('button,a,[role="button"],[onclick]')) items.push(root);
+    if (root.querySelectorAll) items.push(...root.querySelectorAll('button,a,[role="button"],[onclick]'));
+
+    items.forEach(function (el) {
+      if (keepIds.has(el.id)) return;
+      if (labels.some(function (item) { return el.closest(item.modal); })) return;
+      const label = String(el.innerText || el.textContent || el.value || '').replace(/\s+/g, ' ').trim();
+      if (labels.some(function (item) { return item.test.test(label); })) el.remove();
+    });
+  }
+
+  function start() {
+    clean(document.body);
+    if (!document.body || window.__POINTS_DUPLICATE_BUTTON_CLEANER) return;
+    window.__POINTS_DUPLICATE_BUTTON_CLEANER = true;
+    const observer = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        record.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) clean(node);
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
+
+</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
