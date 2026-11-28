@@ -1982,53 +1982,7 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '
-<!-- إزالة الأزرار المكررة أسفل الصفحة مع الإبقاء على الأزرار الأصلية أعلى الصفحة -->
-<script>
-(function () {
-  const keepIds = new Set(['lwsLaunchBtn', 'staffCertificateVerifyBtn']);
-  const labels = [
-    { test: /live\s*worksheets/i, modal: '#liveWorksheetsModal' },
-    { test: /التحقق\s+من\s+الشهادات/, modal: '#pointsHomeworkCertificateVerifier' }
-  ];
-
-  function clean(root) {
-    if (!root || root.nodeType !== 1) return;
-    const items = [];
-    if (root.matches && root.matches('button,a,[role="button"],[onclick]')) items.push(root);
-    if (root.querySelectorAll) items.push(...root.querySelectorAll('button,a,[role="button"],[onclick]'));
-
-    items.forEach(function (el) {
-      if (keepIds.has(el.id)) return;
-      if (labels.some(function (item) { return el.closest(item.modal); })) return;
-      const label = String(el.innerText || el.textContent || el.value || '').replace(/\s+/g, ' ').trim();
-      if (labels.some(function (item) { return item.test.test(label); })) el.remove();
-    });
-  }
-
-  function start() {
-    clean(document.body);
-    if (!document.body || window.__POINTS_DUPLICATE_BUTTON_CLEANER) return;
-    window.__POINTS_DUPLICATE_BUTTON_CLEANER = true;
-    const observer = new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(function (node) {
-          if (node.nodeType === 1) clean(node);
-        });
-      });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start, { once: true });
-  } else {
-    start();
-  }
-})();
-</script>
-
-</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
@@ -6966,33 +6920,78 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
         
-        let html = '';
-        html += '<div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10001; display:flex; justify-content:center; align-items:center;">';
-        html += '<div style="background:white; border-radius:30px; padding:30px; max-width:800px; width:90%; max-height:92vh; overflow-y:auto; direction:rtl; position:relative;">';
-        html += '<button onclick="document.getElementById(\'tempAdminPanel\').remove();" style="position:absolute; top:15px; left:15px; background:#dc2626; color:white; border:none; width:40px; height:40px; border-radius:50%; font-size:20px; font-weight:bold; cursor:pointer; line-height:1;">✕</button>';
-        html += '<h2 style="color:#4338ca; text-align:center;">👨‍💼 لوحة المدير</h2>';
-        html += '<div style="background:#e0e7ff; padding:15px; border-radius:15px; margin-bottom:20px; text-align:center;">';
-        html += '<p>📧 ' + ADMIN_EMAIL + '</p>';
-        html += '<p style="font-size:12px; color:#666;">🔐 تم التحقق من حساب المدير عبر Firebase Authentication</p>';
-        html += '</div>';
-        html += '<h3>⏳ طلبات معلقة (' + pending.length + ')</h3>';
-        html += pendingHtml;
-        html += '<h3 style="margin-top:20px;">✅ المستخدمون (' + approvedUsers.length + ')</h3>';
-        html += '<div style="background:#f0fdf4; padding:15px; border-radius:15px; max-height:250px; overflow-y:auto;">';
-        html += approvedHtml;
-        html += '</div>';
-        html += '<h3 style="margin-top:20px;">📋 غير مصرح (' + unapprovedUsers.length + ')</h3>';
-        html += '<div style="background:#fef3c7; padding:15px; border-radius:15px; max-height:200px; overflow-y:auto;">';
-        html += unapprovedHtml;
-        html += '</div>';
-        html += '<button id="logoutAdminBtn" style="background:#e91e63; color:white; border:none; padding:12px 25px; border-radius:25px; margin-top:20px; width:100%; cursor:pointer;">🚪 خروج</button>';
-        html += '<button id="closeAdminBtn" style="background:#4338ca; color:white; border:none; padding:12px 25px; border-radius:25px; margin-top:10px; width:100%; cursor:pointer;">إغلاق</button>';
-        html += '</div></div>';
-        
+        // بناء لوحة المدير بعناصر DOM مباشرة بدل تجميع نافذة كاملة بسلاسل html متتابعة.
+        // هذا يمنع ظهور تعليمات html += كنص داخل نافذة الموظفين.
         const adminDiv = document.createElement('div');
         adminDiv.id = 'tempAdminPanel';
-        adminDiv.style.cssText='position:fixed;inset:clamp(4px,1.5vh,14px);z-index:99999;max-height:calc(100dvh - 2*clamp(4px,1.5vh,14px));overflow-y:auto;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(145deg,#ffffff,#f8fafc);border:1px solid #cbd5e1;border-radius:20px;padding:clamp(8px,1.5vw,18px);box-shadow:0 20px 60px rgba(15,23,42,.25);';
-        adminDiv.innerHTML = html;
+        adminDiv.style.cssText = 'position:fixed;inset:clamp(4px,1.5vh,14px);z-index:99999;max-height:calc(100dvh - 2*clamp(4px,1.5vh,14px));overflow-y:auto;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(145deg,#ffffff,#f8fafc);border:1px solid #cbd5e1;border-radius:20px;padding:clamp(8px,1.5vw,18px);box-shadow:0 20px 60px rgba(15,23,42,.25);';
+
+        const adminCard = document.createElement('div');
+        adminCard.style.cssText = 'background:white;border-radius:24px;padding:clamp(16px,3vw,30px);max-width:800px;width:100%;min-height:100%;margin:0 auto;box-sizing:border-box;direction:rtl;position:relative;';
+
+        const adminCloseTop = document.createElement('button');
+        adminCloseTop.type = 'button';
+        adminCloseTop.textContent = '✕';
+        adminCloseTop.setAttribute('aria-label', 'إغلاق لوحة المدير');
+        adminCloseTop.style.cssText = 'position:absolute;top:12px;left:12px;background:#dc2626;color:white;border:0;width:40px;height:40px;border-radius:50%;font-size:22px;font-weight:bold;cursor:pointer;line-height:1;';
+        adminCloseTop.onclick = function () { adminDiv.remove(); };
+        adminCard.appendChild(adminCloseTop);
+
+        const adminTitle = document.createElement('h2');
+        adminTitle.textContent = '👨‍💼 لوحة المدير';
+        adminTitle.style.cssText = 'color:#4338ca;text-align:center;margin:8px 48px 20px;';
+        adminCard.appendChild(adminTitle);
+
+        const adminInfo = document.createElement('div');
+        adminInfo.style.cssText = 'background:#e0e7ff;padding:15px;border-radius:15px;margin-bottom:20px;text-align:center;';
+        const adminEmailLine = document.createElement('p');
+        adminEmailLine.textContent = '📧 ' + ADMIN_EMAIL;
+        const adminAuthLine = document.createElement('p');
+        adminAuthLine.textContent = '🔐 تم التحقق من حساب المدير عبر Firebase Authentication';
+        adminAuthLine.style.cssText = 'font-size:12px;color:#666;';
+        adminInfo.append(adminEmailLine, adminAuthLine);
+        adminCard.appendChild(adminInfo);
+
+        const pendingTitle = document.createElement('h3');
+        pendingTitle.textContent = '⏳ طلبات معلقة (' + pending.length + ')';
+        adminCard.appendChild(pendingTitle);
+        const pendingBox = document.createElement('div');
+        pendingBox.innerHTML = pendingHtml;
+        adminCard.appendChild(pendingBox);
+
+        const approvedTitle = document.createElement('h3');
+        approvedTitle.textContent = '✅ المستخدمون (' + approvedUsers.length + ')';
+        approvedTitle.style.marginTop = '20px';
+        adminCard.appendChild(approvedTitle);
+        const approvedBox = document.createElement('div');
+        approvedBox.style.cssText = 'background:#f0fdf4;padding:15px;border-radius:15px;max-height:250px;overflow-y:auto;';
+        approvedBox.innerHTML = approvedHtml;
+        adminCard.appendChild(approvedBox);
+
+        const unapprovedTitle = document.createElement('h3');
+        unapprovedTitle.textContent = '📋 غير مصرح (' + unapprovedUsers.length + ')';
+        unapprovedTitle.style.marginTop = '20px';
+        adminCard.appendChild(unapprovedTitle);
+        const unapprovedBox = document.createElement('div');
+        unapprovedBox.style.cssText = 'background:#fef3c7;padding:15px;border-radius:15px;max-height:200px;overflow-y:auto;';
+        unapprovedBox.innerHTML = unapprovedHtml;
+        adminCard.appendChild(unapprovedBox);
+
+        const logoutAdminButton = document.createElement('button');
+        logoutAdminButton.id = 'logoutAdminBtn';
+        logoutAdminButton.type = 'button';
+        logoutAdminButton.textContent = '🚪 خروج';
+        logoutAdminButton.style.cssText = 'background:#e91e63;color:white;border:0;padding:12px 25px;border-radius:25px;margin-top:20px;width:100%;cursor:pointer;';
+        adminCard.appendChild(logoutAdminButton);
+
+        const closeAdminButton = document.createElement('button');
+        closeAdminButton.id = 'closeAdminBtn';
+        closeAdminButton.type = 'button';
+        closeAdminButton.textContent = 'إغلاق';
+        closeAdminButton.style.cssText = 'background:#4338ca;color:white;border:0;padding:12px 25px;border-radius:25px;margin-top:10px;width:100%;cursor:pointer;';
+        adminCard.appendChild(closeAdminButton);
+
+        adminDiv.appendChild(adminCard);
         document.body.appendChild(adminDiv);
 
         // Firebase staff approval dashboard: grouped by country then school, single and bulk approval
