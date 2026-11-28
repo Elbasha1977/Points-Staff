@@ -454,6 +454,15 @@ body { background: linear-gradient(135deg, #dbeafe, #c7d2fe); padding: 20px; }
 
 /* Opening welcome screen removed; compact branding styles are retained only if used elsewhere. */
 
+
+.compact-brand{width:min(100%,1050px);margin:0 auto 16px;padding:13px 18px;display:grid;grid-template-columns:1fr 2px 1fr;align-items:center;gap:16px;background:linear-gradient(135deg,#061b49,#123b78);border:2px solid #d5a52a;border-radius:16px;box-shadow:0 5px 16px #0f172a26;color:#fff;}
+.compact-brand-side{min-width:0;text-align:center;line-height:1.8;font-weight:800}
+.compact-brand-school{font-size:clamp(15px,1.8vw,21px);font-weight:900;color:#ffe08a;text-align:center;margin-bottom:3px}
+.compact-brand-license-line,.compact-brand-expiry{font-size:clamp(12px,1.2vw,15px);color:#fff}
+.compact-brand-license-line strong,.compact-brand-expiry strong{color:#ffe08a}
+.compact-brand-divider{width:2px;height:72%;min-height:55px;background:linear-gradient(180deg,transparent,#d5a52a,transparent)}
+.compact-brand-author{font-size:clamp(12px,1.35vw,16px);font-weight:900;color:#fff;text-align:center;white-space:normal}
+
 @media(max-width:600px){.compact-brand{gap:8px;padding:9px;grid-template-columns:1fr 1px 1fr}.compact-brand-author{font-size:11px}.compact-brand-license-line,.compact-brand-expiry{font-size:11px}.compact-brand-school{font-size:13px}.compact-brand-divider{min-height:60px}}
 
 /* منظومة المخالفات الجديدة */
