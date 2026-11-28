@@ -7889,31 +7889,6 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
  }
 }
 
-// إزالة زر Live Worksheets المكرر في أي موضع أو عنصر قابل للنقر،
-// مع الإبقاء حصريًا على زر الإطلاق العلوي ومحتوى نافذة Live Worksheets نفسها.
-function removeDuplicateLiveWorksheetButtons(){
- if(!document.body)return;
- const candidates=document.querySelectorAll('button,a,[role=\"button\"],[onclick],[tabindex]');
- candidates.forEach(el=>{
-  if(el.id==='lwsLaunchBtn'||el.closest('#liveWorksheetsModal'))return;
-  const label=String(el.innerText||el.textContent||el.value||'').replace(/\s+/g,' ').trim();
-  if(/live\s*worksheets/i.test(label)){
-   // لا نحذف حاوية عامة؛ نحذف عنصر التحكم نفسه فقط.
-   if(el.matches('button,a,[role=\"button\"],[onclick]'))el.remove();
-  }
- });
-}
-// Run the duplicate cleanup once. Avoid a whole-document MutationObserver here:
-// the app dynamically updates many tables and modals, so rescanning the full DOM
-// after every mutation can lock the browser on slower managed devices.
-removeDuplicateLiveWorksheetButtons();
-// إعادة فحص واحدة فقط بعد اكتمال تحميل الصفحة لالتقاط أي زر مدير
-// أُضيف أثناء تحميل الملفات؛ دون MutationObserver أو فحص متكرر.
-if(document.readyState!=='complete'){
- window.addEventListener('load',removeDuplicateLiveWorksheetButtons,{once:true});
-}else{
- removeDuplicateLiveWorksheetButtons();
-}
 window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,openGrading,closeGrading,refreshGrading,loadGradingAnswers};
 })();
 </script>
