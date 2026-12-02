@@ -1506,8 +1506,11 @@
   function translateTextNode(node, force) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const raw = node.nodeValue;
-    if (!force && lastWritten.get(node) === raw) return;
-    if (!originalText.has(node)) originalText.set(node, raw);
+    const previousWritten = lastWritten.get(node);
+    if (!force && previousWritten === raw) return;
+    if (!originalText.has(node) || (previousWritten !== undefined && raw !== previousWritten)) {
+      originalText.set(node, raw);
+    }
     const source = originalText.get(node);
     const key = clean(source);
     if (!key) return;
