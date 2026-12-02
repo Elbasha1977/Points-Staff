@@ -250,7 +250,7 @@
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => translateTextNode(node, true));
     }
-    ["placeholder","title","aria-label"].forEach(attr => {
+    ["placeholder","title","aria-label","value"].forEach(attr => {
       const v = el.getAttribute(attr);
       if (!v) return;
       const map = language === "en" ? translations : reverse;
