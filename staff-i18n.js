@@ -1344,7 +1344,6 @@
     "نحو مستوى دراسي أفضل لنجلكم":"Towards Better Academic Achievement for Your Child",
     "تقدير المستوى الدراسي المتميز لنجلكم":"Celebrating Your Child’s Academic Excellence",
     "📋 نسخ الاسم التالي (1 من":"📋 Copy Next Name (1 of",
-    "انتقل إلى تعليم قطر، الصقه في BCC واختر نتيجة البحث، ثم ارجع واضغط نسخ الاسم التالي.":"Go to Qatar Education, paste it into BCC and select the search result. Then return and click Copy Next Name.",
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
