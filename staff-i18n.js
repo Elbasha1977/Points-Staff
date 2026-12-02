@@ -1495,7 +1495,8 @@
     "تاريخ الإصدار:":"Issue Date:",
     "كود التحقق:":"Verification Code:",
   };
-  const reverse = Object.fromEntries(Object.entries(translations).map(([ar,en]) => [en,ar]));
+  const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
+  const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
   const originalText = new WeakMap();
   const lastWritten = new WeakMap();
