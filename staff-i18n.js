@@ -242,12 +242,14 @@
   }
   function translateElement(el) {
     if (!el || el.nodeType !== 1) return;
-    if (el.matches("script,style,textarea,input,option[data-keep-original]")) return;
-    if (el.hasAttribute("data-i18n-original")) return;
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(node => translateTextNode(node, true));
+    if (el.matches("script,style,textarea,input,option[data-keep-original]")) {
+      // Form controls have no translatable child text, but their UI attributes are handled below.
+    } else if (!el.hasAttribute("data-i18n-original")) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => translateTextNode(node, true));
+    }
     ["placeholder","title","aria-label"].forEach(attr => {
       const v = el.getAttribute(attr);
       if (!v) return;
@@ -275,7 +277,7 @@
     document.body.classList.toggle("points-language-en", language === "en");
     if (!document.getElementById("points-language-style")) {
       const style = document.createElement("style"); style.id = "points-language-style";
-      style.textContent = "body.points-language-en .modal-content{direction:ltr!important;text-align:left}body.points-language-en .search-box input,body.points-language-en .message-textarea{direction:ltr;text-align:left}body.points-language-en .dropdown-content{right:auto;left:0}body.points-language-en .table th:nth-child(2),body.points-language-en .table td:nth-child(2){text-align:left;padding-left:30px;padding-right:12px}";
+      style.textContent = "body.points-language-en #points-language-switch{right:auto!important;left:12px!important}body.points-language-en .modal-content{direction:ltr!important;text-align:left}body.points-language-en .search-box input,body.points-language-en .message-textarea{direction:ltr;text-align:left}body.points-language-en .dropdown-content{right:auto;left:0}body.points-language-en .table th:nth-child(2),body.points-language-en .table td:nth-child(2){text-align:left;padding-left:30px;padding-right:12px}";
       document.head.appendChild(style);
     }
     translateAll(document.body);
