@@ -1494,6 +1494,23 @@
     "عدد الواجبات المعتمدة:":"Approved Assignments:",
     "تاريخ الإصدار:":"Issue Date:",
     "كود التحقق:":"Verification Code:",
+    "🏅 التحقق من شهادة الواجب المنزلي":"🏅 Homework Certificate Verification",
+    "أدخل رقم الشهادة أو امسح رمز QR/الباركود بكاميرا الهاتف.":"Enter the certificate number or scan the QR/barcode using your phone camera.",
+    "رقم الشهادة":"Certificate Number",
+    "اكتب رقم الشهادة هنا":"Enter certificate number here",
+    "مسح الباركود بالكاميرا":"Scan Barcode with Camera",
+    "تحقق من الشهادة":"Verify Certificate",
+    "إغلاق":"Close",
+    "إنشاء ورقة":"Create Worksheet",
+    "نسخ رابط الطالب":"Copy Student Link",
+    "إجابات الطلاب":"Student Answers",
+    "إعادة التفعيل":"Reactivate",
+    "حذف":"Delete",
+    "الخامس":"Grade 5",
+    "السادس":"Grade 6",
+    "اللغة الإنجليزية":"English Language",
+    "الشعبة:":"Section:",
+    "الصف:":"Grade:",
   };
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
