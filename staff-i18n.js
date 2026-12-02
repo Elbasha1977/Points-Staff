@@ -1512,8 +1512,8 @@
     const key = clean(source);
     if (!key) return;
     const translated = language === "en" ? (translations[key] || source) : source;
-    const leading = source.match(/^\\s*/)?.[0] || "";
-    const trailing = source.match(/\\s*$/)?.[0] || "";
+    const leading = source.match(/^\s*/)?.[0] || "";
+    const trailing = source.match(/\s*$/)?.[0] || "";
     const next = leading + translated + trailing;
     if (raw !== next) node.nodeValue = next;
     lastWritten.set(node, next);
