@@ -1500,23 +1500,23 @@
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
   const originalText = new WeakMap();
   const lastWritten = new WeakMap();
+  const attributeOriginals = new WeakMap();
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   function translateTextNode(node, force) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const raw = node.nodeValue;
     if (!force && lastWritten.get(node) === raw) return;
-    const key = clean(raw);
+    if (!originalText.has(node)) originalText.set(node, raw);
+    const source = originalText.get(node);
+    const key = clean(source);
     if (!key) return;
-    const map = language === "en" ? translations : reverse;
-    const translated = map[key];
-    if (translated) {
-      if (!originalText.has(node)) originalText.set(node, raw);
-      const leading = raw.match(/^\s*/)?.[0] || "";
-      const trailing = raw.match(/\s*$/)?.[0] || "";
-      node.nodeValue = leading + translated + trailing;
-      lastWritten.set(node, node.nodeValue);
-    }
+    const translated = language === "en" ? (translations[key] || source) : source;
+    const leading = source.match(/^\\s*/)?.[0] || "";
+    const trailing = source.match(/\\s*$/)?.[0] || "";
+    const next = leading + translated + trailing;
+    if (raw !== next) node.nodeValue = next;
+    lastWritten.set(node, next);
   }
   function translateElement(el) {
     if (!el || el.nodeType !== 1) return;
@@ -1528,11 +1528,19 @@
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => translateTextNode(node, true));
     }
+    const attrState = attributeOriginals.get(el) || new Map();
+    attributeOriginals.set(el, attrState);
     ["placeholder","title","aria-label","value"].forEach(attr => {
-      const v = el.getAttribute(attr);
-      if (!v) return;
-      const map = language === "en" ? translations : reverse;
-      if (map[clean(v)]) el.setAttribute(attr, map[clean(v)]);
+      const current = el.getAttribute(attr);
+      if (current == null) return;
+      let state = attrState.get(attr);
+      if (!state || current !== state.lastWritten) {
+        state = { original: current, lastWritten: current };
+        attrState.set(attr, state);
+      }
+      const translated = language === "en" ? (translations[clean(state.original)] || state.original) : state.original;
+      if (current !== translated) el.setAttribute(attr, translated);
+      state.lastWritten = translated;
     });
   }
   function translateAll(root) {
@@ -1542,8 +1550,7 @@
   const nativeConfirm = window.confirm.bind(window);
   const nativePrompt = window.prompt.bind(window);
   function mapDialog(s) {
-    const map = language === "en" ? translations : reverse;
-    return map[clean(s)] || s;
+    return language === "en" ? (translations[clean(s)] || s) : s;
   }
   window.alert = message => nativeAlert(mapDialog(message));
   window.confirm = message => nativeConfirm(mapDialog(message));
