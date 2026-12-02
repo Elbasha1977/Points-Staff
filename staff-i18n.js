@@ -1533,21 +1533,23 @@
     }
     const elements = [el, ...el.querySelectorAll("*")];
     elements.forEach(target => {
-      const attrState = attributeOriginals.get(target) || new Map();
-      attributeOriginals.set(target, attrState);
-      ["placeholder","title","aria-label","value"].forEach(attr => {
-        const current = target.getAttribute(attr);
-        if (current == null) return;
-        let state = attrState.get(attr);
-        if (!state || current !== state.lastWritten) {
-          state = { original: current, lastWritten: current };
-          attrState.set(attr, state);
-        }
-        const translated = language === "en" ? (translations[clean(state.original)] || state.original) : state.original;
-        if (current !== translated) target.setAttribute(attr, translated);
-        state.lastWritten = translated;
-      });
+      ["placeholder","title","aria-label","value"].forEach(attr => translateAttribute(target, attr));
     });
+  }
+  function translateAttribute(target, attr) {
+    if (!target || !target.getAttribute) return;
+    const current = target.getAttribute(attr);
+    if (current == null) return;
+    const attrState = attributeOriginals.get(target) || new Map();
+    attributeOriginals.set(target, attrState);
+    let state = attrState.get(attr);
+    if (!state || current !== state.lastWritten) {
+      state = { original: current, lastWritten: current };
+      attrState.set(attr, state);
+    }
+    const translated = language === "en" ? (translations[clean(state.original)] || state.original) : state.original;
+    if (current !== translated) target.setAttribute(attr, translated);
+    state.lastWritten = translated;
   }
   function translateAll(root) {
     translateElement(root || document.body);
@@ -1596,7 +1598,7 @@
     const observer = new MutationObserver(records => {
       for (const record of records) {
         if (record.type === "characterData") translateTextNode(record.target, false);
-        if (record.type === "attributes") translateElement(record.target);
+        if (record.type === "attributes") translateAttribute(record.target, record.attributeName);
         record.addedNodes && record.addedNodes.forEach(n => {
           if (n.nodeType === 1) translateElement(n);
           else if (n.nodeType === 3) translateTextNode(n, false);
