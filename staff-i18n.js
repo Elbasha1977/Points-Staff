@@ -1295,6 +1295,18 @@
     "⬅ Home Page":"⬅ Home Page",
     "Home Page":"Home Page",
     "إعداد درجات المنتصف والنهاية":"Configure Midterm and Final Marks",
+    "منتصف الفصل الدراسي الأول":"First-Term Midterm",
+    "نهاية الفصل الدراسي الأول":"First-Term Final",
+    "منتصف الفصل الدراسي الثاني":"Second-Term Midterm",
+    "نهاية الفصل الدراسي الثاني":"Second-Term Final",
+    "ضعيفو ومتدنو الأداء":"Weak and Low Performers",
+    "متوسطو الأداء":"Average Performers",
+    "مرتفعو وعاليو الأداء":"Elevated and High Performers",
+    "متابعة المستوى الدراسي لنجلكم":"Your Child’s Academic Progress",
+    "نحو مستوى دراسي أفضل لنجلكم":"Towards Better Academic Achievement for Your Child",
+    "تقدير المستوى الدراسي المتميز لنجلكم":"Celebrating Your Child’s Academic Excellence",
+    "📋 نسخ الاسم التالي (1 من":"📋 Copy Next Name (1 of",
+    "انتقل إلى تعليم قطر، الصقه في BCC واختر نتيجة البحث، ثم ارجع واضغط نسخ الاسم التالي.":"Go to Qatar Education, paste it into BCC and select the search result. Then return and click Copy Next Name.",
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
