@@ -115,7 +115,7 @@
     "🗑️ مسح":"🗑️ Clear",
     "⬅️ العودة":"⬅️ Back",
     "التالي":"Next",
-    "السابق":"Previous"
+    "السابق":"Previous",
 
     "تحليل درجات":"Grade Analysis",
     "تحليل درجات منتصف الفصل الدراسي الأول":"Midterm 1 Grade Analysis",
@@ -214,7 +214,7 @@
     "💬 واتساب":"💬 WhatsApp",
     "🎓 تعليم قطر":"🎓 Qatar Education",
     "📋 نسخ الاسم التالي":"📋 Copy Next Name",
-    "إعادة القائمة":"Reset List"
+    "إعادة القائمة":"Reset List",
 
 
     "بيانات الترخيص وهوية البرنامج":"License Details and Program Identity",
@@ -349,7 +349,7 @@
     "عدم الالتزام بقواعد الحافلة":"Failure to Follow Bus Rules",
     "رفض الطالب الإجراءات الإدارية الصادرة بحقه":"Student Refusal to Follow Administrative Measures",
     "الاستخدام السيئ للإنترنت والأجهزة الإلكترونية":"Misuse of the Internet and Electronic Devices",
-    "الهروب من المدرسة أثناء الدوام":"Leaving School Without Permission During School Hours"
+    "الهروب من المدرسة أثناء الدوام":"Leaving School Without Permission During School Hours",
 
 
     "بسيطة":"Minor",
@@ -502,7 +502,7 @@
     "دفتر":"Notebook",
     "ملصقات":"Stickers",
     "علامة كتب":"Bookmark",
-    "علامة":"Mark"
+    "علامة":"Mark",
 
 
     "أسطوري":"Legendary",
@@ -673,10 +673,7 @@
     "وجّه الكاميرا إلى رمز الشهادة...":"Point the camera at the certificate QR code...",
     "تعذر تحميل قارئ الباركود":"Could not load the QR code reader",
     "تعذر تحميل قارئ الباركود؛ تحقق من اتصال الإنترنت.":"Could not load the QR code reader; check your internet connection.",
-    "تعذر تشغيل الكاميرا أو قارئ الباركود:":"Could not start the camera or QR code reader:"
-
-  };
-
+    "تعذر تشغيل الكاميرا أو قارئ الباركود:":"Could not start the camera or QR code reader:",
     "🎯 التواصل الذكي حسب الأداء":"🎯 Smart Performance-Based Communication",
     "🎯 التواصل الذكي حسب الأداء الأكاديمي":"🎯 Smart Academic Performance Communication",
     "اختر فترة الاختبار أولًا؛ سيقرأ النظام درجات الطلاب المسجلة في «المتابعة الأكاديمية» ويصنفهم تلقائيًا.":"Select the exam period first. The system will read the students’ grades recorded in Academic Follow-up and classify them automatically.",
@@ -814,6 +811,7 @@
     "⬅ Home Page":"⬅ Home Page",
     "Home Page":"Home Page",
     "إعداد درجات المنتصف والنهاية":"Configure Midterm and Final Marks",
+  };
   const reverse = Object.fromEntries(Object.entries(translations).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
   const originalText = new WeakMap();
