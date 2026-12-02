@@ -121,11 +121,13 @@
   const reverse = Object.fromEntries(Object.entries(translations).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
   const originalText = new WeakMap();
+  const lastWritten = new WeakMap();
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
-  function translateTextNode(node) {
+  function translateTextNode(node, force) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const raw = node.nodeValue;
+    if (!force && lastWritten.get(node) === raw) return;
     const key = clean(raw);
     if (!key) return;
     const map = language === "en" ? translations : reverse;
@@ -135,6 +137,7 @@
       const leading = raw.match(/^\s*/)?.[0] || "";
       const trailing = raw.match(/\s*$/)?.[0] || "";
       node.nodeValue = leading + translated + trailing;
+      lastWritten.set(node, node.nodeValue);
     }
   }
   function translateElement(el) {
@@ -144,7 +147,7 @@
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(translateTextNode);
+    nodes.forEach(node => translateTextNode(node, true));
     ["placeholder","title","aria-label"].forEach(attr => {
       const v = el.getAttribute(attr);
       if (!v) return;
@@ -170,6 +173,11 @@
     document.documentElement.lang = language === "en" ? "en" : "ar";
     document.documentElement.dir = language === "en" ? "ltr" : "rtl";
     document.body.classList.toggle("points-language-en", language === "en");
+    if (!document.getElementById("points-language-style")) {
+      const style = document.createElement("style"); style.id = "points-language-style";
+      style.textContent = "body.points-language-en .modal-content{direction:ltr!important;text-align:left}body.points-language-en .search-box input,body.points-language-en .message-textarea{direction:ltr;text-align:left}body.points-language-en .dropdown-content{right:auto;left:0}body.points-language-en .table th:nth-child(2),body.points-language-en .table td:nth-child(2){text-align:left;padding-left:30px;padding-right:12px}";
+      document.head.appendChild(style);
+    }
     translateAll(document.body);
     const btn = document.getElementById("points-language-switch");
     if (btn) btn.textContent = language === "en" ? "العربية" : "English";
@@ -194,10 +202,10 @@
     applyDirection();
     const observer = new MutationObserver(records => {
       for (const record of records) {
-        if (record.type === "characterData") translateTextNode(record.target);
+        if (record.type === "characterData") translateTextNode(record.target, false);
         record.addedNodes && record.addedNodes.forEach(n => {
           if (n.nodeType === 1) translateElement(n);
-          else if (n.nodeType === 3) translateTextNode(n);
+          else if (n.nodeType === 3) translateTextNode(n, false);
         });
       }
     });
