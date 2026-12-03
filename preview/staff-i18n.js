@@ -1995,6 +1995,11 @@
     "⚠️ تم اختيار الفصل":"⚠️ Class selected",
     "🔻 خصم":"🔻 Deduct",
     "🗑️ حذف واسترجاع":"🗑️ Delete and Refund",
+    "الثانية":"second",
+    "الثالثة":"third",
+    "الرابعة":"fourth",
+    " نقطة":" points",
+    " نقاط":" points",
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
@@ -2004,7 +2009,7 @@
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️")) && /[\u0600-\u06FF]/.test(key))
+    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || ["الأولى","الثانية","الثالثة","الرابعة"].includes(key)) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
@@ -2016,9 +2021,9 @@
       if (result.includes(arabic)) result = result.split(arabic).join(english);
     }
     result = result.replace(/(^|[^\w])(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)(?=$|[^\w])/g, (match, prefix) => {
-      const ordinal = match.trim().match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)$/);
+      const ordinal = match.slice(prefix.length).trim().match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)$/);
       const names = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
-      return prefix + (ordinal ? names[ordinal[1]] + " " + ordinal[2] : match.trim());
+      return prefix + (ordinal ? names[ordinal[1]] + " " + ordinal[2] : match.slice(prefix.length).trim());
     });
     return result;
   }
