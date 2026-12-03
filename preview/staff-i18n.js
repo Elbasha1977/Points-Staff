@@ -2418,8 +2418,10 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     ".candidate-name", ".reward-name", ".recipient-name", ".hhb-name",
     ".comparison-student-name", ".group-student-card", ".group-students",
     ".student-box", ".student-details", ".student-class", ".student-pin",
+    ".signature .name", ".brand-tenant", ".compact-brand-school",
     ".developer-name", "#currentStudentName", "#messageStudentName",
     "#emotionStudentName", "#reportStudentName", "#violationsStudentName",
+    "#brandTenantName", "#registerTeacherName", "#regName",
     "#studentsTableBody", "#studentsPointsTableBody", "#disconnectedStudentsList",
     "#certificateStudentsList", "#studentsNamesInput", "#studentPinManagerDropdown",
     "#medicalStudentSelect", "#violationStudentSelect", "#deleteStudentSelect",
@@ -2428,7 +2430,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
   function preserveUserDataNode(node) {
     const el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || !el.closest) return false;
-    return !!el.closest(PRESERVE_USER_DATA + ",[data-preserve-language]");
+    return !!el.closest(PRESERVE_USER_DATA + ",[data-preserve-language],[data-i18n-original]");
   }
   function translateTextNode(node, force) {
     if (!node || node.nodeType !== Node.TEXT_NODE || preserveUserDataNode(node)) return;
