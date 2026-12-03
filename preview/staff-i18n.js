@@ -1583,8 +1583,8 @@
     const classSwitch = source.match(/^✅?\s*تم التبديل إلى (.+?) وتحميل أرصدة الطلاب المحفوظة\.?$/);
     if (classSwitch) {
       const className = classSwitch[1]
-        .replace(/^السادس/, "Grade 6")
-        .replace(/^الخامس/, "Grade 5");
+        .replace(/^السادس/, "Sixth")
+        .replace(/^الخامس/, "Fifth");
       return "✅ Switched to " + className + " and loaded the saved student balances.";
     }
     return translations[clean(source)] || source;
