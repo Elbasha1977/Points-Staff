@@ -666,6 +666,7 @@
     "رسالة وتوصية لولي الأمر":"Message and Recommendation for Parent",
     "اليوم وتاريخ إصدار التقرير":"Report Issue Date",
     "معلم اللغة الإنجليزية":"English Teacher",
+    "منسق اللغة الإنجليزية":"English Coordinator",
     "اختر طالبًا واحدًا أو جميع الطلاب لإصدار تقرير مستقل لكل طالب.":"Select one student or all students to generate a separate report for each student.",
     "سيُنشأ تقرير منسق قابل للطباعة، يتضمن درجات فروع الاختبار، المجموع، مستوى الأداء، التوصية، شعار المدرسة وتوقيع المعلم.":"A formatted, printable report will be created, including test section scores, total, performance level, recommendation, school logo, and teacher signature.",
     "📄 إنشاء التقرير":"📄 Generate Report",
