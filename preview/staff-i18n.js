@@ -1580,7 +1580,7 @@
   function mapDialog(s) {
     if (language !== "en") return s;
     const source = String(s == null ? "" : s);
-    const classSwitch = source.match(/^✅?\\s*تم التبديل إلى (.+?) وتحميل أرصدة الطلاب المحفوظة\\.?$/);
+    const classSwitch = source.match(/^✅?\s*تم التبديل إلى (.+?) وتحميل أرصدة الطلاب المحفوظة\.?$/);
     if (classSwitch) {
       const className = classSwitch[1]
         .replace(/^السادس/, "Grade 6")
