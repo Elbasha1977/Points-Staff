@@ -2328,11 +2328,16 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     btn.textContent = language === "en" ? "العربية" : "English";
     btn.setAttribute("aria-label", "Switch interface language");
     btn.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;border:0!important;border-radius:24px!important;padding:10px 16px!important;background:#172554!important;color:#fff!important;font:700 14px Tahoma,Arial!important;box-shadow:0 3px 12px #0003!important;cursor:pointer!important;min-width:0!important;width:auto!important;height:auto!important";
-    btn.addEventListener("click", () => {
+    const toggleLanguage = function (event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
       language = language === "ar" ? "en" : "ar";
       try { localStorage.setItem("pointsStaffLanguage", language); } catch (_) {}
       applyDirection();
-    });
+      return false;
+    };
+    btn.onclick = toggleLanguage;
+    btn.style.pointerEvents = "auto";
+    btn.style.touchAction = "manipulation";
     document.body.appendChild(btn);
   }
   function start() {
