@@ -1555,6 +1555,9 @@
   }
   function translateAttribute(target, attr) {
     if (!target || !target.getAttribute) return;
+    // Preserve machine-readable form values: option/select values are sent to
+    // Firebase and must remain canonical Arabic IDs even when labels are English.
+    if (attr === "value" && (target.tagName === "OPTION" || target.tagName === "SELECT")) return;
     const current = target.getAttribute(attr);
     if (current == null) return;
     const attrState = attributeOriginals.get(target) || new Map();
