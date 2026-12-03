@@ -2074,6 +2074,20 @@
       [/^نجح النشر في (\d+) من (\d+) صفوف?\.$/, "Publishing succeeded in $1 of $2 classes."],
       [/^تم اعتماد (\d+) نقطة للطالب (.+)$/, "Approved $1 points for student $2"],
       [/^تم اعتماد (\d+) نقطة للطالب (.+) وإضافتها إلى رصيده ولوحة الشرف المنزلية\.$/, "Approved $1 points for student $2 and added them to the student's balance and Home Honor Board."]
+
+      [/^تم التبديل إلى (.+) وتحميل أرصدة الطلاب المحفوظة\\.$/, "Switched to $1 and loaded the students' saved balances."],
+      [/^تم تصفير نقاط جميع الطلاب \\((\\d+) طالب\\) مع الاحتفاظ بجميع البيانات الأخرى\\.$/, "Reset points for all students ($1 students) while preserving all other data."],
+      [/^🔔 تم تسجيل الإنذار وخصم (\\d+) نقطة(?: من رصيد الطالب)?\\.?$/, "🔔 Warning recorded and $1 points deducted from the student's balance."],
+      [/^✅ تم حذف المخالفة وإرجاع (\\d+) نقطة(?: إلى رصيد الطالب)?\\.?$/, "✅ Violation deleted and $1 points returned to the student's balance."],
+      [/^تمت إضافة (\\d+) نقطة لـ (.+)\\.?$/, "Added $1 points for $2."],
+      [/^تم اعتماد (\\d+) نقطة للطالب (.+)\\.?$/, "Approved $1 points for student $2."],
+      [/^هل تريد إضافة (\\d+) نقطة لهذا الطالب وإضافتها إلى رصيده؟$/, "Add $1 points for this student and add them to the student's balance?"],
+      [/^إضافة (\\d+) نقطة إلى برنامج النقاط؟$/, "Add $1 points to the Points program?"],
+      [/^⚠️ تم اختيار الفصل (.+) لكن تعذر تحميل أرصدته الحقيقية: (.+)$/, "⚠️ Class $1 was selected, but its actual balances could not be loaded: $2"],
+      [/^تعذر التحقق \\((.+)\\)$/, "Verification failed ($1)"],
+      [/^تعذر تحميل الأرقام: (.+)$/, "Unable to load numbers: $1"],
+      [/^تعذر اعتماد النقاط: (.+)$/, "Unable to approve points: $1"],
+      [/^تعذر حفظ التحدي: (.+)$/, "Unable to save the challenge: $1"]
     ];
     for (const [pattern, replacement] of rules) if (pattern.test(s)) return s.replace(pattern, replacement);
     return null;
@@ -2134,7 +2148,7 @@
   const nativeConfirm = window.confirm.bind(window);
   const nativePrompt = window.prompt.bind(window);
   function mapDialog(s) {
-    return language === "en" ? (translations[clean(s)] || s) : s;
+    return language === "en" ? (translations[clean(s)] || translateDynamicText(s) || s) : s;
   }
   window.alert = message => nativeAlert(mapDialog(message));
   window.confirm = message => nativeConfirm(mapDialog(message));
