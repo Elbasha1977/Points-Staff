@@ -2182,6 +2182,45 @@ Object.assign(translations, {
   "فصل مؤقت لمدة لا تتجاوز خمسة أيام.": "Temporary suspension for up to five days.",
   "مستويات الطلاب": "Student Levels"
 });
+Object.assign(translations, {
+  "ثنائيات":"Pairs",
+  "مجموعات":"Groups",
+  "بسيطة":"Simple",
+  "متوسطة":"Moderate",
+  "شديدة":"Severe",
+  "درجة":"Level",
+  "درجات":"Levels",
+  "الأولى":"First",
+  "الثانية":"Second",
+  "الثالثة":"Third",
+  "الرابعة":"Fourth",
+  "الخامسة":"Fifth",
+  "السادسة":"Sixth",
+  "الخميس":"Thursday",
+  "الأربعاء":"Wednesday",
+  "الثلاثاء":"Tuesday",
+  "الاثنين":"Monday",
+  "الأحد":"Sunday",
+  "السبت":"Saturday",
+  "الجمعة":"Friday",
+  "يناير":"January",
+  "فبراير":"February",
+  "مارس":"March",
+  "أبريل":"April",
+  "ابريل":"April",
+  "مايو":"May",
+  "يونيو":"June",
+  "يوليو":"July",
+  "أغسطس":"August",
+  "اغسطس":"August",
+  "سبتمبر":"September",
+  "أكتوبر":"October",
+  "اكتوبر":"October",
+  "نوفمبر":"November",
+  "ديسمبر":"December",
+  "ص":"AM",
+  "م":"PM"
+});
 const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let savedLanguage = "ar";
@@ -2193,7 +2232,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["الأولى","الثانية","الثالثة","الرابعة"].includes(key)) && /[\u0600-\u06FF]/.test(key))
+    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key)) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
@@ -2209,7 +2248,9 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
       const names = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
       return prefix + (ordinal ? names[ordinal[1]] + " " + ordinal[2] : match.slice(prefix.length).trim());
     });
-    result = result.replace(/،/g, ",");
+    result = result
+      .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+      .replace(/،/g, ",");
     return result;
   }
   function translateTextNode(node, force) {
