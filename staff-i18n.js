@@ -2088,7 +2088,10 @@
       [/^⚠️ لم تكتمل العملية: (.+)$/, "⚠️ The operation was not completed: $1"]
     ];
     for (const [pattern, replacement] of rules) {
-      if (pattern.test(s)) return s.replace(pattern, replacement);
+      if (pattern.test(s)) {
+        const gradeNames = {"الأول":"Grade 1","الثاني":"Grade 2","الثالث":"Grade 3","الرابع":"Grade 4","الخامس":"Grade 5","السادس":"Grade 6"};
+        return s.replace(pattern, replacement).replace(/(الأول|الثاني|الثالث|الرابع|الخامس|السادس)\s+(\d+)/g, (_, grade, number) => gradeNames[grade] + " " + number);
+      }
     }
     return null;
   }
