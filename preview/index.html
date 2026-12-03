@@ -1305,18 +1305,26 @@ function getPointsBrandSchoolEnglishName(arabicName){
  if(official) return official.toUpperCase();
  const source=String(arabicName||document.getElementById('brandTenantName')?.textContent||p.schoolName||license.schoolName||license.customerName||'').trim();
  const normalized=source.replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
- const known={'مدرسه احمد بن راشد المريخي الابتدائيه للبنين':'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS','مدرسه احمد بن راشد المريخي الابتدائيه بنين':'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS'};
+ const known={
+  'مدرسه احمد بن راشد المريخي الابتدائيه للبنين':'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS',
+  'مدرسه احمد بن راشد المريخي الابتدائيه بنين':'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS',
+  'مدرسه ابن الهيثم':'IBN AL-HAYTHAM SCHOOL',
+  'مدرسه ابن الهيثم الابتدائيه':'IBN AL-HAYTHAM PRIMARY SCHOOL',
+  'مدرسه ابن الهيثم الابتدائيه للبنين':'IBN AL-HAYTHAM PRIMARY SCHOOL FOR BOYS'
+ };
  if(known[normalized]) return known[normalized];
- const terms={'مدرسه':'SCHOOL','الابتدائيه':'PRIMARY','ابتدائيه':'PRIMARY','الاعداديه':'PREPARATORY','اعداديه':'PREPARATORY','الثانويه':'SECONDARY','ثانويه':'SECONDARY','للبنين':'FOR BOYS','بنين':'BOYS','للبنات':'FOR GIRLS','بنات':'GIRLS','المشتركه':'CO-ED','النموذجيه':'MODEL','التعليميه':'EDUCATIONAL','الدوليه':'INTERNATIONAL','الحكوميه':'GOVERNMENT','الخاصه':'PRIVATE'};
+ const terms={'مدرسه':'','الابتدائيه':'PRIMARY','ابتدائيه':'PRIMARY','الاعداديه':'PREPARATORY','اعداديه':'PREPARATORY','الثانويه':'SECONDARY','ثانويه':'SECONDARY','للبنين':'FOR BOYS','بنين':'FOR BOYS','للبنات':'FOR GIRLS','بنات':'FOR GIRLS','المشتركه':'CO-ED','النموذجيه':'MODEL','التعليميه':'EDUCATIONAL','الدوليه':'INTERNATIONAL','الحكوميه':'GOVERNMENT','الخاصه':'PRIVATE','ابن':'IBN','الهيثم':'AL-HAYTHAM'};
  const chars={'ا':'A','ب':'B','ت':'T','ث':'TH','ج':'J','ح':'H','خ':'KH','د':'D','ذ':'DH','ر':'R','ز':'Z','س':'S','ش':'SH','ص':'S','ض':'D','ط':'T','ظ':'Z','ع':'A','غ':'GH','ف':'F','ق':'Q','ك':'K','ل':'L','م':'M','ن':'N','ه':'H','و':'W','ي':'Y','ء':'','ؤ':'W','ئ':'Y','پ':'P','ڤ':'V','گ':'G'};
- return normalized.split(' ').filter(Boolean).map(word=>{
-  if(terms[word]) return terms[word];
+ const words=normalized.split(' ').filter(Boolean).map(word=>{
+  if(Object.prototype.hasOwnProperty.call(terms,word)) return terms[word];
   let prefix='',stem=word;
   if(stem.startsWith('ال')&&stem.length>2){prefix='AL-';stem=stem.slice(2);}
   return prefix+Array.from(stem).map(ch=>chars[ch]??'').join('');
- }).join(' ').replace(/\s+/g,' ').trim().toUpperCase()||'SCHOOL NAME';
+ }).filter(Boolean);
+ const level=words.find(w=>['PRIMARY','PREPARATORY','SECONDARY'].includes(w));
+ const suffix=level?level+' SCHOOL':'SCHOOL';
+ return (words.filter(w=>!['PRIMARY','PREPARATORY','SECONDARY'].includes(w)).join(' ')+' '+suffix).replace(/\s+/g,' ').trim().toUpperCase();
 }
-
 function updatePointsBrandTenantName(){
  const schoolEl=document.getElementById('brandTenantName');
  const teacherEl=document.getElementById('brandLicensedTeacher');
