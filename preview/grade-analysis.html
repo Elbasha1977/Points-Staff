@@ -5835,14 +5835,22 @@
                 serverReport: report
             }));
             const examTitle = document.getElementById('examTitleSelect')?.selectedOptions[0]?.textContent.trim() || 'الاختبار';
-            const subject = document.getElementById('subjectSelect')?.value || 'اللغة الإنجليزية';
+            const licensedIdentity = window.gradeAnalysisLicensedIdentity || {};
+            const teacherName = String(licensedIdentity.teacherName || '').trim();
+            const subject = String(licensedIdentity.subject || '').trim() || document.getElementById('subjectSelect')?.value || 'المادة المرخصة';
             const year = document.getElementById('yearSelect')?.value || '';
             const grade = document.getElementById('gradeSelect')?.value || '';
             const section = document.getElementById('sectionSelect')?.selectedOptions[0]?.textContent || document.getElementById('sectionSelect')?.value || '';
             const school = document.querySelector('#headerTable [data-field="schoolName"]')?.innerText.trim() || window.gradeAnalysisSchoolName || 'اسم المدرسة';
             const ministryLogo = 'https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1790318674874';
             const schoolEnglish = String(window.gradeAnalysisSchoolNameEnglish || '').trim();
-            const signature = 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png';
+            const knownSignatures = {
+                'عبدالباسط عطية': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png',
+                'عبد الباسط عطية': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png',
+                'إسماعيل إبراهيم هارون': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_ismail.png'
+            };
+            const signature = String(licensedIdentity.signatureUrl || knownSignatures[teacherName] || '');
+            const badge = String(licensedIdentity.badgeUrl || (knownSignatures[teacherName] ? 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png' : ''));
             const date = new Intl.DateTimeFormat('ar-QA',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
             const esc = v => escapeHtml(v);
             const pages = selected.map(st => {
@@ -5883,7 +5891,7 @@
                     <tfoot><tr><th colspan="2">المجموع الكلي</th><th class="max">${totalMax}</th><th class="got">${Number.isInteger(totalGot)?totalGot:totalGot.toFixed(2)}</th><th>${pct.toFixed(1)}%</th><th>—</th></tr></tfoot></table>
                   <div class="level-box" style="background:${level.bg};color:${level.color};"><span>مستوى الأداء</span><strong>${level.label}</strong><b>${pct.toFixed(1)}%</b></div>
                   <div class="recommendation"><div class="recommendation-title">رسالة وتوصية لولي الأمر</div><p>${esc(recommendation)}</p></div>
-                  <footer class="report-footer"><div class="report-sign-date"><div class="report-date"><b>اليوم وتاريخ إصدار التقرير</b><br>${esc(date)}</div><div class="teacher-sign-block"><b>معلم اللغة الإنجليزية</b><h3>أ. عبدالباسط عطية</h3><img class="teacher-signature" src="${signature}" alt="التوقيع الإلكتروني" onerror="this.style.display='none'"></div></div><div class="teacher-badge-wrap"><img class="teacher-badge-image" src="https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png" alt="بادج المعلم عبدالباسط عطية" onerror="this.style.display='none'"></div></footer><div class="report-bottom-banner"><img src="https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/Bottom.png" alt="" onerror="this.style.display='none'"></div>
+                  <footer class="report-footer"><div class="report-sign-date"><div class="report-date"><b>اليوم وتاريخ إصدار التقرير</b><br>${esc(date)}</div><div class="teacher-sign-block"><b>معلم ${esc(subject)}</b><h3>${esc(teacherName || 'المعلم المرخص')}</h3>${signature ? '<img class="teacher-signature" src="'+esc(signature)+'" alt="التوقيع الإلكتروني" onerror="this.style.display=\'none\'">' : '<span class="signature-pending">التوقيع غير مسجل لهذا الحساب</span>'}</div></div><div class="teacher-badge-wrap">${badge ? '<img class="teacher-badge-image" src="'+esc(badge)+'" alt="شارة '+esc(teacherName)+'" onerror="this.style.display=\'none\'">' : ''}</div></footer><div class="report-bottom-banner"><img src="https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/Bottom.png" alt="" onerror="this.style.display='none'"></div>
                 </section>`;
             }).join('');
             const w = window.open('', '_blank');
