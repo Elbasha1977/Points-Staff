@@ -107,6 +107,21 @@
     const brand = gradeAnalysisResolveSchoolBrand();
     window.gradeAnalysisSchoolName = brand.schoolName;
     window.gradeAnalysisSchoolNameEnglish = brand.schoolNameEnglish || "";
+    // هوية المعلم والمادة تُقرأ من سجل المستخدم المعتمد المرتبط بالترخيص، لا من قوائم التقرير القديمة.
+    const teacherName = String(profile.teacherName || profile.displayName || profile.name || "").trim();
+    const subject = String(profile.subject || profile.subjectName || "").trim();
+    const signatureCandidates = [
+      profile.teacherSignatureUrl, profile.signatureUrl, profile.signature,
+      profile.teacherSignature, profile.signatureDataUrl, profile.teacherSignatureDataUrl
+    ];
+    const signatureUrl = signatureCandidates.map(value => String(value || "").trim()).find(value =>
+      /^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
+    ) || "";
+    const badgeCandidates = [profile.teacherBadgeUrl, profile.badgeUrl, profile.teacherBadge];
+    const badgeUrl = badgeCandidates.map(value => String(value || "").trim()).find(value =>
+      /^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
+    ) || "";
+    window.gradeAnalysisLicensedIdentity = { teacherName, subject, signatureUrl, badgeUrl, uid: currentUser && currentUser.uid || "" };
     window.gradeAnalysisSchoolId = brand.schoolId;
     window.gradeAnalysisSchoolLogo = brand.logo;
     window.gradeAnalysisGetSchoolLogo = () => brand.logo || "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
