@@ -104,7 +104,7 @@
     window.gradeAnalysisSchoolName = brand.schoolName;
     window.gradeAnalysisSchoolId = brand.schoolId;
     window.gradeAnalysisSchoolLogo = brand.logo;
-    window.gradeAnalysisGetSchoolLogo = () => brand.logo;
+    window.gradeAnalysisGetSchoolLogo = () => brand.logo || "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
     const schoolField = document.querySelector('#headerTable [data-field="schoolName"]');
     if (schoolField) schoolField.textContent = brand.schoolName;
     document.querySelectorAll("[data-grade-school-name]").forEach(node => {
