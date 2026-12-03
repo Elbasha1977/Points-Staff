@@ -2281,8 +2281,47 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
   const attributeOriginals = new WeakMap();
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  Object.assign(translations, {
+  "منع الطالب من دخول الحصة الأولى مع كتابة تعهد واستدعاء ولي الأمر.": "Prevent the student from attending the first lesson, issue a written undertaking, and summon the parent.",
+  "تنبيه شفوي من المدرس.": "Verbal warning from the teacher.",
+  "أخذ تعهد خطي على الطالب وإشعار ولي الأمر، مع إحالة الحالة عند استمرارها.": "Obtain a written undertaking from the student and notify the parent; refer the case if the behavior continues.",
+  "إنذار خطي واستدعاء ولي الأمر، وقد يصل الإجراء إلى فصل مؤقت وفق ما ورد في الجدول.": "Issue a written warning and summon the parent; the measure may include temporary suspension as specified in the table.",
+  "إحالة الطالب إلى الإرشاد والتوجيه، وقد يصل الفصل المؤقت إلى ثلاثة أيام.": "Refer the student to Guidance and Counseling; temporary suspension may be imposed for up to three days.",
+  "إنذار خطي وطلب ولي الأمر، وقد يصل الإجراء إلى فصل مؤقت وفق الجدول.": "Issue a written warning and request the parent's attendance; the measure may include temporary suspension as specified in the table.",
+  "تنبيه شفوي من المدرس والاتصال بولي الأمر.": "Give the student a verbal warning and contact the parent.",
+  "فصل الطالب وأخذ تعهد خطي عند العودة، وفق ما تقرره المدرسة.": "Suspend the student and obtain a written undertaking upon return, as decided by the school.",
+  "تنبيه من المدرس والمشرف وتوضيح الجزاءات.": "Warning from the teacher and supervisor, with an explanation of the consequences.",
+  "اجتماع لجنة ضبط السلوك، وقد يصل الأمر إلى فصل مؤقت.": "Refer the case to the Behavior Management Committee; temporary suspension may be imposed.",
+  "تنبيه شفوي من المدرس والمشرف.": "Verbal warning from the teacher and supervisor.",
+  "استدعاء ولي الأمر، وإلزام الطالب بالتعويض، وقد يصل إلى فصل مؤقت وفق لجنة الضبط.": "Summon the parent and require the student to compensate for the damage; temporary suspension may be imposed by the committee.",
+  "تنبيه شفوي من المشرف.": "Verbal warning from the supervisor.",
+  "حرمان الطالب من ركوب الحافلة لمدة ثلاثة أيام مع الالتزام بالدوام المدرسي.": "Suspend the student's bus privileges for three days; the student must continue attending school.",
+  "حرمان الطالب من ركوب الحافلة لمدة خمسة أيام مع الالتزام بالدوام المدرسي.": "Suspend the student's bus privileges for five days; the student must continue attending school.",
+  "تنبيه شفوي من المدرس بأسلوب تربوي.": "Give the student a verbal warning using an educational approach.",
+  "إحالة الطالب إلى إدارة المدرسة ومنعه من استخدام الإنترنت للمدة التي تقررها لجنة الضبط.": "Refer the student to school administration and restrict internet access for the period decided by the Behavior Management Committee.",
+  "تحويل الطالب إلى الإدارة وأخذ تعهد خطي وإشعار ولي الأمر.": "Refer the student to the administration, obtain a written undertaking, and notify the parent.",
+  "تدوين محضر وأخذ تعهد خطي من الطالب وولي الأمر.": "Document the incident and obtain a written undertaking from the student and parent.",
+  "فصل مؤقت لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام، مع التحفظ على المواد.": "Temporary suspension for no fewer than three and no more than five days, with the materials retained.",
+  "مصادرة الأوراق المزورة وطلب ولي الأمر وأخذ تعهد خطي.": "Confiscate the forged documents, summon the parent, and obtain a written undertaking.",
+  "تعذر تحديد معرّف المدرسة الحالية.": "Unable to identify the current school ID.",
+  "يجب تسجيل الدخول والاتصال بالخادم أولاً.": "Please sign in and connect to the server first.",
+  "يجب تسجيل الدخول بحساب المعلم أولاً.": "Please sign in with a teacher account first.",
+  "ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.": "Live Worksheets is not enabled in your current plan, or the license has not yet been verified.",
+  "سيظهر هنا كتالوج الصفوف بعد التحقق من كود الاشتراك.": "The class catalog will appear here after the subscription code is verified.",
+  "إرسال طلب التسجيل": "Submit Registration Request",
+  "النسخة مرخصة لـ": "Licensed to",
+  "انتهاء الترخيص": "License Expiry",
+  "رقم الترخيص": "License Number",
+  "رقم الإصدار": "Version Number",
+  "اسم المدرسة": "School Name",
+  "اسم المعلم": "Teacher Name",
+  "الصف الحالي:": "Current Class:",
+  "تسجيل الخروج": "Sign Out",
+  "تسجيل الدخول مطلوب للمزامنة": "Sign in is required to sync",
+  "النسخة مرخصة": "Licensed Version"
+});
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","النظام","دخول","تسجيل","موظف جديد","كلمة المرور؟","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key)) && /[\u0600-\u06FF]/.test(key))
+    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key)) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
