@@ -104,6 +104,7 @@
     return { schoolId, schoolName, schoolNameEnglish, logo: isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : customLogo };
   }
   function gradeAnalysisApplySchoolBrand() {
+    const profile = currentProfile || {};
     const brand = gradeAnalysisResolveSchoolBrand();
     window.gradeAnalysisSchoolName = brand.schoolName;
     window.gradeAnalysisSchoolNameEnglish = brand.schoolNameEnglish || "";
