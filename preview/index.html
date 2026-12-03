@@ -544,7 +544,7 @@ body{overscroll-behavior-y:auto}
 @media(max-width:650px){#homeworkHonorBoardModal .hhb-stage{gap:6px;padding:0 8px}#homeworkHonorBoardModal .hhb-winner{padding:12px 6px}#homeworkHonorBoardModal .hhb-winner.first{min-height:185px}#homeworkHonorBoardModal .hhb-winner.second{min-height:155px}#homeworkHonorBoardModal .hhb-winner.third{min-height:130px}#homeworkHonorBoardModal .hhb-table th,#homeworkHonorBoardModal .hhb-table td{padding:8px;font-size:13px}}
 </style>
 
-<script src="./staff-i18n.js?v=20261203-grade-analysis-audit-v41" defer></script>
+<script src="./staff-i18n.js?v=20261203-signature-english-v42" defer></script>
 </head>
 <body>
 <button id="points-language-switch" type="button" aria-label="Switch interface language" style="display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;top:12px!important;right:12px!important;z-index:2147483647!important;padding:10px 16px!important;border:0!important;border-radius:24px!important;background:#172554!important;color:#fff!important;font:700 14px Tahoma,Arial!important;box-shadow:0 3px 12px #0003!important;cursor:pointer!important;touch-action:manipulation" onclick="if(window.PointsStaffI18n){window.PointsStaffI18n.setLanguage(window.PointsStaffI18n.getLanguage()==='ar'?'en':'ar')}">English</button>
@@ -6822,6 +6822,7 @@ function initTeacherSignatureFeature(){
  '<p style="font-size:12px;color:#64748b;line-height:1.7;margin:12px 0 0">خصوصية: يُحفظ الملف داخل مجلد خاص بمعرّف حسابك، ولا يُستخدم كتوقيع لحساب آخر.</p></section>'
  ].join('');
  document.body.appendChild(modal);
+ if(!document.getElementById('teacherSignatureLanguageStyle')){const langStyle=document.createElement('style');langStyle.id='teacherSignatureLanguageStyle';langStyle.textContent='body.points-language-en #teacherSignatureModal section{direction:ltr!important;text-align:left!important}body.points-language-en #teacherSignatureModal #teacherSignaturePreviewWrap{text-align:center}body.points-language-en #teacherSignatureModal #teacherSignatureFileName{text-align:left}';document.head.appendChild(langStyle);}
  const fileInput=modal.querySelector('#teacherSignatureFile'),preview=modal.querySelector('#teacherSignaturePreview'),empty=modal.querySelector('#teacherSignatureEmpty'),status=modal.querySelector('#teacherSignatureStatus'),save=modal.querySelector('#teacherSignatureSave'),del=modal.querySelector('#teacherSignatureDelete');
  const showStatus=(message,ok)=>{status.style.display='block';status.style.background=ok?'#dcfce7':'#fff1f2';status.style.color=ok?'#166534':'#991b1b';status.textContent=message;};
  const showPreview=(url,name)=>{if(url){preview.src=url;preview.style.display='block';empty.style.display='none';}else{preview.removeAttribute('src');preview.style.display='none';empty.style.display='block';}modal.querySelector('#teacherSignatureFileName').textContent=name||'';};
