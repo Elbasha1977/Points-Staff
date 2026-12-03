@@ -2222,6 +2222,29 @@ Object.assign(translations, {
   "م":"PM"
 });
 Object.assign(translations, {
+  "تسجيل الدخول إلى النظام":"Log In to the System",
+  "تسجيل موظف جديد":"Register New Staff Member",
+  "نسيت كلمة المرور؟":"Forgot Password?",
+  "نسيت كلمة المرور":"Forgot Password",
+  "اسم المشترك (المعلم)":"Subscriber Name (Teacher)",
+  "كود الاشتراك":"Subscription Code",
+  "أدخل كود الاشتراك":"Enter the subscription code",
+  "التحقق من كود الاشتراك وجلب المدرسة والشُعب":"Verify Subscription Code and Load School and Classes",
+  "إرسال طلب التسجيل":"Submit Registration Request",
+  "أدخل كود الاشتراك أولاً.":"Please enter the subscription code first.",
+  "جارٍ التحقق من الكود...":"Verifying code...",
+  "أدخل كود الاشتراك ثم اضغط التحقق لعرض كتالوج المدرسة.":"Enter the subscription code, then click Verify to view the school catalog.",
+  "لا يوجد كتالوج صفوف مرتبط بهذا الكود. يرجى التواصل مع إدارة النظام لتجهيز الصفوف والشُعب.":"No class catalog is linked to this code. Please contact system administration to set up the grades and classes.",
+  "المدرسة: ":"School: ",
+  "الحساب: ":"Account: ",
+  "اشتراك فردي":"Individual Subscription",
+  "اشتراك مدرسة":"School Subscription",
+  "الفصول المطلوبة":"Requested Classes",
+  "النظام":"System",
+  "دخول":"Log In",
+  "تسجيل":"Register",
+  "موظف جديد":"New Staff Member",
+  "كلمة المرور؟":"Password?",
   "درجات المجموعات":"Group Scores",
   "تقسيم ثنائي":"Create Pairs",
   "إصدار شهادات تقدير":"Issue Appreciation Certificates",
@@ -2259,7 +2282,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key)) && /[\u0600-\u06FF]/.test(key))
+    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","النظام","دخول","تسجيل","موظف جديد","كلمة المرور؟","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key)) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
@@ -2426,5 +2449,5 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
-  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; try { localStorage.setItem("pointsStaffLanguage",language); } catch (_) {} applyDirection(); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){return translateHTML(markup);} };
+  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; try { localStorage.setItem("pointsStaffLanguage",language); } catch (_) {} applyDirection(); translateAll(document.head); translateAll(document.body); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){return translateHTML(markup);} };
 })();
