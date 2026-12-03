@@ -1578,7 +1578,16 @@
   const nativeConfirm = window.confirm.bind(window);
   const nativePrompt = window.prompt.bind(window);
   function mapDialog(s) {
-    return language === "en" ? (translations[clean(s)] || s) : s;
+    if (language !== "en") return s;
+    const source = String(s == null ? "" : s);
+    const classSwitch = source.match(/^✅?\\s*تم التبديل إلى (.+?) وتحميل أرصدة الطلاب المحفوظة\\.?$/);
+    if (classSwitch) {
+      const className = classSwitch[1]
+        .replace(/^السادس/, "Grade 6")
+        .replace(/^الخامس/, "Grade 5");
+      return "✅ Switched to " + className + " and loaded the saved student balances.";
+    }
+    return translations[clean(source)] || source;
   }
   window.alert = message => nativeAlert(mapDialog(message));
   window.confirm = message => nativeConfirm(mapDialog(message));
