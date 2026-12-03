@@ -56,7 +56,7 @@
     if(!link){
       link=document.createElement("a");
       link.id=LINK_ID;
-      link.href="./grade-analysis.html";
+      link.href="./grade-analysis.html?v=20261203-grade-analysis-audit-v40";
       link.target="_blank";
       link.rel="noopener";
       link.setAttribute("aria-label","فتح تحليل درجات الطلاب");
