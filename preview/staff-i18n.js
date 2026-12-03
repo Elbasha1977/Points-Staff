@@ -1843,9 +1843,9 @@
     if (el.matches("script,style,textarea,input,option[data-keep-original]")) {
       // Form controls have no translatable child text, but their UI attributes are handled below.
     } else if (!el.hasAttribute("data-i18n-original")) {
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const walker = (el.ownerDocument || document).createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const nodes = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode);
+      while (walker.nextNode()) { const node = walker.currentNode; if (node.parentElement && node.parentElement.closest("script,style,textarea")) continue; nodes.push(node); }
       nodes.forEach(node => translateTextNode(node, true));
     }
     const elements = [el, ...el.querySelectorAll("*")];
@@ -1874,6 +1874,24 @@
   function translateAll(root) {
     translateElement(root || document.body);
   }
+  function translateHTML(markup) {
+    const html = String(markup == null ? "" : markup);
+    if (language !== "en") return html;
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    translateElement(parsed.documentElement);
+    return "<!DOCTYPE html>" + parsed.documentElement.outerHTML;
+  }
+  const nativeWindowOpen = window.open.bind(window);
+  window.open = function(url, ...args) {
+    const opened = nativeWindowOpen(url, ...args);
+    if (opened && (!url || url === "about:blank")) {
+      try {
+        const nativeWrite = opened.document.write.bind(opened.document);
+        opened.document.write = (...parts) => nativeWrite(translateHTML(parts.join("")));
+      } catch (_) {}
+    }
+    return opened;
+  };
   const nativeAlert = window.alert.bind(window);
   const nativeConfirm = window.confirm.bind(window);
   const nativePrompt = window.prompt.bind(window);
@@ -1939,5 +1957,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
-  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; localStorage.setItem("pointsStaffLanguage",language); applyDirection(); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){const holder=document.createElement("div");holder.innerHTML=String(markup||"");translateElement(holder);return holder.innerHTML;} };
+  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; localStorage.setItem("pointsStaffLanguage",language); applyDirection(); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){return translateHTML(markup);} };
 })();
