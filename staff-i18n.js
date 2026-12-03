@@ -1542,7 +1542,6 @@
     "رقم الشهادة": "Certificate Number",
     "🔎 تحقق من الشهادة": "🔎 Verify Certificate",
     "📷 مسح الباركود بالكاميرا": "📷 Scan Barcode with Camera",
-    "اذهب إلى \"برنامج تحسين المستوى\" واضغط على زر": "Go to \"Level Improvement Program\" and click the button",
     "الخطة العلاجية الاستباقية لفئة الطلاب ضعيف ومتدني الأداء طبقًا للمؤشرات الأولية": "Proactive Remedial Plan for Weak and Below-Average Students Based on Initial Indicators",
     "الخطة العلاجية الفردية لفئة الطلاب ضعيف ومتدني الأداء": "Individual Remedial Plan for Weak and Below-Average Students",
     "الخطة العلاجية الجماعية لفئة الطلاب ضعيف ومتدني الأداء": "Group Remedial Plan for Weak and Below-Average Students",
@@ -1598,7 +1597,6 @@
     "انسخ الرابط": "Copy the link",
     "الحساب غير مصرح له.": "This account is not authorized.",
     "🔎 التحقق من شهادة تقدير الواجبات المنزلية": "🔎 Homework Appreciation Certificate Verification",
-    "أدخل كود التحقق المطبوع على الشهادة للتأكد من أنها صادرة من نظام بوينتس.": "Enter the verification code printed on the certificate to confirm it was issued by POINTS.",
     "مثال: 1A2B3C4D5E6F": "Example: 1A2B3C4D5E6F",
     "تم تسجيل الدخول:": "Signed in:",
     "تعذر التحقق من الحساب.": "Unable to verify the account.",
@@ -1607,12 +1605,10 @@
     "⏳ جارٍ التحقق من السجل الرسمي...": "⏳ Verifying against the official record...",
     "لم يؤكد الخادم نتيجة التحقق.": "The server did not confirm the verification result.",
     "الشهادة غير صالحة.": "The certificate is invalid.",
-    "لا يوجد سجل مطابق.": "No matching record was found.",
     "الشهادة أصلية.": "The certificate is authentic.",
     "تعذر التحقق من الشهادة.": "Unable to verify the certificate.",
     "يعمل تحليل الدرجات من خلال منصة POINTS الرسمية فقط. افتح البرنامج من حسابك المعتمد داخل المنصة.": "Grade Analysis is available only through the official POINTS platform. Open the program using your approved account.",
     "تصميم وتطوير - عبدالباسط عطية": "Designed and developed by Abdelbaset Attia",
-    "اذهب إلى \"برنامج تحسين المستوى\" واضغط على زر": "Go to \"Level Improvement Program\" and click the button",
     "POINTS | التحقق من شهادة الواجبات": "POINTS | Homework Certificate Verification",
     "حساب المستخدم غير موجود في النظام.": "The user account was not found in the system.",
     "إدارة التحديات متاحة للمدير العام والمعلمين المعتمدين فقط.": "Challenge management is available only to the global administrator and approved teachers.",
@@ -2088,6 +2084,18 @@
       [/^تعذر تحميل الأرقام: (.+)$/, "Unable to load numbers: $1"],
       [/^تعذر اعتماد النقاط: (.+)$/, "Unable to approve points: $1"],
       [/^تعذر حفظ التحدي: (.+)$/, "Unable to save the challenge: $1"]
+
+      [/^(\\d+) نقطة لهذا الطالب وإضافتها إلى رصيده؟$/, "$1 points for this student and add them to the student's balance?"],
+      [/^(\\d+) نقطة للطالب$/, "$1 points for the student"],
+      [/^تمت إضافة (\\d+) نقطة على (.+)$/, "Added $1 points to $2"],
+      [/^تمت إضافة (\\d+) نقطة لـ (.+)$/, "Added $1 points for $2"],
+      [/^تم التبديل إلى (.+)$/, "Switched to $1"],
+      [/^تم حذف المخالفة وإرجاع (\\d+) نقطة$/, "Violation deleted and $1 points returned"],
+      [/^🔔 تم تسجيل الإنذار وخصم (\\d+) نقطة$/, "🔔 Warning recorded and $1 points deducted"],
+      [/^تم تصفير نقاط جميع الطلاب \\((\\d+) طالب\\) مع الاحتفاظ بجميع البيانات الأخرى\\.$/, "Reset points for all students ($1 students), preserving all other data."],
+      [/^⚠️ لم تكتمل العملية: (.+)$/, "⚠️ The operation was not completed: $1"],
+      [/^تعذر تحميل الأرقام: (.+)$/, "Unable to load numbers: $1"],
+      [/^تم اعتماد (\\d+) نقطة للطالب (.+) وإضافتها إلى رصيده ولوحة الشرف المنزلية\\.$/, "Approved $1 points for student $2 and added them to the student's balance and Home Honor Board."]
     ];
     for (const [pattern, replacement] of rules) if (pattern.test(s)) return s.replace(pattern, replacement);
     return null;
@@ -2164,6 +2172,8 @@
       document.head.appendChild(style);
     }
     translateAll(document.body);
+    const pageTitle = document.querySelector("title");
+    if (pageTitle) translateElement(pageTitle);
     const btn = document.getElementById("points-language-switch");
     if (btn) btn.textContent = language === "en" ? "العربية" : "English";
   }
