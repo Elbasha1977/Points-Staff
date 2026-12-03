@@ -628,6 +628,9 @@
         const ok = await gradeAnalysisBoot();
         if (!ok) return;
         if (typeof originalOnload === "function") originalOnload.call(this, event);
+        // Re-assert tenant branding after legacy onload restores saved browser/context data.
+        gradeAnalysisApplySchoolBrand();
+        setTimeout(gradeAnalysisApplySchoolBrand, 700);
         gradeAnalysisScheduleOverview();
       } catch (error) {
         console.error("Grade Analysis boot failed:", error);
