@@ -1552,6 +1552,12 @@
     "تظهر هنا أوراق العمل التي أنشأتها بحسابك فقط":"Only worksheets created with your account appear here.",
     "تظهر هنا النتائج التي تم اعتمادها وإضافة نقاطها فعليًا إلى رصيد الطالب.":"Approved results whose points have been added to the student's balance appear here.",
     "تصميم وتطوير - عبدالباسط عطية":"Designed and developed by Abdelbaset Attia",
+    "الخطة الإثرائية لفئة الطلاب متوسطي الأداء":"Enrichment Plan for Average-Performing Students",
+    "الخطة الإثرائية لفئة الطلاب مرتفع وعالي الأداء":"Enrichment Plan for High and Outstanding Students",
+    "الخطة العلاجية الفردية لفئة الطلاب ضعيف ومتدني الأداء":"Individual Remedial Plan for Weak and Below-Average Students",
+    "الخطة العلاجية الجماعية لفئة الطلاب ضعيف ومتدني الأداء":"Group Remedial Plan for Weak and Below-Average Students",
+    "تُترك خلايا درجاتهم فارغة ومقفلة ولا يُحتسبون ضمن النتائج. عند السماح برصد الدرجة، انقر مرتين على خانة «الحالة» في صف الطالب لتفعيل الإدخال.":"Their score cells remain blank and locked, and they are excluded from the results. When score entry is permitted, double-click the Status cell in the student's row to enable entry.",
+    "مدرسة أحمد بن راشد المريخي الابتدائية للبنين":"Ahmed bin Rashid Al-Marihi Primary School for Boys",
   };
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
@@ -1645,6 +1651,7 @@
       style.textContent = "body.points-language-en #points-language-switch{right:auto!important;left:12px!important}body.points-language-en .modal-content{direction:ltr!important;text-align:left}body.points-language-en .search-box input,body.points-language-en .message-textarea{direction:ltr;text-align:left}body.points-language-en .dropdown-content{right:auto;left:0}body.points-language-en .table th:nth-child(2),body.points-language-en .table td:nth-child(2){text-align:left;padding-left:30px;padding-right:12px}";
       document.head.appendChild(style);
     }
+    translateAll(document.head);
     translateAll(document.body);
     const btn = document.getElementById("points-language-switch");
     if (btn) btn.textContent = language === "en" ? "العربية" : "English";
