@@ -566,7 +566,7 @@ body{overscroll-behavior-y:auto}
       </div>
       <div class="points-school-name" dir="rtl">
         <strong id="brandTenantName">مدرسة أحمد بن راشد المريخي الابتدائية للبنين</strong>
-        <small>AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS</small>
+        <small id="brandTenantNameEnglish">AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS</small>
       </div>
       <div class="points-ministry-mark" aria-label="شعار وزارة التربية والتعليم والتعليم العالي">
         <img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية">
@@ -1297,6 +1297,26 @@ async function verifyPointsStaffLicense(){
 
 const POINTS_PROGRAM_OWNER_UID = 'hwPgzTQbdfUJa45G2Wwc79ANNJE2';
 
+
+function getPointsBrandSchoolEnglishName(arabicName){
+ const p=window.firebaseProfile||firebaseProfile||{};
+ const license=window.POINTS_STAFF_CUSTOMER_LICENSE||{};
+ const official=String(p.schoolNameEnglish||p.schoolNameEn||p.englishSchoolName||license.schoolNameEnglish||license.schoolNameEn||license.englishSchoolName||'').trim();
+ if(official) return official.toUpperCase();
+ const source=String(arabicName||document.getElementById('brandTenantName')?.textContent||p.schoolName||license.schoolName||license.customerName||'').trim();
+ const normalized=source.replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+ const known={'مدرسه احمد بن راشد المريخي الابتدائيه للبنين':'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS','مدرسه احمد بن راشد المريخي الابتدائيه بنين':'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS'};
+ if(known[normalized]) return known[normalized];
+ const terms={'مدرسه':'SCHOOL','الابتدائيه':'PRIMARY','ابتدائيه':'PRIMARY','الاعداديه':'PREPARATORY','اعداديه':'PREPARATORY','الثانويه':'SECONDARY','ثانويه':'SECONDARY','للبنين':'FOR BOYS','بنين':'BOYS','للبنات':'FOR GIRLS','بنات':'GIRLS','المشتركه':'CO-ED','النموذجيه':'MODEL','التعليميه':'EDUCATIONAL','الدوليه':'INTERNATIONAL','الحكوميه':'GOVERNMENT','الخاصه':'PRIVATE'};
+ const chars={'ا':'A','ب':'B','ت':'T','ث':'TH','ج':'J','ح':'H','خ':'KH','د':'D','ذ':'DH','ر':'R','ز':'Z','س':'S','ش':'SH','ص':'S','ض':'D','ط':'T','ظ':'Z','ع':'A','غ':'GH','ف':'F','ق':'Q','ك':'K','ل':'L','م':'M','ن':'N','ه':'H','و':'W','ي':'Y','ء':'','ؤ':'W','ئ':'Y','پ':'P','ڤ':'V','گ':'G'};
+ return normalized.split(' ').filter(Boolean).map(word=>{
+  if(terms[word]) return terms[word];
+  let prefix='',stem=word;
+  if(stem.startsWith('ال')&&stem.length>2){prefix='AL-';stem=stem.slice(2);}
+  return prefix+Array.from(stem).map(ch=>chars[ch]??'').join('');
+ }).join(' ').replace(/\s+/g,' ').trim().toUpperCase()||'SCHOOL NAME';
+}
+
 function updatePointsBrandTenantName(){
  const schoolEl=document.getElementById('brandTenantName');
  const teacherEl=document.getElementById('brandLicensedTeacher');
@@ -1309,6 +1329,8 @@ function updatePointsBrandTenantName(){
  const schoolName=String(p.schoolName||license.schoolName||license.customerName||'اسم المدرسة');
  const teacherName=String(p.teacherName||p.displayName||p.name||p.email||'اسم المعلم');
  if(schoolEl){schoolEl.textContent=schoolName;schoolEl.title=schoolName;}
+ const englishSchoolEl=document.getElementById('brandTenantNameEnglish');
+ if(englishSchoolEl){englishSchoolEl.textContent=getPointsBrandSchoolEnglishName(schoolName);}
  if(teacherEl){
    teacherEl.textContent=isProgramOwner?'a.atia1201@education.qa':teacherName;
    teacherEl.title=teacherEl.textContent;
@@ -5592,7 +5614,7 @@ function generateCertificatesForStudents(studentIndices, settingsOrReason) {
             <div class="educational-icons edu-right"><div class="edu-icon">📚</div><div class="edu-icon">✏️</div><div class="edu-icon">📖</div><div class="edu-icon">🧑‍🎓</div></div><div class="educational-icons edu-left"><div class="edu-icon">✏️</div><div class="edu-icon">📘</div><div class="edu-icon">🧑‍🏫</div><div class="edu-icon">📚</div></div>
             <div class="floating-icons icon1">📚</div><div class="floating-icons icon2">✏️</div><div class="floating-icons icon3">🧑‍🎓</div><div class="floating-icons icon4">📖</div>
             <div class="verse-container"><div class="verse"><span class="verse-text">${val(settings.verse,'﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾')}</span> <span class="verse-reference">${val(settings.verseRef,'(سورة طه، الآية 114)')}</span></div></div>
-            <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS</small></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
+            <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>${typeof getPointsBrandSchoolEnglishName === "function" ? getPointsBrandSchoolEnglishName() : "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS"}</small></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
             <div class="header"><h1>${val(settings.title,'شهادة تقدير')}</h1><div style="text-align:center"><span class="subtitle">${val(settings.subtitle,'★ تقديراً وامتناناً ★')}</span></div></div>
             <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name" data-i18n-original="true">${val(student.name)}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
             <div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div><div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
@@ -7963,8 +7985,9 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
    const header=document.createElement('div');
    header.className='points-school-print-header';
    const mark=()=>'<div class="points-school-print-mark"><img src="'+logo+'" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>';
-   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small>AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS</small></div>'+mark();
+   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small></small></div>'+mark();
    header.querySelector('strong').textContent=school;
+   header.querySelector('small').textContent=typeof getPointsBrandSchoolEnglishName==='function'?getPointsBrandSchoolEnglishName(school):'';
    root.insertBefore(header,root.firstChild);
   });
  }
