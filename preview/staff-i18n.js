@@ -2183,7 +2183,9 @@ Object.assign(translations, {
 });
 const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
-  let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
+  let savedLanguage = "ar";
+  try { savedLanguage = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar"; } catch (_) {}
+  let language = savedLanguage;
   const originalText = new WeakMap();
   const lastWritten = new WeakMap();
   const attributeOriginals = new WeakMap();
@@ -2313,16 +2315,22 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     if (btn) btn.textContent = language === "en" ? "العربية" : "English";
   }
   function buildSwitch() {
-    if (!document.body || document.getElementById("points-language-switch")) return;
-    const btn = document.createElement("button");
-    btn.id = "points-language-switch";
+    if (!document.body) return;
+    let btn = document.getElementById("points-language-switch");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "points-language-switch";
+      document.body.appendChild(btn);
+    }
+    if (btn.dataset.languageSwitchReady === "1") return;
+    btn.dataset.languageSwitchReady = "1";
     btn.type = "button";
     btn.textContent = language === "en" ? "العربية" : "English";
     btn.setAttribute("aria-label", "Switch interface language");
-    btn.style.cssText = "position:fixed;top:12px;right:12px;z-index:2147483000;border:0;border-radius:24px;padding:10px 16px;background:#172554;color:#fff;font:700 14px Tahoma,Arial;box-shadow:0 3px 12px #0003;cursor:pointer";
+    btn.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;border:0!important;border-radius:24px!important;padding:10px 16px!important;background:#172554!important;color:#fff!important;font:700 14px Tahoma,Arial!important;box-shadow:0 3px 12px #0003!important;cursor:pointer!important;min-width:0!important;width:auto!important;height:auto!important";
     btn.addEventListener("click", () => {
       language = language === "ar" ? "en" : "ar";
-      localStorage.setItem("pointsStaffLanguage", language);
+      try { localStorage.setItem("pointsStaffLanguage", language); } catch (_) {}
       applyDirection();
     });
     document.body.appendChild(btn);
@@ -2344,5 +2352,5 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
-  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; localStorage.setItem("pointsStaffLanguage",language); applyDirection(); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){return translateHTML(markup);} };
+  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; try { localStorage.setItem("pointsStaffLanguage",language); } catch (_) {} applyDirection(); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){return translateHTML(markup);} };
 })();
