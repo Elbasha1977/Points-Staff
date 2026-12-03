@@ -5849,8 +5849,13 @@
                 'عبد الباسط عطية': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png',
                 'إسماعيل إبراهيم هارون': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_ismail.png'
             };
-            const signature = String(licensedIdentity.signatureUrl || knownSignatures[teacherName] || '');
-            const badge = String(licensedIdentity.badgeUrl || (knownSignatures[teacherName] ? 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png' : ''));
+            const normalizedTeacherName = teacherName.replace(/[أإآ]/g,'ا').replace(/[.،,]/g,' ').replace(/\s+/g,' ').trim();
+            const fallbackSignature = /عبد\s*الباسط.*عطيه/.test(normalizedTeacherName)
+                ? knownSignatures['عبد الباسط عطية']
+                : /اسماعيل.*ابراهيم.*هارون/.test(normalizedTeacherName)
+                    ? knownSignatures['إسماعيل إبراهيم هارون'] : '';
+            const signature = String(licensedIdentity.signatureUrl || knownSignatures[teacherName] || fallbackSignature || '');
+            const badge = String(licensedIdentity.badgeUrl || (signature ? 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png' : ''));
             const date = new Intl.DateTimeFormat('ar-QA',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
             const esc = v => escapeHtml(v);
             const pages = selected.map(st => {
