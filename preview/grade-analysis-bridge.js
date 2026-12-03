@@ -97,7 +97,7 @@
     const customLogo = candidates.map(value => String(value || "").trim()).find(value =>
       /^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
     ) || "";
-    return { schoolId, schoolName, logo: customLogo || (isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : "") };
+    return { schoolId, schoolName, logo: isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : customLogo };
   }
   function gradeAnalysisApplySchoolBrand() {
     const brand = gradeAnalysisResolveSchoolBrand();
