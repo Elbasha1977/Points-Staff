@@ -1868,7 +1868,7 @@
     "هل تريد استخدامه؟":"Would you like to use it?",
     "تم تسجيل المخالفة للطالب":"Violation recorded for student",
     "درجة المخالفة:":"Violation Level:",
-    "التكرار: المرة":"Occurrence: Time",
+    "التكرار: المرة":"Occurrence: ",
     "الإجراء:":"Action:",
     "النقاط المخصومة:":"Points Deducted:",
     "راجع سجل الفصل قبل إعادة المحاولة لتجنب التكرار.":"Review the class log before trying again to avoid duplicate entries.",
@@ -2000,7 +2000,8 @@
     "الرابعة":"fourth",
     " نقطة":" points",
     " نقاط":" points",
-  const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
+    "خصم ":"Deduct ",
+const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
   const originalText = new WeakMap();
@@ -2009,7 +2010,7 @@
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || ["الأولى","الثانية","الثالثة","الرابعة"].includes(key)) && /[\u0600-\u06FF]/.test(key))
+    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["الأولى","الثانية","الثالثة","الرابعة"].includes(key)) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
@@ -2025,6 +2026,7 @@
       const names = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
       return prefix + (ordinal ? names[ordinal[1]] + " " + ordinal[2] : match.slice(prefix.length).trim());
     });
+    result = result.replace(/،/g, ",");
     return result;
   }
   function translateTextNode(node, force) {
