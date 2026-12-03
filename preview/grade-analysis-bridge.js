@@ -89,6 +89,10 @@
       normalizedName.includes("أحمد بن راشد المريخي") ||
       normalizedName.includes("Ahmed bin Rashid Al-Marihi");
     const schoolName = profileName || (isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_NAME : "المدرسة المرتبطة بالحساب");
+    const schoolNameEnglish = String(
+      profile.schoolNameEnglish || profile.schoolNameEn || profile.englishSchoolName ||
+      (isAhmedSchool ? "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS" : "")
+    ).trim();
     const candidates = [
       profile.schoolLogoUrl, profile.schoolLogo, profile.logoUrl,
       profile.logo, profile.schoolLogoDataUrl, profile.logoDataUrl,
@@ -97,11 +101,12 @@
     const customLogo = candidates.map(value => String(value || "").trim()).find(value =>
       /^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
     ) || "";
-    return { schoolId, schoolName, logo: isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : customLogo };
+    return { schoolId, schoolName, schoolNameEnglish, logo: isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : customLogo };
   }
   function gradeAnalysisApplySchoolBrand() {
     const brand = gradeAnalysisResolveSchoolBrand();
     window.gradeAnalysisSchoolName = brand.schoolName;
+    window.gradeAnalysisSchoolNameEnglish = brand.schoolNameEnglish || "";
     window.gradeAnalysisSchoolId = brand.schoolId;
     window.gradeAnalysisSchoolLogo = brand.logo;
     window.gradeAnalysisGetSchoolLogo = () => brand.logo || "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
