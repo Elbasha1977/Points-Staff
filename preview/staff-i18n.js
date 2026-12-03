@@ -2556,6 +2556,39 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     "التحقق من كود الاشتراك وجلب المدرسة والشُعب":"Verify the subscription code and load the school and classes",
     "مفتاح الإجابة — رقم الجملة الصحيحة من القائمة الثانية":"Answer key — the number of the matching sentence in the second list"
   });
+  Object.assign(translations, {
+    "🏆 الجوائز:":"🏆 Rewards:",
+    "📋 سجل التقصير:":"📋 Shortcomings Log:",
+    "📊 التقرير الأكاديمي الشامل":"📊 Comprehensive Academic Report",
+    "📊 التقييمات والمقارنة":"📊 Assessments and Comparison",
+    "🎊 نحتفل بجهدكم وإنجازكم 🎊":"🎊 We celebrate your effort and achievement 🎊",
+    "-- اختر المادة --":"-- Select Subject --",
+    "📝 تسجيل حساب جديد":"📝 Register New Account",
+    "📝 تسجيل وطلب تفعيل":"📝 Register and Request Activation",
+    "🔙 العودة":"🔙 Back",
+    "✅ لا توجد طلبات":"✅ No requests found",
+    "✅ قبول":"✅ Approve",
+    "❌ رفض":"❌ Reject",
+    "✅ تفعيل":"✅ Activate",
+    "👨‍💼 لوحة المدير":"👨‍💼 Admin Dashboard",
+    "🔐 تم التحقق من حساب المدير عبر Firebase Authentication":"🔐 Admin account verified through Firebase Authentication",
+    "🚪 خروج":"🚪 Log out",
+    "👥 إدارة طلبات الموظفين":"👥 Staff Request Management",
+    "❌ تم رفض الطلب":"❌ Request rejected",
+    "✅ لا توجد طلبات معلقة حاليًا.":"✅ There are currently no pending requests.",
+    "اعتماد طلبات الدولة":"Approve Country Requests",
+    "اعتماد طلبات المدرسة":"Approve School Requests",
+    "🔐 إدارة الأرقام السرية للطلاب":"🔐 Manage Student Passwords",
+    "بطاقات الدخول - ":"Login Cards - ",
+    " الدورة ":" Cycle ",
+    "طالب":"Student",
+    " نقطة":" points",
+    "الدورة":"Cycle",
+    "✅ الشهادة أصلية ومسجلة في منصة POINTS":"✅ This certificate is authentic and registered on the POINTS platform",
+    "الطالب":"Student",
+    "الدرجة":"Grade",
+    "التاريخ":"Date"
+  });
   const dynamicTranslationEntries = Object.entries(translations)
     .filter(([key]) => (key.trim().length > 1 && (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key))) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
