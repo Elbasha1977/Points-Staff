@@ -2378,6 +2378,13 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
   "التقارير_": "Reports_",
   "سجل_مخالفات_": "Violation_Log_"
 });
+  Object.assign(translations, {
+  "تعذر إظهار أيقونة تحليل الدرجات": "Unable to display the Grade Analysis icon.",
+  "لم يُرجع الخادم تفاصيل إضافية.": "The server did not return additional details.",
+  "رمز الخطأ: ": "Error code: ",
+  "إذا كانت الميزة مفعّلة في ترخيصك، أرسل صورة الرسالة لفحص صلاحية الحساب والاتصال بالخادم.": "If this feature is enabled in your license, send a screenshot of this message so the account permissions and server connection can be checked.",
+  "ميزات إضافية": "Additional Features"
+});
   const dynamicTranslationEntries = Object.entries(translations)
     .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key)) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
