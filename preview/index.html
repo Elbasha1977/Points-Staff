@@ -6798,7 +6798,75 @@ document.addEventListener('DOMContentLoaded', function() {
         };
 
         
-        document.getElementById('loginBtn').onclick = async function() {
+        
+/* ==================== التوقيع الإلكتروني الشخصي للمعلم ==================== */
+function initTeacherSignatureFeature(){
+ if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true)return;
+ if(document.getElementById('teacherSignatureOpenBtn'))return;
+ const btn=document.createElement('button');
+ btn.id='teacherSignatureOpenBtn';btn.type='button';btn.textContent='✍️ توقيعي الإلكتروني';
+ btn.style.cssText='position:fixed;z-index:9000;bottom:18px;left:16px;border:0;border-radius:999px;padding:12px 17px;background:linear-gradient(135deg,#173b67,#2563eb);color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer;max-width:calc(100vw - 32px)';
+ document.body.appendChild(btn);
+ const modal=document.createElement('div');modal.id='teacherSignatureModal';
+ modal.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.68);padding:14px;align-items:center;justify-content:center;box-sizing:border-box';
+ modal.innerHTML=[
+ '<section style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.3);direction:rtl;color:#172033">',
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0;color:#173b67;font-size:22px">✍️ توقيعي الإلكتروني</h2><button type="button" id="teacherSignatureClose" aria-label="إغلاق" style="border:0;background:#eef2f7;border-radius:50%;width:38px;height:38px;font-size:22px">×</button></div>',
+ '<p style="line-height:1.8;color:#475569;margin:10px 0">ارفع صورة توقيعك مرة واحدة. سيُحفظ التوقيع في ملف حسابك المرخص ويُستخدم تلقائياً في تقاريرك.</p>',
+ '<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:15px;padding:14px;text-align:center"><div id="teacherSignaturePreviewWrap" style="min-height:100px;display:flex;align-items:center;justify-content:center"><span id="teacherSignatureEmpty" style="color:#64748b">لم يتم رفع توقيع لهذا الحساب بعد</span><img id="teacherSignaturePreview" alt="معاينة التوقيع" style="display:none;max-width:100%;max-height:150px;object-fit:contain"></div><div id="teacherSignatureFileName" style="font-size:12px;color:#64748b;margin-top:8px"></div></div>',
+ '<label for="teacherSignatureFile" style="display:block;margin:15px 0 7px;font-weight:800">اختر صورة التوقيع (PNG أو JPG)</label>',
+ '<input id="teacherSignatureFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff">',
+ '<small style="display:block;color:#64748b;line-height:1.7;margin-top:7px">الحد الأقصى 2 ميجابايت. يُفضّل PNG بخلفية شفافة، وصورة واضحة للتوقيع فقط.</small>',
+ '<div id="teacherSignatureStatus" role="status" style="display:none;margin-top:12px;padding:10px;border-radius:10px;line-height:1.6;overflow-wrap:anywhere"></div>',
+ '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><button id="teacherSignatureSave" type="button" style="flex:1;min-width:130px;border:0;border-radius:11px;padding:12px;background:#166534;color:#fff;font-weight:800">حفظ التوقيع</button><button id="teacherSignatureDelete" type="button" style="border:1px solid #fecaca;border-radius:11px;padding:12px;background:#fff1f2;color:#b91c1c;font-weight:800">حذف التوقيع</button></div>',
+ '<p style="font-size:12px;color:#64748b;line-height:1.7;margin:12px 0 0">خصوصية: يُحفظ الملف داخل مجلد خاص بمعرّف حسابك، ولا يُستخدم كتوقيع لحساب آخر.</p></section>'
+ ].join('');
+ document.body.appendChild(modal);
+ const fileInput=modal.querySelector('#teacherSignatureFile'),preview=modal.querySelector('#teacherSignaturePreview'),empty=modal.querySelector('#teacherSignatureEmpty'),status=modal.querySelector('#teacherSignatureStatus'),save=modal.querySelector('#teacherSignatureSave'),del=modal.querySelector('#teacherSignatureDelete');
+ const showStatus=(message,ok)=>{status.style.display='block';status.style.background=ok?'#dcfce7':'#fff1f2';status.style.color=ok?'#166534':'#991b1b';status.textContent=message;};
+ const showPreview=(url,name)=>{if(url){preview.src=url;preview.style.display='block';empty.style.display='none';}else{preview.removeAttribute('src');preview.style.display='none';empty.style.display='block';}modal.querySelector('#teacherSignatureFileName').textContent=name||'';};
+ const loadSaved=()=>{const url=String(firebaseProfile.teacherSignatureUrl||'').trim();showPreview(url,url?'التوقيع المحفوظ في حسابك':'');del.disabled=!url;del.style.opacity=url?'1':'.5';};
+ btn.addEventListener('click',()=>{loadSaved();fileInput.value='';status.style.display='none';modal.style.display='flex';});
+ modal.querySelector('#teacherSignatureClose').addEventListener('click',()=>modal.style.display='none');
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  if(!['image/png','image/jpeg'].includes(file.type)){fileInput.value='';showStatus('الرجاء اختيار صورة PNG أو JPG فقط.',false);return;}
+  if(file.size>2*1024*1024){fileInput.value='';showStatus('حجم الصورة أكبر من 2 ميجابايت. اختر صورة أصغر.',false);return;}
+  const reader=new FileReader();reader.onload=()=>showPreview(String(reader.result||''),file.name);reader.onerror=()=>showStatus('تعذرت معاينة الصورة. حاول اختيارها مرة أخرى.',false);reader.readAsDataURL(file);
+ });
+ save.addEventListener('click',async()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file){showStatus('اختر صورة التوقيع أولاً.',false);return;}
+  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true){showStatus('انتهت جلسة الدخول. سجّل الدخول مجدداً.',false);return;}
+  save.disabled=true;del.disabled=true;save.textContent='جارٍ رفع التوقيع...';
+  try{
+   const uid=firebaseCurrentUser.uid,ext=file.type==='image/png'?'png':'jpg',storagePath='teacher-signatures/'+uid+'/signature.'+ext,oldPath=String(firebaseProfile.teacherSignaturePath||'');
+   const uploaded=await firebase.storage().ref(storagePath).put(file,{contentType:file.type,customMetadata:{ownerUid:uid,purpose:'teacher-electronic-signature'}});
+   const downloadUrl=await uploaded.ref.getDownloadURL();
+   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:downloadUrl,teacherSignaturePath:storagePath,teacherSignatureContentType:file.type,teacherSignatureUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   firebaseProfile.teacherSignatureUrl=downloadUrl;firebaseProfile.teacherSignaturePath=storagePath;firebaseProfile.teacherSignatureContentType=file.type;
+   if(oldPath&&oldPath!==storagePath&&oldPath.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(oldPath).delete();}catch(cleanupError){console.warn('Old signature cleanup skipped:',cleanupError);}}
+   showPreview(downloadUrl,'تم حفظ توقيعك بنجاح');fileInput.value='';showStatus('تم رفع التوقيع وحفظه في حسابك بنجاح. سيظهر في تقاريرك الجديدة.',true);
+  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
+ });
+ del.addEventListener('click',async()=>{
+  if(!firebaseCurrentUser||!firebaseProfile||!firebaseProfile.teacherSignatureUrl){showStatus('لا يوجد توقيع محفوظ لحذفه.',false);return;}
+  if(!confirm('هل تريد حذف توقيعك الإلكتروني من حسابك؟'))return;
+  del.disabled=true;save.disabled=true;
+  try{
+   const uid=firebaseCurrentUser.uid,path=String(firebaseProfile.teacherSignaturePath||'');
+   if(path&&path.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(path).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}
+   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:firebase.firestore.FieldValue.delete(),teacherSignaturePath:firebase.firestore.FieldValue.delete(),teacherSignatureContentType:firebase.firestore.FieldValue.delete(),teacherSignatureUpdatedAt:firebase.firestore.FieldValue.delete()});
+   delete firebaseProfile.teacherSignatureUrl;delete firebaseProfile.teacherSignaturePath;delete firebaseProfile.teacherSignatureContentType;delete firebaseProfile.teacherSignatureUpdatedAt;
+   showPreview('','');showStatus('تم حذف التوقيع من حسابك.',true);
+  }catch(error){console.error('Teacher signature delete failed:',error);showStatus('تعذر حذف التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;}
+ });
+}
+
+
+document.getElementById('loginBtn').onclick = async function() {
  const email=document.getElementById('loginEmail').value.trim().toLowerCase(), password=document.getElementById('loginPassword').value, msgDiv=document.getElementById('loginMessage');
  if(!email){msgDiv.innerText='❌ الرجاء إدخال البريد';return;} if(!isValidEmail(email)){msgDiv.innerText='❌ أدخل بريدًا إلكترونيًا صحيحًا';return;}
  msgDiv.innerText='⏳ جاري التحقق من حسابك...';msgDiv.style.color='#f59e0b';
@@ -6858,6 +6926,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   await applyCommercialMenuLocks();
   updatePointsBrandTenantName();
+  initTeacherSignatureFeature();
   msgDiv.innerText='✅ تم تسجيل الدخول';msgDiv.style.color='#22c55e';
   setTimeout(()=>{overlay.remove();if(container)container.style.display='block';if(typeof renderStudents==='function')renderStudents();if(typeof updateDateTimeDisplay==='function')updateDateTimeDisplay();updatePointsBrandTenantName();const b=document.getElementById('firebaseSyncStatus');if(b){if(isSchoolManager()&&firebaseSyncReady)b.textContent='☁️ تم الاتصال ببيانات المدرسة';else if(isGlobalFirebaseAdmin()&&firebaseSyncReady)b.textContent='☁️ Connected';else if(firebaseProfile&&firebaseProfile.role==='staff')b.textContent=POINTS_SECURE_POINTS_LOAD_ERROR?('⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR):'☁️ تم تحميل الفصول المصرح بها ومزامنة سجل النقاط';else b.textContent='⚠️ تسجيل الدخول لا يعني اكتمال المزامنة';}/* شاشة الترحيب تظهر قبل تسجيل الدخول فقط؛ لا تُعرض مرة أخرى بعد نجاح الدخول. */},400);
  }catch(e){console.error(e);msgDiv.innerText='❌ تعذر تسجيل الدخول: '+(e.message||e);msgDiv.style.color='#dc2626';}
