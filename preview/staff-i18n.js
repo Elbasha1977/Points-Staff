@@ -1958,6 +1958,43 @@
     "النقاط المستحقة (من":"Points Earned (out of",
     "تعذر تحميل الأسئلة":"Could not load questions",
     "فصول.":"classes.",
+    "الدرجة الأولى":"Level 1",
+    "الدرجة الثانية":"Level 2",
+    "الدرجة الثالثة":"Level 3",
+    "الدرجة الرابعة":"Level 4",
+    "المرة الأولى":"1st occurrence",
+    "المرة الثانية":"2nd occurrence",
+    "المرة الثالثة":"3rd occurrence",
+    "المرة الرابعة":"4th occurrence",
+    "يُحسب التكرار لهذه المخالفة وحدها، ولا يؤثر ارتكاب مخالفة أخرى في عدادها.":"Occurrences are counted separately for each violation; other violations do not affect this count.",
+    "اختر طالباً واحداً":"Select one student",
+    "اختر مخالفة صحيحة من الدليل.":"Select a valid violation from the guide.",
+    "يجب تسجيل الدخول والاتصال بالخادم واختيار الفصل.":"You must sign in, connect to the server, and select a class.",
+    "جارٍ التسجيل...":"Recording...",
+    "لم تكتمل العملية:":"The operation could not be completed:",
+    "يجب الاتصال بالخادم واختيار الفصل.":"You must connect to the server and select a class.",
+    "حذف المخالفة؟ سيتم إرجاع":"Delete this violation? The following points will be refunded:",
+    "لم يتم حذف المخالفة:":"The violation was not deleted:",
+    "لا يوجد رقم":"No phone number is available",
+    "لا يوجد بريد":"No email address is available",
+    "رسالة جديدة عبر تعليم قطر":"New Message via Qatar Education",
+    "من فضلك أدخل نص الرسالة أولاً":"Please enter the message text first",
+    "لم يتم تحديد الطالب":"No student was selected",
+    "منع المتصفح فتح المنصة. اسمح بالنوافذ المنبثقة لموقع POINTS ثم أعد المحاولة.":"The browser blocked the platform from opening. Allow pop-ups for POINTS and try again.",
+    "تم التصدير":"Exported",
+    "لا توجد خطة إثرائية لمتوسطي الأداء حاليًا.":"There is currently no enrichment plan for average-performing students.",
+    "الاختبار":"Exam",
+    "لا يوجد طلاب أقل من 70% في التصنيف الأولي.":"There are no students below 70% in the initial classification.",
+    "الصق قائمة الطلاب والتقييمات أولاً.":"Paste the student list and assessments first.",
+    "لم يتم العثور على بيانات صالحة. تأكد من استخدام Tab بين الأعمدة.":"No valid data was found. Make sure to use Tab between columns.",
+    "الاختيارات الأربعة":"all four options",
+    "حدد الإجابة الصحيحة":"select the correct answer",
+    "من":"of",
+    "اعتماد وإضافة النقاط":"Approve and Add Points",
+    "تعذر تحميل أرصدة الفصل من الخادم...":"Could not load class balances from the server...",
+    "⚠️ تم اختيار الفصل":"⚠️ Class selected",
+    "🔻 خصم":"🔻 Deduct",
+    "🗑️ حذف واسترجاع":"🗑️ Delete and Refund",
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
@@ -1967,7 +2004,7 @@
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key)) && /[\u0600-\u06FF]/.test(key))
+    .filter(([key]) => (key.length >= 8 || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️")) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
