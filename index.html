@@ -5425,7 +5425,7 @@ function showCertificateStudentsModal() {
     listHtml += '<div class="multi-select-group" id="certificateStudentsList" style="max-height: 260px;">';
     students.forEach((student, index) => {
         listHtml += '<label class="cert-item" data-name="' + escapeHtml(student.name.toLowerCase()) + '" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #eee;cursor:pointer;">' +
-            '<input type="checkbox" class="cert-checkbox" value="' + index + '"> <span>' + escapeHtml(student.name) + '</span></label>';
+            '<input type="checkbox" class="cert-checkbox" value="' + index + '"> <span data-i18n-original="true" dir="auto">' + escapeHtml(student.name) + '</span></label>';
     });
     listHtml += '</div>';
 
