@@ -12,6 +12,7 @@
     "اسم المدرسة":"School name",
     "اسم المعلم":"Teacher name",
     "المطور":"Developer",
+    "⚠️ لا يوجد طلاب في الفئات: متدني A، متدني B، متوسط":"⚠️ No students found in the categories: Low A, Low B, and Average",
     "اسم الطالب الأول\\nاسم الطالب الثاني":"First student name\\nSecond student name",
     "انتهاء الترخيص":"License expiry",
     "رقم الترخيص":"License number",
