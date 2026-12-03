@@ -1558,6 +1558,14 @@
     "الخطة العلاجية الجماعية لفئة الطلاب ضعيف ومتدني الأداء":"Group Remedial Plan for Weak and Below-Average Students",
     "تُترك خلايا درجاتهم فارغة ومقفلة ولا يُحتسبون ضمن النتائج. عند السماح برصد الدرجة، انقر مرتين على خانة «الحالة» في صف الطالب لتفعيل الإدخال.":"Their score cells remain blank and locked, and they are excluded from the results. When score entry is permitted, double-click the Status cell in the student's row to enable entry.",
     "مدرسة أحمد بن راشد المريخي الابتدائية للبنين":"Ahmed bin Rashid Al-Marihi Primary School for Boys",
+    "- جميع الحقوق محفوظة -نسخة 2026-2027 |":"- All Rights Reserved - Version 2026–2027 |",
+    "تمت البرمجة والتطوير بواسطة عبدالباسط عطية":"Programmed and developed by Abdelbaset Attia",
+    "معلم اللغة الإنجليزية في مدرسة أحمد بن راشد المريخي الابتدائية بنين":"English Teacher at Ahmed bin Rashid Al-Marihi Primary School for Boys",
+    "يتم التسجيل مرة واحدة. الطالب المنقطع يُسجل غائباً تلقائياً كل يوم، ولا تُحتسب له نقاط أو مخالفات أو إنذارات أو درجات.":"Attendance is recorded once. An absent student is automatically marked absent each day, and no points, violations, warnings, or grades are counted.",
+    "أحمد بن راشد المريخي الابتدائية للبنين":"Ahmed bin Rashid Al-Marihi Primary School for Boys",
+    "الخطة الاستباقية لدعم الطلاب فئة متوسط الأداء طبقًا للمؤشرات الأولية":"Proactive Support Plan for Average-Performing Students Based on Initial Indicators",
+    "الخطة العلاجية الاستباقية لفئة الطلاب ضعيف ومتدني الأداء طبقًا للمؤشرات الأولية":"Proactive Remedial Plan for Weak and Below-Average Students Based on Initial Indicators",
+    "الخطة الإثرائية الاستباقية لدعم الطلاب فئتي مرتفع وعالي الأداء طبقًا للمؤشرات الأولية":"Proactive Enrichment Plan for High and Outstanding Students Based on Initial Indicators",
   };
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
