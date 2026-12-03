@@ -1511,6 +1511,47 @@
     "اللغة الإنجليزية":"English Language",
     "الشعبة:":"Section:",
     "الصف:":"Grade:",
+    "نقطة":"Point",
+    "يفتح":"Open",
+    "يغلق":"Close",
+    "جائزة":"Reward",
+    "🏅 فتح":"🏅 Open",
+    "استعادة":"Restore",
+    "إغلاق ✕":"Close ✕",
+    "📊 إنشاء":"📊 Create",
+    "✏️ تصحيح":"✏️ Edit",
+    "🔀 ترتيب":"🔀 Reorder",
+    "🏆 الكؤوس":"🏆 Trophies",
+    "🌟 النجوم":"🌟 Stars",
+    "🔘 اختيار":"🔘 Select",
+    "ورقة العمل":"Worksheet",
+    "🛍️ المتجر":"🛍️ Store",
+    "حالة النقاط":"Points Status",
+    "🎖️ الشارات":"🎖️ Badges",
+    "🎖️ الأوسمة":"🎖️ Awards",
+    "➕ إنشاء ورقة":"➕ Create Worksheet",
+    "🚀 إدخال سريع":"🚀 Quick Entry",
+    "تفعيل التوقيت":"Enable Timer",
+    "تاريخ الاعتماد":"Approval Date",
+    "المدة بالدقائق":"Duration (Minutes)",
+    "📝 إجابة قصيرة":"📝 Short Answer",
+    "📋 إجابة طويلة":"📋 Long Answer",
+    "🔄 تحديث النتائج":"🔄 Refresh Results",
+    "اختر ملف (.json)":"Choose File (.json)",
+    "اختر ورقة العمل:":"Select Worksheet:",
+    "🔎 تحقق من الشهادة":"🔎 Verify Certificate",
+    "كل الفصول المصرح بها":"All Authorized Classes",
+    "جارٍ تحميل أوراقك...":"Loading your worksheets...",
+    "📚 تصحيح إجابات الطلاب":"📚 Grade Student Answers",
+    "🏅 مكتبة الجوائز الرقمية":"🏅 Digital Rewards Library",
+    "📷 مسح الباركود بالكاميرا":"📷 Scan Barcode with Camera",
+    "⏳ جارٍ تحميل أوراق العمل...":"⏳ Loading worksheets...",
+    "اضغط هنا لرفع صورة ورقة العمل":"Click here to upload a worksheet image",
+    "الصور فقط، بحد أقصى 10 ميجابايت":"Images only, up to 10 MB",
+    "اختر ورقة العمل لعرض إجابات طلاب فصولك.":"Select a worksheet to view your students' answers.",
+    "تظهر هنا أوراق العمل التي أنشأتها بحسابك فقط":"Only worksheets created with your account appear here.",
+    "تظهر هنا النتائج التي تم اعتمادها وإضافة نقاطها فعليًا إلى رصيد الطالب.":"Approved results whose points have been added to the student's balance appear here.",
+    "تصميم وتطوير - عبدالباسط عطية":"Designed and developed by Abdelbaset Attia",
   };
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
@@ -1531,7 +1572,9 @@
     const source = originalText.get(node);
     const key = clean(source);
     if (!key) return;
-    const translated = language === "en" ? (translations[key] || source) : source;
+    const ordinal = key.match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\\d+)$/);
+    const ordinalMap = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
+    const translated = language === "en" ? (translations[key] || (ordinal ? ordinalMap[ordinal[1]] + " " + ordinal[2] : source)) : source;
     const leading = source.match(/^\s*/)?.[0] || "";
     const trailing = source.match(/\s*$/)?.[0] || "";
     const next = leading + translated + trailing;
