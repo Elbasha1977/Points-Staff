@@ -1626,6 +1626,175 @@
     "POINTS | التحقق من شهادة الواجبات":"POINTS | Homework Certificate Verification",
     "POINTS | صائد الأسئلة — إدارة اللعبة":"POINTS | Question Hunter — Game Management",
     "🎯 السؤال ":"🎯 Question ",
+    "الطالب:":"Student:",
+    "الهاتف:":"Phone:",
+    "البريد:":"Email:",
+    "السبب:":"Reason:",
+    "التاريخ:":"Date:",
+    "النص":"Message",
+    "بريد":"Email",
+    "رسالة":"Message",
+    "جارٍ تحميل بيانات المدرسة...":"Loading school data...",
+    "جارٍ الاتصال بقاعدة البيانات...":"Connecting to the database...",
+    "تم الاتصال ببيانات المدرسة":"Connected to school data",
+    "تعذر تحديد نطاق بيانات الحساب":"Could not determine the account data scope",
+    "تعذر تحميل البيانات:":"Failed to load data:",
+    "تمت مزامنة الفصول المصرح بها":"Authorized classes synchronized",
+    "تعذرت مزامنة فصول المعلم:":"Could not synchronize the teacher’s classes:",
+    "تمت المزامنة مع سجل النقاط الآمن":"Synchronized with the secure points record",
+    "تعذرت المزامنة:":"Synchronization failed:",
+    "لا يوجد طلاب":"No students",
+    "لا توجد رسائل للتصدير":"There are no messages to export",
+    "تم تحميل السجل!":"Log downloaded!",
+    "عدد الرسائل:":"Number of messages:",
+    "خطأ في التصدير:":"Export error:",
+    "تم الحذف":"Deleted",
+    "لا توجد رسائل مطابقة":"No matching messages",
+    "لم يتم إرسال أي رسائل لولي الأمر":"No parent messages have been sent",
+    "ممنوع: الطالب منقطع ولا يمكن رصد درجات له.":"Not allowed: this student is discontinued and cannot receive scores.",
+    "الحد الأقصى هو":"The maximum is",
+    "الرجاء لصق البيانات أولاً":"Please paste the data first",
+    "لم يتم التعرف على أي بيانات":"No data was recognized",
+    "عدد الأسطر":"Number of rows",
+    "لا يطابق عدد الطلاب":"does not match the number of students",
+    "سيتم تطبيق أول":"The first",
+    "سطر.":"rows will be applied.",
+    "تم حفظ التقييمات":"Assessments saved",
+    "تم تصدير Excel!":"Excel exported!",
+    "لا توجد تقييمات لرصد المقارنة":"No assessments available for comparison",
+    "الطريقة الحالية:":"Current method:",
+    "اسم + درجات":"Name + Scores",
+    "انسخ 8 أعمدة.":"Copy 8 columns.",
+    "انسخ 7 أعمدة.":"Copy 7 columns.",
+    "الصق الدرجات هنا...":"Paste scores here...",
+    "مثال:":"Example:",
+    "تعذر إنشاء التصنيف المحسوب على الخادم:":"Could not create the calculated classification on the server:",
+    "لم يتم تصنيف الطلاب":"Students were not classified",
+    "غائب — انقر مرتين على الصف لتفعيل التقييم":"Absent — double-click the row to enable assessment",
+    "تم إدراج":"Added",
+    "طالبًا مع التقييمات.":"students with assessments.",
+    "عدد المجموعات":"Number of Groups",
+    "كم مجموعة تريد؟":"How many groups would you like?",
+    "أدخل رقماً بين 2 و 10":"Enter a number between 2 and 10",
+    "عدد الطلاب أقل من عدد المجموعات":"There are fewer students than groups",
+    "اختر المجموعة":"Select a group",
+    "اختر السبب":"Select a reason",
+    "المجموعة فارغة":"The group is empty",
+    "تم استرجاع التقسيم المحفوظ":"Saved grouping restored",
+    "تم إنشاء":"Created",
+    "تم تطبيق":"Applied",
+    "نقطة على":"points to",
+    "طلاب":"students",
+    "لم يتم إنشاء مجموعات":"No groups have been created",
+    "لا توجد بيانات طلاب.":"No student data.",
+    "لا يوجد طلاب لديهم بيانات":"No students have data",
+    "تعذر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.":"Could not open the print window. Allow pop-ups and try again.",
+    "لا توجد تقارير للتصدير. أنشئ التقارير أولاً.":"There are no reports to export. Create the reports first.",
+    "تم تصدير التقارير":"Reports exported",
+    "حدث خطأ":"An error occurred",
+    "اختر نوع الامتحان أولاً":"Please select the exam type first",
+    "اختر الامتحان أولاً":"Please select the exam first",
+    "لم يتم إدخال أي درجات":"No scores have been entered",
+    "يجب أن يكون هناك طالبان على الأقل":"At least two students are required",
+    "الطالب غير موجود":"Student not found",
+    "الطالب غير معروف":"Unknown student",
+    "حصل عليها بالفعل!":"This award has already been received!",
+    "شراء هذه الجائزة مقابل":"Purchase this award for",
+    "نقطة؟":"points?",
+    "لم يتم الشراء:":"Purchase failed:",
+    "لا توجد جوائز بعد":"No awards yet",
+    "لا توجد مخالفات":"No violations",
+    "لا توجد تقارير تقصير":"No underperformance reports",
+    "تم حفظ المتابعة اليومية بأمان على الخادم":"Daily follow-up safely saved to the server",
+    "تعذر حفظ المتابعة على الخادم:":"Could not save follow-up to the server:",
+    "تعذر تحميل المتابعة اليومية من الخادم. لم يتم فتح السجل حتى لا تظهر بيانات قديمة أو غير متزامنة.":"Could not load daily follow-up from the server. The log was not opened to avoid showing outdated or unsynchronized data.",
+    "طالب منقطع لم يداوم من بداية العام":"Discontinued student who has not attended since the start of the year",
+    "لا توجد مخالفات مسجلة لهذه الدرجة.":"No violations recorded for this level.",
+    "الإجراء التأديبي المقرر:":"Prescribed disciplinary action:",
+    "خصم":"Deduct",
+    "اختر المخالفة من القائمة":"Select a violation from the list",
+    "لا يوجد طلاب في الفصل الحالي.":"There are no students in the current class.",
+    "تم اعتماد":"Approved",
+    "تم رفض الإجابة.":"The answer was rejected.",
+    "تعذرت المراجعة.":"Review failed.",
+    "لا توجد أسئلة محفوظة لهذا الفصل.":"No saved questions for this class.",
+    "لا توجد إجابات بانتظار المراجعة لهذا الفصل والتاريخ.":"There are no answers awaiting review for this class and date.",
+    "لم يؤكد الخادم الحفظ.":"The server did not confirm the save.",
+    "لم يؤكد الخادم اعتماد النقاط.":"The server did not confirm the points approval.",
+    "تعذر تحميل الموضوعات:":"Could not load submissions:",
+    "لا توجد موضوعات تنتظر المراجعة.":"There are no submissions awaiting review.",
+    "تعذر تسجيل الدخول.":"Login failed.",
+    "الحساب غير مصرح له.":"This account is not authorized.",
+    "الحساب غير موجود.":"Account not found.",
+    "تعذر تحميل الإعدادات.":"Could not load settings.",
+    "تعذر حفظ التحدي.":"Could not save the challenge.",
+    "تم حفظ التحدي ونشره بنجاح.":"Challenge saved and published successfully.",
+    "تم حفظ التحدي وإيقاف نشره.":"Challenge saved and unpublished.",
+    "لم يتم العثور على صفوف مسندة إلى حسابك.":"No classes assigned to your account were found.",
+    "حسابك لديه صف واحد فقط؛ استخدم زر حفظ ونشر التحدي.":"Your account has only one class; use the Save and Publish Challenge button.",
+    "سيتم نشر التحدي نفسه لجميع صفوفك التالية:":"The same challenge will be published to all of the following classes:",
+    "هل تريد المتابعة؟":"Would you like to continue?",
+    "اكتمل النشر الجماعي. تم النشر بنجاح في":"Bulk publishing complete. Successfully published to",
+    "صفوف.":"classes.",
+    "الصفوف التي تم النشر فيها:":"Classes published:",
+    "تعذر النشر في الصفوف التالية (مثلًا إذا بدأت فيها محاولات الطلاب):":"Could not publish to the following classes (for example, if students have already started attempts):",
+    "تم نسخ رابط بوابة التحدي للطلاب:":"Student challenge portal link copied:",
+    "انسخ الرابط:":"Copy the link:",
+    "حدد تاريخ التحدي أولاً.":"Select the challenge date first.",
+    "المكافأة يجب أن تكون من 1 إلى 100 نقطة.":"The reward must be between 1 and 100 points.",
+    "مدة المحاولة يجب أن تكون بين 15 و900 ثانية.":"The attempt duration must be between 15 and 900 seconds.",
+    "اكتب السؤال أو التعليمات أولاً.":"Enter the question or instructions first.",
+    "أدخل اختيارين على الأقل وحدد الإجابة الصحيحة.":"Enter at least two options and select the correct answer.",
+    "أكمل الجمل الثماني ومفتاح التوصيل بأربعة أرقام مختلفة.":"Complete all eight sentences and the matching key using four different numbers.",
+    "اكتب موضوع الكتابة المطلوب.":"Enter the required writing prompt.",
+    "أدخل خمس كلمات وخمس جمل تحتوي كل منها على _____ وحدد الإجابة الصحيحة.":"Enter five words and five sentences, each containing _____, and select the correct answer.",
+    "اكتب جملة بها فعل بين قوسين ثم أدخل الفعل بعد التصحيح.":"Enter a sentence with a verb in parentheses, then enter the corrected verb.",
+    "حدد الصف والتاريخ أولاً.":"Select the class and date first.",
+    "جارٍ تحميل الموضوعات المنتظرة...":"Loading pending submissions...",
+    "أدخل نقاطًا صحيحة من صفر إلى":"Enter a valid number of points from zero to",
+    "لهذا الطالب وإضافتها إلى رصيده؟":"for this student and add them to their balance?",
+    "تم اعتماد النقاط":"Points approved",
+    "وإضافتها إلى رصيده ولوحة الشرف المنزلية.":"and added to the student’s balance and Home Honor Board.",
+    "تعذر اعتماد النقاط:":"Could not approve points:",
+    "لم يؤكد الخادم نتيجة التحقق.":"The server did not confirm the verification result.",
+    "أدخل كودًا مكونًا من 12 خانة.":"Enter a 12-character code.",
+    "جارٍ التحقق من السجل الرسمي...":"Verifying the official record...",
+    "الشهادة غير صالحة.":"The certificate is invalid.",
+    "الشهادة أصلية.":"The certificate is authentic.",
+    "رفض الإجابة دون إضافة نقاط؟":"Reject the answer without adding points?",
+    "اعتماد الإجابة وإضافة نقاط السؤال الذهبي؟":"Approve the answer and add Golden Question points?",
+    "نشر لجميع صفوفي":"Publish to All My Classes",
+    "النوع:":"Type:",
+    "المكافأة:":"Reward:",
+    "المحاولات التي بدأت:":"Attempts Started:",
+    "الطالب غير مصرح له.":"The student is not authorized.",
+    "توقيع":"Signature",
+    "الخطة الجماعية -":"Group Plan -",
+    "الخطة الفردية -":"Individual Plan -",
+    "خطة تحسين أداء الطلبة بناءً على نتائج اختبار":"Student Performance Improvement Plan Based on",
+    "للعام":"for the Academic Year",
+    "مدة التنفيذ:":"Implementation Duration:",
+    "تاريخ إعداد الخطة:":"Plan Preparation Date:",
+    "من تاريخ:":"From Date:",
+    "إلى تاريخ:":"To Date:",
+    "المصادر المختارة:":"Selected Resources:",
+    "لم يتم اختيار أي مصدر بعد":"No resources selected yet",
+    "تم حفظ المصادر":"Resources saved",
+    "يرجى اختيار تاريخ البداية والنهاية":"Please select the start and end dates",
+    "م":"No.",
+    "سادس":"Grade 6",
+    "خامس":"Grade 5",
+    "أنت على وشك تغيير السياق. سيتم حفظ البيانات الحالية واسترجاع بيانات السياق الجديد. هل تريد المتابعة؟":"You are about to change context. Current data will be saved and the new context will be loaded. Continue?",
+    "فشل حفظ إعدادات الخطة:":"Failed to save plan settings:",
+    "يرجى إنشاء الخطة أولاً.":"Please create the plan first.",
+    "الخطة غير موجودة.":"Plan not found.",
+    "لا يوجد طلاب في الفئات:":"There are no students in the following categories:",
+    "عنوان خطة التصنيف:":"Classification Plan Title:",
+    "من فضلك أدخل بيانات التصنيف الأولي أولاً.":"Please enter the initial classification data first.",
+    "تم حفظ بيانات التصنيف الأولي":"Initial classification data saved",
+    "تم حفظ الجلسة":"Session saved",
+    "تم استرجاع الجلسة":"Session restored",
+    "أ. عبدالباسط عطية":"Mr. Abdelbaset Attia",
   const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let language = localStorage.getItem("pointsStaffLanguage") === "en" ? "en" : "ar";
@@ -1633,7 +1802,26 @@
   const lastWritten = new WeakMap();
   const attributeOriginals = new WeakMap();
 
-  function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
+  function clean(s) { return String(s || "").replace(/\\s+/g, " ").trim(); }
+  const dynamicTranslationEntries = Object.entries(translations)
+    .filter(([key]) => key.length >= 4 && /[\\u0600-\\u06FF]/.test(key))
+    .sort((a, b) => b[0].length - a[0].length);
+  function translateString(value) {
+    const source = String(value == null ? "" : value);
+    if (language !== "en" || !/[\\u0600-\\u06FF]/.test(source)) return source;
+    const exact = translations[clean(source)];
+    if (exact) return exact;
+    let result = source;
+    for (const [arabic, english] of dynamicTranslationEntries) {
+      if (result.includes(arabic)) result = result.split(arabic).join(english);
+    }
+    result = result.replace(/(^|[^\\w])(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\\d+)(?=$|[^\\w])/g, (match, prefix) => {
+      const ordinal = match.trim().match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\\d+)$/);
+      const names = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
+      return prefix + (ordinal ? names[ordinal[1]] + " " + ordinal[2] : match.trim());
+    });
+    return result;
+  }
   function translateTextNode(node, force) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const raw = node.nodeValue;
@@ -1643,14 +1831,10 @@
       originalText.set(node, raw);
     }
     const source = originalText.get(node);
-    const key = clean(source);
-    if (!key) return;
-    const ordinal = key.match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)$/);
-    const ordinalMap = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
-    const translated = language === "en" ? (translations[key] || (ordinal ? ordinalMap[ordinal[1]] + " " + ordinal[2] : source)) : source;
-    const leading = source.match(/^\s*/)?.[0] || "";
-    const trailing = source.match(/\s*$/)?.[0] || "";
-    const next = leading + translated + trailing;
+    const translated = translateString(source);
+    const leading = source.match(/^\\s*/)?.[0] || "";
+    const trailing = source.match(/\\s*$/)?.[0] || "";
+    const next = translated === source ? source : leading + translated.trim() + trailing;
     if (raw !== next) node.nodeValue = next;
     lastWritten.set(node, next);
   }
@@ -1683,7 +1867,7 @@
       state = { original: current, lastWritten: current };
       attrState.set(attr, state);
     }
-    const translated = language === "en" ? (translations[clean(state.original)] || state.original) : state.original;
+    const translated = translateString(state.original);
     if (current !== translated) target.setAttribute(attr, translated);
     state.lastWritten = translated;
   }
@@ -1703,7 +1887,7 @@
         .replace(/^الخامس/, "Fifth");
       return "✅ Switched to " + className + " and loaded the saved student balances.";
     }
-    return translations[clean(source)] || source;
+    return translateString(source);
   }
   window.alert = message => nativeAlert(mapDialog(message));
   window.confirm = message => nativeConfirm(mapDialog(message));
@@ -1755,5 +1939,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
-  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; localStorage.setItem("pointsStaffLanguage",language); applyDirection(); }, getLanguage(){return language;} };
+  window.PointsStaffI18n = { setLanguage(lang) { language = lang === "en" ? "en" : "ar"; localStorage.setItem("pointsStaffLanguage",language); applyDirection(); }, getLanguage(){return language;}, translateText(value){return translateString(value);}, translateHTML(markup){const holder=document.createElement("div");holder.innerHTML=String(markup||"");translateElement(holder);return holder.innerHTML;} };
 })();
