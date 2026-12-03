@@ -2419,21 +2419,24 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     ".student-name", ".student-name-cell", ".student-name-cell-academic",
     ".report-student-name", ".bulk-reports-student-name", ".message-student-name",
     ".candidate-name", ".reward-name", ".recipient-name", ".hhb-name",
-    ".comparison-student-name", ".group-student-card", ".group-students",
-    ".student-box", ".student-details", ".student-class", ".student-pin",
-    ".signature .name", ".brand-tenant", ".compact-brand-school",
-    ".developer-name", "#currentStudentName", "#messageStudentName",
-    "#emotionStudentName", "#reportStudentName", "#violationsStudentName",
-    "#brandTenantName", "#registerTeacherName", "#regName",
-    "#studentsTableBody", "#studentsPointsTableBody", "#disconnectedStudentsList",
-    "#certificateStudentsList", "#studentsNamesInput", "#studentPinManagerDropdown",
+    ".comparison-student-name", ".student-class", ".student-pin",
+    ".names-rolling", ".group-name", ".signature .name",
+    ".brand-tenant", ".compact-brand-school",
+    "#currentStudentName", "#messageStudentName", "#emotionStudentName",
+    "#reportStudentName", "#violationsStudentName", "#brandTenantName",
+    "#registerTeacherName", "#regName", "#studentsNamesInput"
+  ].join(",");
+  const PRESERVE_OPTION_SELECTS = [
     "#medicalStudentSelect", "#violationStudentSelect", "#deleteStudentSelect",
-    "#comprehensiveStudentSelect", "#rewardStudentSelect"
+    "#comprehensiveStudentSelect", "#rewardStudentSelect", "#studentPinManagerDropdown"
   ].join(",");
   function preserveUserDataNode(node) {
     const el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || !el.closest) return false;
-    return !!el.closest(PRESERVE_USER_DATA + ",[data-preserve-language],[data-i18n-original]");
+    if (el.closest(PRESERVE_USER_DATA + ",[data-preserve-language],[data-i18n-original]")) return true;
+    const option = el.tagName === "OPTION" ? el : el.closest("option");
+    if (option && option.value && option.closest(PRESERVE_OPTION_SELECTS)) return true;
+    return false;
   }
   function translateTextNode(node, force) {
     if (!node || node.nodeType !== Node.TEXT_NODE || preserveUserDataNode(node)) return;
