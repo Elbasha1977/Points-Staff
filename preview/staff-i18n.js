@@ -2221,6 +2221,33 @@ Object.assign(translations, {
   "ص":"AM",
   "م":"PM"
 });
+Object.assign(translations, {
+  "درجات المجموعات":"Group Scores",
+  "تقسيم ثنائي":"Create Pairs",
+  "إصدار شهادات تقدير":"Issue Appreciation Certificates",
+  "ألوان من 10 — اختر واحداً":"Choose one of 10 certificate colors",
+  "اختر لوناً واحداً":"Choose one color",
+  "اللون":"Color",
+  "ذهبي":"Gold",
+  "أزرق":"Blue",
+  "أخضر":"Green",
+  "بنفسجي":"Purple",
+  "أحمر":"Red",
+  "برتقالي":"Orange",
+  "فيروزي":"Turquoise",
+  "وردي":"Pink",
+  "كحلي":"Navy",
+  "بني":"Brown",
+  "الوصول إلى المستوى الأسطوري":"Reaching the Legendary Level",
+  "فأكثر":"or more",
+  "توقيع المعلم":"Teacher's Signature",
+  "توقيع المدير":"Principal's Signature",
+  "عدد النقاط":"Points",
+  "الرسائل":"Messages",
+  "كل":"All",
+  "إيجابي":"Positive",
+  "سلبي":"Negative"
+});
 const reverseCounts = Object.values(translations).reduce((counts, en) => { counts[en] = (counts[en] || 0) + 1; return counts; }, {});
   const reverse = Object.fromEntries(Object.entries(translations).filter(([ar,en]) => reverseCounts[en] === 1).map(([ar,en]) => [en,ar]));
   let savedLanguage = "ar";
