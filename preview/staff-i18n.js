@@ -1558,7 +1558,6 @@
     "الخطة الاستباقية لدعم الطلاب فئة متوسط الأداء طبقًا للمؤشرات الأولية":"Proactive Support Plan for Average-Performing Students Based on Initial Indicators",
     "الخطة العلاجية الاستباقية لفئة الطلاب ضعيف ومتدني الأداء طبقًا للمؤشرات الأولية":"Proactive Remedial Plan for Weak and Below-Average Students Based on Initial Indicators",
     "الخطة الإثرائية الاستباقية لدعم الطلاب فئتي مرتفع وعالي الأداء طبقًا للمؤشرات الأولية":"Proactive Enrichment Plan for High and Outstanding Students Based on Initial Indicators",
-  };
     "📭 لا توجد رسائل مطابقة":"📭 No matching messages",
     "📨 تفاصيل الرسالة":"📨 Message Details",
     "📞 الهاتف:":"📞 Phone:",
@@ -2000,8 +1999,10 @@
     "الرابعة":"fourth",
     " نقطة":" points",
     " نقاط":" points",
-    "خصم ":"Deduct ",
-// Additional fixed UI and dynamic strings found in the coverage audit.
+    "خصم ":"Deduct "
+  };
+
+  // Additional fixed UI and dynamic strings found in the coverage audit.
 Object.assign(translations, {
   "⏳ جارٍ حفظ الدرجة وإرسال النقاط...": "⏳ Saving the score and sending points...",
   "⏳ جارٍ فحص الإرسالات...": "⏳ Checking submissions...",
