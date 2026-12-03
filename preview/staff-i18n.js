@@ -2426,6 +2426,12 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     if (raw !== next) node.nodeValue = next;
     lastWritten.set(node, next);
   }
+  // Keep the dynamically-created login button synchronized with the selected UI language.
+  function syncLoginButtonLabel() {
+    const loginButton = document.getElementById("loginBtn");
+    if (loginButton) loginButton.textContent = language === "en" ? "🔐 Log In" : "🔐 دخول";
+  }
+
   function translateElement(el) {
     if (!el || el.nodeType !== 1) return;
     if (el.matches("script,style,textarea,input,option[data-keep-original]")) {
@@ -2440,6 +2446,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     elements.forEach(target => {
       ["placeholder","title","aria-label","value"].forEach(attr => translateAttribute(target, attr));
     });
+    syncLoginButtonLabel();
   }
   function translateAttribute(target, attr) {
     if (!target || !target.getAttribute) return;
@@ -2511,6 +2518,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     }
     translateAll(document.head);
     translateAll(document.body);
+    syncLoginButtonLabel();
     const btn = document.getElementById("points-language-switch");
     if (btn) btn.textContent = language === "en" ? "العربية" : "English";
   }
