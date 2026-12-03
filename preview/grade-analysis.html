@@ -5855,7 +5855,8 @@
                 : /اسماعيل.*ابراهيم.*هارون/.test(normalizedTeacherName)
                     ? knownSignatures['إسماعيل إبراهيم هارون'] : '';
             const signature = String(licensedIdentity.signatureUrl || knownSignatures[teacherName] || fallbackSignature || '');
-            const badge = String(licensedIdentity.badgeUrl || (signature ? 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png' : ''));
+            const hasKnownTeacherBadge = Boolean(knownSignatures[teacherName] || fallbackSignature);
+            const badge = String(licensedIdentity.badgeUrl || (hasKnownTeacherBadge ? 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png' : ''));
             const date = new Intl.DateTimeFormat('ar-QA',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
             const esc = v => escapeHtml(v);
             const pages = selected.map(st => {
