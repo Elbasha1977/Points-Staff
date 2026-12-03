@@ -78,6 +78,55 @@
   }
   window.gradeAnalysisShowMessage = gradeAnalysisShowMessage;
 
+  const GRADE_ANALYSIS_AHMED_SCHOOL_NAME = "أحمد بن راشد المريخي الابتدائية للبنين";
+  const GRADE_ANALYSIS_AHMED_SCHOOL_LOGO = "https://i.postimg.cc/9M6zPX7T/MOTTO.png";
+  function gradeAnalysisResolveSchoolBrand() {
+    const profile = currentProfile || {};
+    const schoolId = String(profile.schoolId || (currentUser && currentUser.uid === GLOBAL_ADMIN_UID ? "main" : "")).trim();
+    const profileName = String(profile.schoolName || profile.school || profile.organizationName || "").trim();
+    const normalizedName = profileName.replace(/^مدرسة\\s*/, "").trim();
+    const isAhmedSchool = schoolId === "main" ||
+      normalizedName.includes("أحمد بن راشد المريخي") ||
+      normalizedName.includes("Ahmed bin Rashid Al-Marihi");
+    const schoolName = profileName || (isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_NAME : "المدرسة المرتبطة بالحساب");
+    const candidates = [
+      profile.schoolLogoUrl, profile.schoolLogo, profile.logoUrl,
+      profile.logo, profile.schoolLogoDataUrl, profile.logoDataUrl,
+      profile.schoolLogoBase64
+    ];
+    const customLogo = candidates.map(value => String(value || "").trim()).find(value =>
+      /^(https?:\\/\\/|data:image\\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
+    ) || "";
+    return { schoolId, schoolName, logo: customLogo || (isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : "") };
+  }
+  function gradeAnalysisApplySchoolBrand() {
+    const brand = gradeAnalysisResolveSchoolBrand();
+    window.gradeAnalysisSchoolName = brand.schoolName;
+    window.gradeAnalysisSchoolId = brand.schoolId;
+    window.gradeAnalysisSchoolLogo = brand.logo;
+    window.gradeAnalysisGetSchoolLogo = () => brand.logo;
+    const schoolField = document.querySelector('#headerTable [data-field="schoolName"]');
+    if (schoolField) schoolField.textContent = brand.schoolName;
+    document.querySelectorAll("[data-grade-school-name]").forEach(node => {
+      const value = node.hasAttribute("data-grade-school-prefix") && !/^مدرسة\\s/.test(brand.schoolName)
+        ? "مدرسة " + brand.schoolName : brand.schoolName;
+      node.textContent = value;
+    });
+    document.querySelectorAll("[data-grade-school-logo]").forEach(img => {
+      if (brand.logo) {
+        img.src = brand.logo;
+        img.hidden = false;
+        img.style.display = "";
+      } else {
+        img.removeAttribute("src");
+        img.hidden = true;
+        img.style.display = "none";
+      }
+    });
+    return brand;
+  }
+  window.gradeAnalysisApplySchoolBrand = gradeAnalysisApplySchoolBrand;
+
   function gradeAnalysisScheduleSave() {
     if (!currentUser || hydrating) return;
     clearTimeout(saveTimer);
@@ -275,6 +324,8 @@
     const container = document.querySelector(".container");
     if (container) container.style.display = "block";
     await gradeAnalysisLoadForClass(assignedClasses[0]);
+    // Apply the authenticated tenant identity after restoring class data so saved legacy branding cannot override it.
+    gradeAnalysisApplySchoolBrand();
     const selectedMatch = assignedClasses[0].match(/^(الخامس|السادس)\s+(\d+)$/);
     if (selectedMatch) {
       const initialGrade = document.getElementById("initialGradeSelect");
