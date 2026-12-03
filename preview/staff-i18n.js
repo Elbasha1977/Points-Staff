@@ -1578,7 +1578,7 @@
     const source = originalText.get(node);
     const key = clean(source);
     if (!key) return;
-    const ordinal = key.match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\\d+)$/);
+    const ordinal = key.match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)$/);
     const ordinalMap = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
     const translated = language === "en" ? (translations[key] || (ordinal ? ordinalMap[ordinal[1]] + " " + ordinal[2] : source)) : source;
     const leading = source.match(/^\s*/)?.[0] || "";
