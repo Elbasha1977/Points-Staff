@@ -84,7 +84,7 @@
     const profile = currentProfile || {};
     const schoolId = String(profile.schoolId || (currentUser && currentUser.uid === GLOBAL_ADMIN_UID ? "main" : "")).trim();
     const profileName = String(profile.schoolName || profile.school || profile.organizationName || "").trim();
-    const normalizedName = profileName.replace(/^مدرسة\\s*/, "").trim();
+    const normalizedName = profileName.replace(/^مدرسة\s*/, "").trim();
     const isAhmedSchool = schoolId === "main" ||
       normalizedName.includes("أحمد بن راشد المريخي") ||
       normalizedName.includes("Ahmed bin Rashid Al-Marihi");
@@ -95,7 +95,7 @@
       profile.schoolLogoBase64
     ];
     const customLogo = candidates.map(value => String(value || "").trim()).find(value =>
-      /^(https?:\\/\\/|data:image\\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
+      /^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(value)
     ) || "";
     return { schoolId, schoolName, logo: customLogo || (isAhmedSchool ? GRADE_ANALYSIS_AHMED_SCHOOL_LOGO : "") };
   }
@@ -108,7 +108,7 @@
     const schoolField = document.querySelector('#headerTable [data-field="schoolName"]');
     if (schoolField) schoolField.textContent = brand.schoolName;
     document.querySelectorAll("[data-grade-school-name]").forEach(node => {
-      const value = node.hasAttribute("data-grade-school-prefix") && !/^مدرسة\\s/.test(brand.schoolName)
+      const value = node.hasAttribute("data-grade-school-prefix") && !/^مدرسة\s/.test(brand.schoolName)
         ? "مدرسة " + brand.schoolName : brand.schoolName;
       node.textContent = value;
     });
