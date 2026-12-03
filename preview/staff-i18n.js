@@ -11,6 +11,8 @@
     "إعادة التحقق":"Recheck",
     "اسم المدرسة":"School name",
     "اسم المعلم":"Teacher name",
+    "المطور":"Developer",
+    "اسم الطالب الأول\\nاسم الطالب الثاني":"First student name\\nSecond student name",
     "انتهاء الترخيص":"License expiry",
     "رقم الترخيص":"License number",
     "رقم الإصدار":"Version",
