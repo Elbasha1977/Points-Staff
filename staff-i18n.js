@@ -2057,6 +2057,13 @@
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
 
+  Object.assign(translations, {
+    "🎨 لون الشهادة — اختر واحداً من 10 ألوان:":"🎨 Certificate Color — Choose One of 10 Colors:",
+    "✍️ محتوى الشهادة:":"✍️ Certificate Content:",
+    "🔍 ابحث باسم الطالب...":"🔍 Search by student name...",
+    "🎓 إصدار الشهادات":"🎓 Issue Certificates",
+    "التاريخ:":"Date:"
+  });
   function translateDynamicText(source) {
     const s = clean(source);
     const rules = [
@@ -2146,6 +2153,7 @@
   }
   function translateAttribute(target, attr) {
     if (!target || !target.getAttribute) return;
+    if (attr === "value" && target.hasAttribute("data-i18n-original")) return;
     const current = target.getAttribute(attr);
     if (current == null) return;
     const attrState = attributeOriginals.get(target) || new Map();
