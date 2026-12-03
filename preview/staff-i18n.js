@@ -1802,21 +1802,21 @@
   const lastWritten = new WeakMap();
   const attributeOriginals = new WeakMap();
 
-  function clean(s) { return String(s || "").replace(/\\s+/g, " ").trim(); }
+  function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   const dynamicTranslationEntries = Object.entries(translations)
-    .filter(([key]) => key.length >= 4 && /[\\u0600-\\u06FF]/.test(key))
+    .filter(([key]) => key.length >= 4 && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
   function translateString(value) {
     const source = String(value == null ? "" : value);
-    if (language !== "en" || !/[\\u0600-\\u06FF]/.test(source)) return source;
+    if (language !== "en" || !/[\u0600-\u06FF]/.test(source)) return source;
     const exact = translations[clean(source)];
     if (exact) return exact;
     let result = source;
     for (const [arabic, english] of dynamicTranslationEntries) {
       if (result.includes(arabic)) result = result.split(arabic).join(english);
     }
-    result = result.replace(/(^|[^\\w])(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\\d+)(?=$|[^\\w])/g, (match, prefix) => {
-      const ordinal = match.trim().match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\\d+)$/);
+    result = result.replace(/(^|[^\w])(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)(?=$|[^\w])/g, (match, prefix) => {
+      const ordinal = match.trim().match(/^(الأول|الثاني|الثالث|الرابع|الخامس|السادس) (\d+)$/);
       const names = {"الأول":"First","الثاني":"Second","الثالث":"Third","الرابع":"Fourth","الخامس":"Fifth","السادس":"Sixth"};
       return prefix + (ordinal ? names[ordinal[1]] + " " + ordinal[2] : match.trim());
     });
@@ -1832,8 +1832,8 @@
     }
     const source = originalText.get(node);
     const translated = translateString(source);
-    const leading = source.match(/^\\s*/)?.[0] || "";
-    const trailing = source.match(/\\s*$/)?.[0] || "";
+    const leading = source.match(/^\s*/)?.[0] || "";
+    const trailing = source.match(/\s*$/)?.[0] || "";
     const next = translated === source ? source : leading + translated.trim() + trailing;
     if (raw !== next) node.nodeValue = next;
     lastWritten.set(node, next);
