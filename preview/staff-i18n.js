@@ -2285,6 +2285,9 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
 
   function clean(s) { return String(s || "").replace(/\s+/g, " ").trim(); }
   Object.assign(translations, {
+  "★ تكريماً للوصول إلى المستوى الأسطوري ★": "★ In Recognition of Reaching the Legendary Level ★",
+  "نظير تميزه واستمراره في جمع النقاط وتحقيق مستوى أسطوري": "For his distinction and continued dedication to earning points and achieving Legendary status",
+  "منسق اللغة الإنجليزية": "English Coordinator",
   "منع الطالب من دخول الحصة الأولى مع كتابة تعهد واستدعاء ولي الأمر.": "Prevent the student from attending the first lesson, issue a written undertaking, and summon the parent.",
   "تنبيه شفوي من المدرس.": "Verbal warning from the teacher.",
   "أخذ تعهد خطي على الطالب وإشعار ولي الأمر، مع إحالة الحالة عند استمرارها.": "Obtain a written undertaking from the student and notify the parent; refer the case if the behavior continues.",
