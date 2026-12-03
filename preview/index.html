@@ -6850,6 +6850,9 @@ function initTeacherSignatureFeature(){
   }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
   finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
  });
+ if(firebaseProfile.role==='staff'&&!firebaseProfile.teacherSignatureUrl){
+  setTimeout(()=>{if(document.getElementById('teacherSignatureModal')&&document.body.contains(btn))btn.click();},900);
+ }
  del.addEventListener('click',async()=>{
   if(!firebaseCurrentUser||!firebaseProfile||!firebaseProfile.teacherSignatureUrl){showStatus('لا يوجد توقيع محفوظ لحذفه.',false);return;}
   if(!confirm('هل تريد حذف توقيعك الإلكتروني من حسابك؟'))return;
