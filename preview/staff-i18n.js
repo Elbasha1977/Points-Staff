@@ -2410,8 +2410,28 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
       .replace(/،/g, ",");
     return result;
   }
+  // Never translate user-entered or server-provided names/identifiers.
+  // The language switch changes interface labels only; student, teacher and school data stay verbatim.
+  const PRESERVE_USER_DATA = [
+    ".student-name", ".student-name-cell", ".student-name-cell-academic",
+    ".report-student-name", ".bulk-reports-student-name", ".message-student-name",
+    ".candidate-name", ".reward-name", ".recipient-name", ".hhb-name",
+    ".comparison-student-name", ".group-student-card", ".group-students",
+    ".student-box", ".student-details", ".student-class", ".student-pin",
+    ".developer-name", "#currentStudentName", "#messageStudentName",
+    "#emotionStudentName", "#reportStudentName", "#violationsStudentName",
+    "#studentsTableBody", "#studentsPointsTableBody", "#disconnectedStudentsList",
+    "#certificateStudentsList", "#studentsNamesInput", "#studentPinManagerDropdown",
+    "#medicalStudentSelect", "#violationStudentSelect", "#deleteStudentSelect",
+    "#comprehensiveStudentSelect", "#rewardStudentSelect"
+  ].join(",");
+  function preserveUserDataNode(node) {
+    const el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el || !el.closest) return false;
+    return !!el.closest(PRESERVE_USER_DATA + ",[data-preserve-language]");
+  }
   function translateTextNode(node, force) {
-    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    if (!node || node.nodeType !== Node.TEXT_NODE || preserveUserDataNode(node)) return;
     const raw = node.nodeValue;
     const previousWritten = lastWritten.get(node);
     if (!force && previousWritten === raw) return;
@@ -2439,7 +2459,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     } else if (!el.hasAttribute("data-i18n-original")) {
       const walker = (el.ownerDocument || document).createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const nodes = [];
-      while (walker.nextNode()) { const node = walker.currentNode; if (node.parentElement && node.parentElement.closest("script,style,textarea")) continue; nodes.push(node); }
+      while (walker.nextNode()) { const node = walker.currentNode; if (node.parentElement && node.parentElement.closest("script,style,textarea")) continue; if (preserveUserDataNode(node)) continue; nodes.push(node); }
       nodes.forEach(node => translateTextNode(node, true));
     }
     const elements = [el, ...el.querySelectorAll("*")];
@@ -2449,10 +2469,10 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     syncLoginButtonLabel();
   }
   function translateAttribute(target, attr) {
-    if (!target || !target.getAttribute) return;
+    if (!target || !target.getAttribute || preserveUserDataNode(target)) return;
     // Preserve machine-readable form values: option/select values are sent to
     // Firebase and must remain canonical Arabic IDs even when labels are English.
-    if (attr === "value" && (target.tagName === "OPTION" || target.tagName === "SELECT")) return;
+    if (attr === "value" && (target.tagName === "OPTION" || target.tagName === "SELECT" || target.tagName === "INPUT")) return;
     if (attr === "value" && target.hasAttribute("data-i18n-original")) return;
     const current = target.getAttribute(attr);
     if (current == null) return;
