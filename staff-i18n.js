@@ -2088,8 +2088,7 @@
       [/^تعذر تحميل الأرقام: (.+)$/, "Unable to load numbers: $1"],
       [/^تعذر اعتماد النقاط: (.+)$/, "Unable to approve points: $1"],
       [/^تعذر حفظ التحدي: (.+)$/, "Unable to save the challenge: $1"],
-      [/^⚠️ لم تكتمل العملية: (.+)$/, "⚠️ The operation was not completed: $1"]
-
+      [/^⚠️ لم تكتمل العملية: (.+)$/, "⚠️ The operation was not completed: $1"],
       [/^\| التاريخ: (.+)$/, "| Date: $1"],
       [/^😊 إيجابية: (.+)$/, "😊 Positive: $1"],
       [/^😠 سلبية: (.+)$/, "😠 Negative: $1"],
