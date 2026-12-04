@@ -2032,7 +2032,7 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
