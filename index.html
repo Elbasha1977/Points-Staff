@@ -2040,31 +2040,7 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '<script id="points-school-print-identity">
-(function(){
- const logo='https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1790318674874';
- const fallback='مدرسة أحمد بن راشد المريخي الابتدائية للبنين';
- function addIdentity(){
-  const roots=document.querySelectorAll('.report-print-area,.comprehensive-report-content,.student-report-page');
-  roots.forEach(root=>{
-   if(root.matches('.student-report-page') && root.parentElement && root.parentElement.closest('.report-print-area,.comprehensive-report-content')) return;
-   if(root.querySelector(':scope > .points-school-print-header')) return;
-   const school=(document.getElementById('brandTenantName')?.textContent||'').trim()||fallback;
-   const header=document.createElement('div');
-   header.className='points-school-print-header';
-   const mark=()=>'<div class="points-school-print-mark"><img src="'+logo+'" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>';
-   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small></small></div>'+mark();
-   header.querySelector('strong').textContent=school;
-   header.querySelector('small').textContent=typeof getPointsBrandSchoolEnglishName==='function'?getPointsBrandSchoolEnglishName(school):'';
-   root.insertBefore(header,root.firstChild);
-  });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addIdentity);else addIdentity();
- const observer=new MutationObserver(addIdentity);
- observer.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
-</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
@@ -5757,7 +5733,7 @@ async function sendReportViaWhatsApp() {
     const element = document.getElementById('comprehensiveReportInner');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_شامل_' + currentComprehensiveStudent.name + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
     try { 
-        await html2pdf().set(opt).from(element).save(); 
+        await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); 
         const body = 'السلام عليكم، ولي الأمر المحترم، تم إعداد تقرير أكاديمي شامل عن مستوى نجلكم ' + currentComprehensiveStudent.name + '.'; 
         const cleanPhone = contact.phone.replace(/[^0-9+]/g, ''); 
         window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(body), '_blank'); 
@@ -5773,7 +5749,7 @@ async function sendReportViaEmail() {
     const element = document.getElementById('comprehensiveReportInner');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_شامل_' + currentComprehensiveStudent.name + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
     try { 
-        await html2pdf().set(opt).from(element).save(); 
+        await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); 
         window.open('mailto:' + contact.email + '?subject=' + encodeURIComponent('تقرير شامل عن ' + currentComprehensiveStudent.name) + '&body=' + encodeURIComponent('السلام عليكم'), '_blank'); 
         alert('✅ تم التحميل'); 
     } catch(error) { alert('❌ خطأ'); }
@@ -8118,5 +8094,29 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
 <div id="pointsHomeworkCertificateVerifier" aria-hidden="true"><div class="phcv-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#4338ca">🏅 التحقق من شهادة الواجب المنزلي</h2><button type="button" onclick="closeHomeworkCertificateVerifier()" style="background:#f1f5f9">إغلاق ✕</button></div><p style="color:#64748b">أدخل رقم الشهادة أو امسح رمز QR/الباركود بكاميرا الهاتف.</p><label for="phcvCertificateNumber">رقم الشهادة</label><input id="phcvCertificateNumber" autocomplete="off" inputmode="text" placeholder="اكتب رقم الشهادة هنا"><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"><button type="button" onclick="verifyHomeworkCertificate()" style="background:#4338ca;color:#fff;flex:1">🔎 تحقق من الشهادة</button><button type="button" onclick="startHomeworkCertificateScan()" style="background:#0f766e;color:#fff;flex:1">📷 مسح الباركود بالكاميرا</button></div><video id="phcvCamera" playsinline muted></video><div id="phcvResult" aria-live="polite"></div></div>
 <script>(function(){let stream=null,active=false,zxingControls=null,zxingPromise=null;window.openHomeworkCertificateVerifier=function(){let m=document.getElementById('pointsHomeworkCertificateVerifier');m.style.display='flex';m.setAttribute('aria-hidden','false');document.getElementById('phcvCertificateNumber').focus();};window.closeHomeworkCertificateVerifier=function(){stopHomeworkCertificateScan();let m=document.getElementById('pointsHomeworkCertificateVerifier');m.style.display='none';m.setAttribute('aria-hidden','true');};window.verifyHomeworkCertificate=async function(){let out=document.getElementById('phcvResult'),num=document.getElementById('phcvCertificateNumber').value.trim().toUpperCase();if(!num){out.innerHTML='<p style="color:#b91c1c">يرجى إدخال رقم الشهادة أو مسح رمز QR.</p>';return;}try{if(!firebase||!firebaseCurrentUser||!firebaseProfile)throw Error('يجب تسجيل الدخول بحساب المعلم أولاً.');if(!/^[A-F0-9]{12}$/.test(num))throw Error('رقم الشهادة غير صحيح. امسح رمز QR أو أدخل كود التحقق المكوّن من 12 خانة.');out.textContent='⏳ جارٍ التحقق من الشهادة في السجل الرسمي...';let call=firebase.app().functions('us-central1').httpsCallable('verifyHomeworkCertificate');let response=await call({verificationCode:num}),data=response.data||{};if(data.success!==true||data.valid!==true)throw Error(data.message||'الشهادة غير صالحة أو غير موجودة.');let c=data.certificate||{},escv=x=>String(x==null?'':x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));out.innerHTML='<div style="border:2px solid #16a34a;border-radius:14px;padding:18px;background:#f0fdf4;color:#14532d"><h3 style="color:#15803d">✅ الشهادة أصلية ومسجلة في منصة POINTS</h3><p><b>اسم الطالب:</b> '+escv(c.studentName)+'</p><p><b>الصف:</b> '+escv(c.studentClass)+'</p><p><b>مستوى التكريم:</b> '+escv(c.tierTitle)+'</p><p><b>نقاط الواجبات:</b> '+Number(c.homeworkPoints||0).toLocaleString('ar-QA')+'</p><p><b>المدرسة:</b> '+escv(c.schoolName)+'</p><p><b>تاريخ الإصدار:</b> '+escv(c.issuedAtText)+'</p><p><b>كود التحقق:</b> '+escv(c.verificationCode)+'</p></div>';}catch(e){out.textContent='❌ '+(e.message||e);out.style.color='#991b1b';}};window.startHomeworkCertificateScan=async function(){let out=document.getElementById('phcvResult'),v=document.getElementById('phcvCamera');try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error('يلزم فتح الموقع عبر HTTPS والسماح باستخدام الكاميرا.');v.style.display='block';active=true;out.textContent='وجّه الكاميرا إلى رمز الشهادة...';if('BarcodeDetector'in window){let detector=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();let scan=async()=>{if(!active)return;try{let codes=await detector.detect(v);if(codes.length){let raw=String(codes[0].rawValue||'').trim();acceptScannedCertificateValue(raw);return;}}catch(_){}requestAnimationFrame(scan);};scan();return;}if(!zxingPromise){zxingPromise=new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=()=>window.ZXing?resolve(window.ZXing):reject(Error('تعذر تحميل قارئ الباركود'));sc.onerror=()=>reject(Error('تعذر تحميل قارئ الباركود؛ تحقق من اتصال الإنترنت.'));document.head.appendChild(sc);});}let ZX=await zxingPromise;let reader=new ZX.BrowserMultiFormatReader();zxingControls=await reader.decodeFromVideoDevice(undefined,v,(result,err,controls)=>{if(result&&active){zxingControls=controls||zxingControls;acceptScannedCertificateValue(String(result.getText()||''));}});}catch(e){out.textContent='تعذر تشغيل الكاميرا أو قارئ الباركود: '+(e.message||e)+' — تأكد من السماح بالكاميرا وفتح الموقع عبر HTTPS.';stopHomeworkCertificateScan();}};function acceptScannedCertificateValue(raw){let value=String(raw||'').trim();try{let u=new URL(value);value=u.searchParams.get('certificate')||u.searchParams.get('certificateNumber')||u.searchParams.get('id')||value;}catch(_){}document.getElementById('phcvCertificateNumber').value=value;stopHomeworkCertificateScan();verifyHomeworkCertificate();}window.stopHomeworkCertificateScan=function(){active=false;if(zxingControls){try{zxingControls.stop();}catch(_){}zxingControls=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}let v=document.getElementById('phcvCamera');if(v){v.pause();v.srcObject=null;v.style.display='none';}};})();</script>
 
+<script id="points-school-print-identity">
+(function(){
+ const logo='https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1790318674874';
+ const fallback='مدرسة أحمد بن راشد المريخي الابتدائية للبنين';
+ function addIdentity(){
+  const roots=document.querySelectorAll('.report-print-area,.comprehensive-report-content,.student-report-page');
+  roots.forEach(root=>{
+   if(root.matches('.student-report-page') && root.parentElement && root.parentElement.closest('.report-print-area,.comprehensive-report-content')) return;
+   if(root.querySelector(':scope > .points-school-print-header')) return;
+   const school=(document.getElementById('brandTenantName')?.textContent||'').trim()||fallback;
+   const header=document.createElement('div');
+   header.className='points-school-print-header';
+   const mark=()=>'<div class="points-school-print-mark"><img src="'+logo+'" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>';
+   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small></small></div>'+mark();
+   header.querySelector('strong').textContent=school;
+   header.querySelector('small').textContent=typeof getPointsBrandSchoolEnglishName==='function'?getPointsBrandSchoolEnglishName(school):'';
+   root.insertBefore(header,root.firstChild);
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addIdentity);else addIdentity();
+ const observer=new MutationObserver(addIdentity);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
