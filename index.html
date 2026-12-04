@@ -556,7 +556,7 @@ body{overscroll-behavior-y:auto}
 <script src="./staff-i18n.js?v=20261204-staff-language-v1" defer></script>
 </head>
 <body>
-<button id="points-language-switch" type="button" aria-label="Switch interface language" style="display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;top:12px!important;right:12px!important;z-index:2147483647!important;padding:10px 16px!important;border:0!important;border-radius:24px!important;background:#172554!important;color:#fff!important;font:700 14px Tahoma,Arial!important;box-shadow:0 3px 12px #0003!important;cursor:pointer!important;touch-action:manipulation">English</button>
+<button id="points-language-switch" type="button" aria-label="Switch interface language" style="display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;top:12px!important;right:12px!important;z-index:2147483647!important;padding:10px 16px!important;border:0!important;border-radius:24px!important;background:#172554!important;color:#fff!important;font:700 14px Tahoma,Arial!important;box-shadow:0 3px 12px #0003!important;cursor:pointer!important;touch-action:manipulation" onclick="if(window.PointsStaffI18n){window.PointsStaffI18n.setLanguage(window.PointsStaffI18n.getLanguage()==='ar'?'en':'ar')}">English</button>
 
 <div class="container">
 <div id="pointsEntitlementNotice" style="display:none;max-width:900px;margin:8px auto;padding:10px 14px;border-radius:12px;background:#fff7ed;color:#9a3412;text-align:center;font-weight:bold;"></div>
@@ -2040,7 +2040,31 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '<script id="points-school-print-identity">
+(function(){
+ const logo='https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1790318674874';
+ const fallback='مدرسة أحمد بن راشد المريخي الابتدائية للبنين';
+ function addIdentity(){
+  const roots=document.querySelectorAll('.report-print-area,.comprehensive-report-content,.student-report-page');
+  roots.forEach(root=>{
+   if(root.matches('.student-report-page') && root.parentElement && root.parentElement.closest('.report-print-area,.comprehensive-report-content')) return;
+   if(root.querySelector(':scope > .points-school-print-header')) return;
+   const school=(document.getElementById('brandTenantName')?.textContent||'').trim()||fallback;
+   const header=document.createElement('div');
+   header.className='points-school-print-header';
+   const mark=()=>'<div class="points-school-print-mark"><img src="'+logo+'" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>';
+   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small></small></div>'+mark();
+   header.querySelector('strong').textContent=school;
+   header.querySelector('small').textContent=typeof getPointsBrandSchoolEnglishName==='function'?getPointsBrandSchoolEnglishName(school):'';
+   root.insertBefore(header,root.firstChild);
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addIdentity);else addIdentity();
+ const observer=new MutationObserver(addIdentity);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
@@ -3886,7 +3910,7 @@ function printBulkReports() {
     const printWindow = window.open('', '_blank');
     if (!printWindow) { alert('❌ تعذر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.'); return; }
     printWindow.document.open();
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقارير</title><style>* { margin: 0; padding: 0; box-sizing: border-box; }body { font-family: Tahoma, Arial; padding: 15px; background: white; direction: rtl; }.student-report-page { page-break-inside: avoid; page-break-after: always; }table { width: 100%; border-collapse: collapse; }@page { size: A4; margin: 1.2cm; }</style></head><body>' + content + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقارير</title><style>* { margin: 0; padding: 0; box-sizing: border-box; }body { font-family: Tahoma, Arial; padding: 15px; background: white; direction: rtl; }.student-report-page { page-break-inside: avoid; page-break-after: always; }table { width: 100%; border-collapse: collapse; }@page { size: A4; margin: 1.2cm; }</style></head><body>' + content + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     setTimeout(() => { printWindow.focus(); printWindow.print(); }, 700);
 }
@@ -3898,7 +3922,7 @@ async function exportBulkReportsToPdf() {
     const now = new Date();
     const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const opt = { margin: [0.4, 0.4, 0.4, 0.4], filename: 'التقارير_' + className.replace(/\s+/g, '_') + '_' + dateStr + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, scrollY: 0 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], before: '.student-report-page.new-page' } };
-    try { await html2pdf().set(opt).from(element).save(); alert('✅ تم تصدير التقارير'); } catch(error) { alert('❌ حدث خطأ'); }
+    try { await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); alert('✅ تم تصدير التقارير'); } catch(error) { alert('❌ حدث خطأ'); }
 }
 
 // ==================== الاحتفال ====================
@@ -4498,7 +4522,7 @@ function closeReportModal() { document.getElementById('studentReportModal').styl
 function printReport() {
     const printContent = document.getElementById('reportPrintArea').cloneNode(true);
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>' + printContent.innerHTML + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>' + printContent.innerHTML + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     printWindow.print();
 }
@@ -4506,7 +4530,7 @@ function printReport() {
 async function exportToPdf() {
     const element = document.getElementById('reportPrintArea');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_' + new Date().toISOString().slice(0,10) + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
-    try { await html2pdf().set(opt).from(element).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
+    try { await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
 }
 // ==================== نظام المخالفات السلوكية ====================
 const VIOLATION_CATALOG = [{"grade":1,"name":"التأخر الصباحي عن حضور الطابور","actions":["تنبيه شفوي للطالب.","تعهد خطي والتواصل مع ولي الأمر.","إحالة الطالب إلى شؤون الطلبة والتواصل مع ولي الأمر لمعرفة أسباب التأخر.","منع الطالب من دخول الحصة الأولى مع كتابة تعهد واستدعاء ولي الأمر."]},{"grade":1,"name":"الخروج من الفصل أو الدخول إليه دون استئذان","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف والاتصال بولي الأمر.","أخذ تعهد سلوكي وإشعار ولي الأمر بالمخالفة.","أخذ تعهد خطي على الطالب وإشعار ولي الأمر، مع إحالة الحالة عند استمرارها."]},{"grade":1,"name":"إثارة الفوضى داخل الفصل أو المدرسة","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف وأخذ تعهد سلوكي.","الاتصال بولي الأمر وإشعاره بالمخالفة وأخذ تعهد سلوكي.","إنذار خطي واستدعاء ولي الأمر، وقد يصل الإجراء إلى فصل مؤقت وفق ما ورد في الجدول."]},{"grade":1,"name":"تناول الأطعمة والمشروبات أثناء الدرس دون استئذان","actions":["تنبيه شفوي.","تحويل الطالب إلى المشرف.","أخذ تعهد سلوكي.","إشعار ولي الأمر وأخذ تعهد خطي بعدم التكرار."]},{"grade":1,"name":"المقاطعة المستمرة غير الهادفة لشرح المدرس","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف وأخذ تعهد سلوكي.","الاتصال بولي الأمر وإشعاره بالمخالفة.","إحالة الطالب إلى الإرشاد والتوجيه، وقد يصل الفصل المؤقت إلى ثلاثة أيام."]},{"grade":1,"name":"اللوم داخل الفصل","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف والاتصال بولي الأمر.","أخذ تعهد سلوكي.","إحالة الطالب إلى المختص وطلب ولي الأمر عند استمرار السلوك."]},{"grade":1,"name":"عدم أداء الواجبات المدرسية","actions":["تنبيه شفوي.","تحويل الطالب إلى المشرف.","أخذ تعهد سلوكي والاتصال بولي الأمر.","إنذار خطي وطلب ولي الأمر، وقد يصل الإجراء إلى فصل مؤقت وفق الجدول."]},{"grade":2,"name":"الهروب من الحصص الدراسية","actions":["تنبيه شفوي من المدرس والاتصال بولي الأمر.","تحويل الطالب إلى المشرف وشؤون الطلاب.","إحالة الطالب إلى إدارة المدرسة واستدعاء ولي الأمر وأخذ تعهد خطي.","فصل الطالب وأخذ تعهد خطي عند العودة، وفق ما تقرره المدرسة."]},{"grade":2,"name":"إحضار الهواتف النقالة","actions":["تنبيه شفوي ومصادرة الهاتف وتسليمه للإدارة.","مصادرة الهاتف وأخذ تعهد بعدم اصطحابه.","تعهد خطي وإشعار ولي الأمر.","التحفظ على الهاتف وإعادته لولي الأمر أو وفق الإجراء المدرسي الوارد بالجدول."]},{"grade":2,"name":"التعصب المذهبي والقبلي","actions":["تنبيه من المدرس والمشرف وتوضيح الجزاءات.","تعهد خطي على الطالب وإشعار ولي الأمر.","استدعاء ولي الأمر وإحالة الطالب إلى إدارة المدرسة.","اجتماع لجنة ضبط السلوك، وقد يصل الأمر إلى فصل مؤقت."]},{"grade":2,"name":"المشاجرات البسيطة باليدين دون وقوع ضرر","actions":["أخذ تعهد سلوكي وإشعار ولي الأمر.","التواصل مع ولي الأمر وإحالة الطالب إلى إدارة المدرسة.","تعهد سلوكي على الطالب واستدعاء ولي الأمر.","فصل مؤقت للطالب لمدة ثلاثة أيام."]},{"grade":2,"name":"المشاجرة مع الزملاء بالتلفظ بألفاظ غير لائقة","actions":["تنبيه شفوي من المدرس والمشرف.","أخذ تعهد سلوكي وإشعار ولي الأمر.","تدوين محضر والتواصل مع ولي الأمر وإحالة الطالب للإرشاد والتوجيه.","استدعاء ولي الأمر وفصل مؤقت لمدة ثلاثة أيام وإحالة الطالب للاختصاصي."]},{"grade":2,"name":"الإضرار بالبيئة الصفية أو المدرسية","actions":["تنبيه شفوي من المدرس والمشرف.","تعهد سلوكي وإشعار ولي الأمر.","طلب ولي الأمر وأخذ تعهد خطي وإلزام الطالب بالتعويض.","استدعاء ولي الأمر، وإلزام الطالب بالتعويض، وقد يصل إلى فصل مؤقت وفق لجنة الضبط."]},{"grade":2,"name":"عدم الالتزام بالزي المدرسي","actions":["تنبيه شفوي من المشرف.","أخذ تعهد خطي وإشعار ولي الأمر.","أخذ تعهد خطي على الطالب وطلب ولي الأمر.","إشعار ولي الأمر وأخذ تعهد خطي بعدم التكرار."]},{"grade":2,"name":"عدم الالتزام بقواعد الحافلة","actions":["أخذ تعهد على الطالب وإشعار ولي الأمر.","تدوين المخالفة وطلب ولي الأمر وأخذ تعهد خطي.","حرمان الطالب من ركوب الحافلة لمدة ثلاثة أيام مع الالتزام بالدوام المدرسي.","حرمان الطالب من ركوب الحافلة لمدة خمسة أيام مع الالتزام بالدوام المدرسي."]},{"grade":2,"name":"رفض الطالب الإجراءات الإدارية الصادرة بحقه","actions":["طلب ولي الأمر وأخذ تعهد بالتزام الطالب.","فصل الطالب وفق ما تحدده لجنة الضبط السلوكي.","إحالة الطالب للإرشاد والتوجيه وتعديل السلوك.","فصل مؤقت لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام حسب قرار لجنة الضبط."]},{"grade":2,"name":"الاستخدام السيئ للإنترنت والأجهزة الإلكترونية","actions":["تنبيه شفوي من المدرس بأسلوب تربوي.","تدوين المخالفة وأخذ تعهد سلوكي وإشعار ولي الأمر.","إحالة الطالب إلى إدارة المدرسة ومنعه من استخدام الإنترنت للمدة التي تقررها لجنة الضبط.","فصل الطالب للمدة التي تحددها لجنة الضبط السلوكي."]},{"grade":3,"name":"حيازة السجائر والسويكة","actions":["تحويل الطالب إلى الإدارة والاتصال بولي الأمر وتدوين محضر.","تدوين محضر وطلب ولي الأمر وأخذ تعهد خطي.","إحالة الطالب إلى الأخصائي وإشعار ولي الأمر وأخذ تعهد.","فصل مؤقت لمدة لا تتجاوز خمسة أيام ومصادرة المضبوطات."]},{"grade":3,"name":"الهروب من المدرسة أثناء الدوام","actions":["تنبيه شفوي وإبلاغ إدارة المدرسة وشؤون الطلبة.","تدوين محضر وإشعار ولي الأمر وأخذ تعهد خطي.","إحالة الطالب إلى الأخصائي وأخذ تعهد بعدم التكرار.","فصل مؤقت لمدة ثلاثة أيام وفق الجدول."]},{"grade":3,"name":"إساءة الأدب مع المعلمين والإداريين بالقول أو الحركات المخلة بالأدب","actions":["إحالة الطالب إلى إدارة المدرسة وأخذ تعهد سلوكي.","أخذ تعهد خطي وتدوين محضر للمخالفة.","طلب ولي الأمر للحضور وتدوين محضر وإحالة الطالب للأخصائي.","فصل مؤقت لمدة لا تتجاوز خمسة أيام."]},{"grade":3,"name":"إحضار مواد خطرة وبخاخات غازية","actions":["تدوين محضر والاتصال بولي الأمر وأخذ تعهد خطي.","تدوين المخالفة وطلب ولي الأمر ومصادرة المضبوطات.","تحويل الطالب إلى الإدارة وأخذ تعهد خطي وإشعار ولي الأمر.","فصل مؤقت لمدة لا تتجاوز خمسة أيام ومصادرة المواد المضبوطة."]},{"grade":3,"name":"التشاجر بالأيدي مع وقوع ضرر","actions":["تحويل الطالب إلى المشرف والإدارة والاتصال بولي الأمر.","تدوين محضر وأخذ تعهد خطي من الطالب وولي الأمر.","فصل مؤقت لمدة ثلاثة أيام وإحالة الطالب للأخصائي.","فصل لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام وفق لجنة الضبط."]},{"grade":4,"name":"إساءة الأدب مع المعلمين أو الطلبة أو الإداريين أو العاملين أو الزائرين بالضرب","actions":["إحالة الطالب إلى إدارة المدرسة ولجنة الضبط السلوكي.","تدوين المخالفة واستدعاء ولي الأمر وأخذ تعهد خطي.","تدوين محضر واستدعاء ولي الأمر وإشعاره بالمخالفة.","فصل مؤقت لمدة لا تتجاوز خمسة أيام وفق قرار لجنة الضبط السلوكي."]},{"grade":4,"name":"حيازة مواد حادة أو استخدام أسلحة","actions":["تدوين المخالفة والاتصال بولي الأمر وأخذ تعهد خطي.","تدوين محضر وطلب ولي الأمر وإشعاره بالمخالفة.","تدوين المخالفة وفصل مؤقت لا يقل عن ثلاثة أيام.","فصل مؤقت للمدة التي تقررها لجنة الضبط السلوكي مع التحفظ على الأدوات."]},{"grade":4,"name":"إحضار مواد مخلة بالأدب أو نشرها","actions":["تدوين محضر وطلب ولي الأمر وأخذ تعهد خطي.","تدوين محضر وضبط المواد وإشعار ولي الأمر.","فصل مؤقت لمدة تحددها لجنة الضبط السلوكي.","فصل مؤقت لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام، مع التحفظ على المواد."]},{"grade":4,"name":"تزوير الأوراق الرسمية","actions":["مصادرة الأوراق المزورة وطلب ولي الأمر وأخذ تعهد خطي.","تحويل الطالب إلى لجنة الضبط السلوكي وطلب ولي الأمر.","تحويل الطالب إلى لجنة الضبط السلوكي وتدوين محضر.","فصل مؤقت للطالب وفق قرار لجنة الضبط السلوكي."]},{"grade":4,"name":"التحرشات الجنسية قولاً أو فعلاً","actions":["تدوين محضر وطلب ولي الأمر وأخذ تعهد خطي.","تدوين محضر وفصل الطالب لمدة ثلاثة أيام.","تدوين محضر وطلب ولي الأمر وفصل مؤقت وإشعار ولي الأمر.","فصل مؤقت لمدة لا تتجاوز خمسة أيام ودراسة الحالة."]},{"grade":4,"name":"التشبه بالجنس الآخر","actions":["تنبيه وإرشاد فردي للطالب وطلب ولي الأمر.","فصل مؤقت لمدة تحددها لجنة ضبط السلوك وإحالة للاختصاصي.","تقديم الإرشاد والتوجيه وأخذ تعهد خطي على الطالب وولي الأمر.","فصل مؤقت للمدة التي تحددها لجنة ضبط السلوك."]},{"grade":4,"name":"الاستعراض بالسيارات أمام المدرسة","actions":["طلب ولي الأمر وإشعاره بالمخالفة وأخذ تعهد.","طلب ولي الأمر وإشعاره بالمخالفة وتعهد خطي.","تدوين المخالفة وطلب ولي الأمر وإشعاره بالمخالفة.","اتخاذ الإجراء بالتنسيق مع الجهات المسؤولة وفق ما ورد في الجدول."]}];
@@ -4537,7 +4561,7 @@ function printViolationsReport() {
     const studentName = document.getElementById('violationsStudentName').innerText.replace('👨‍🎓 ', '').split(' (')[0];
     const violations = (violationsData[currentClass] && violationsData[currentClass][studentName]) || [];
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>مخالفات</title><style>body{font-family:Tahoma;padding:20px}</style></head><body><h2>سجل مخالفات ' + studentName + '</h2>' + violations.map(v => '<div>' + v.date + ' - ' + v.violation + ' - ' + v.details + '</div>').join('') + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>مخالفات</title><style>body{font-family:Tahoma;padding:20px}</style></head><body><h2>سجل مخالفات ' + studentName + '</h2>' + violations.map(v => '<div>' + v.date + ' - ' + v.violation + ' - ' + v.details + '</div>').join('') + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     printWindow.print();
 }
@@ -4547,7 +4571,7 @@ async function exportViolationsToPdf() {
     const violations = (violationsData[currentClass] && violationsData[currentClass][studentName]) || [];
     const htmlContent = '<div><h2>سجل مخالفات ' + studentName + '</h2>' + violations.map(v => '<div>' + v.date + ' - ' + v.violation + ' - ' + v.details + '</div>').join('') + '</div>';
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'سجل_مخالفات_' + studentName + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
-    try { await html2pdf().set(opt).from(htmlContent).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
+    try { await html2pdf().set(opt).from('<div>'+htmlContent+getTeacherSignatureReportMarkup()+'</div>').save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
 }
 
 // ==================== التواصل مع ولي الأمر ====================
@@ -5592,6 +5616,23 @@ function showCertificateStudentsModal() {
     modalDiv.onclick = e => { if (e.target === modalDiv) modalDiv.remove(); };
 }
 
+function cloneReportWithTeacherSignature(element){
+    if(!element)return element;
+    const clone=element.cloneNode(true);
+    const holder=document.createElement('div');
+    holder.innerHTML=getTeacherSignatureReportMarkup();
+    if(holder.firstElementChild)clone.appendChild(holder.firstElementChild);
+    return clone;
+}
+function getTeacherSignatureReportMarkup(){
+    const profile=typeof firebaseProfile!=='undefined'&&firebaseProfile?firebaseProfile:{};
+    const signatureUrl=String(profile.teacherSignatureUrl||'').trim();
+    const teacherName=String(profile.teacherName||profile.displayName||profile.name||'').trim();
+    if(!signatureUrl&&!teacherName)return '';
+    const esc=typeof escapeHtml==='function'?escapeHtml:(v)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return '<div class="points-teacher-report-signature" style="margin:28px auto 8px;max-width:260px;text-align:center;page-break-inside:avoid;border-top:1px solid #94a3b8;padding-top:10px;font-family:Tahoma,Arial"><div style="font-weight:800">'+esc(teacherName)+'</div>'+(signatureUrl?'<img src="'+esc(signatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:110px;max-height:42px;width:auto;height:auto;object-fit:contain;margin:4px auto 0">':'')+'<div style="font-size:12px;color:#475569">توقيع المعلم</div></div>';
+}
+
 function generateCertificatesForStudents(studentIndices, settingsOrReason) {
     const students = getCurrentStudents();
     const presets = {
@@ -5617,7 +5658,7 @@ function generateCertificatesForStudents(studentIndices, settingsOrReason) {
         .educational-icons{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:30px;opacity:.7;z-index:1}.edu-right{right:8px}.edu-left{left:8px}.edu-icon{font-size:38px;text-align:center;filter:drop-shadow(2px 2px 4px rgba(0,0,0,.2))}
         .floating-icons{position:absolute;opacity:.12;z-index:0}.icon1{top:15%;left:8%;font-size:70px;transform:rotate(-15deg)}.icon2{bottom:12%;right:6%;font-size:65px;transform:rotate(10deg)}.icon3{top:45%;right:12%;font-size:55px}.icon4{bottom:35%;left:10%;font-size:80px}
         .verse-container{text-align:center;margin:5px 0;position:relative;z-index:2}.verse{font-size:20px;color:${c.text};margin:5px 0 10px;font-family:'Amiri','Traditional Arabic',serif;background:${c.badge};padding:8px 20px;border-radius:50px;display:inline-block}.verse-text{font-size:22px;font-weight:bold;color:${c.text}}.verse-reference{font-size:16px;color:${c.accent};margin-right:10px}
-        .logo-section{text-align:center;margin-bottom:10px;border-bottom:3px solid ${c.badge};padding-bottom:10px;background:linear-gradient(90deg,transparent,${c.soft},transparent);position:relative;z-index:2}.school-logo{max-width:100%;height:auto;max-height:110px;width:auto;display:block;margin:0 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.1))}
+        .logo-section{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;align-items:center;gap:10px;margin-bottom:12px;border-bottom:3px solid ${c.badge};padding:0 4px 12px;background:linear-gradient(90deg,transparent,${c.soft},transparent);position:relative;z-index:2}.certificate-ministry-mark{width:58px;height:58px;justify-self:center;position:relative;overflow:hidden;border-radius:50%;background:#fff;border:1px solid ${c.border}}.certificate-ministry-mark img{position:absolute;right:0;top:0;width:252px;height:58px;max-width:none;object-fit:fill}.certificate-school-name{min-width:0;text-align:center;direction:rtl;padding:8px 10px;border:2px solid ${c.border};border-radius:10px;background:linear-gradient(180deg,#fff9e8,#f8edca);color:#542d18;font-weight:900;line-height:1.45}.certificate-school-name strong{display:block;font-size:clamp(15px,2vw,21px)}.certificate-school-name small{display:block;margin-top:2px;font-size:10px;color:#785b31;font-weight:800}@media(max-width:600px){.logo-section{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px}.certificate-ministry-mark{width:42px;height:42px}.certificate-ministry-mark img{width:182px;height:42px}.certificate-school-name{padding:6px 4px}.certificate-school-name strong{font-size:13px}.certificate-school-name small{font-size:7px}}
         .header{text-align:center}.header h1{font-size:52px;color:${c.accent};font-weight:bold;margin:5px 0;font-family:'Amiri',serif;text-shadow:2px 2px 4px rgba(0,0,0,.12)}.subtitle{font-size:22px;color:${c.text};border-top:2px solid ${c.badge};border-bottom:2px solid ${c.badge};display:inline-block;padding:6px 25px;margin:0 auto 15px;background:${c.soft}}
         .body-text{text-align:center;font-size:22px;color:#2c3e2f;margin:15px 0;line-height:1.7;position:relative;z-index:2}.recipient-name{font-size:40px;font-weight:bold;color:${c.accent};text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:12px;margin:15px 0;font-family:'Amiri',serif}.description{font-size:21px;margin:12px 0 8px;color:#2c3e2f}.reason{font-size:21px;font-weight:bold;background:${c.soft};display:inline-block;padding:6px 22px;border-radius:50px;margin:12px 0;color:${c.text};border:1px solid ${c.border}}
         .signature-area{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:35px;padding:20px 15px 10px;border-top:2px dashed ${c.border};background:linear-gradient(180deg,transparent,${c.soft});position:relative;z-index:2}.signature{text-align:center}.signature .line{width:100%;max-width:180px;border-bottom:2px solid #333;margin:10px auto}.signature .name{font-size:17px;font-weight:bold;color:#2c3e2f;margin-top:6px}.signature .title{font-size:15px;color:${c.text};margin-top:4px;font-weight:bold}.date{text-align:center;font-size:17px;margin-top:25px;color:#5e5e5e;padding-top:12px;border-top:1px solid ${c.badge}}
@@ -5632,10 +5673,10 @@ function generateCertificatesForStudents(studentIndices, settingsOrReason) {
             <div class="educational-icons edu-right"><div class="edu-icon">📚</div><div class="edu-icon">✏️</div><div class="edu-icon">📖</div><div class="edu-icon">🧑‍🎓</div></div><div class="educational-icons edu-left"><div class="edu-icon">✏️</div><div class="edu-icon">📘</div><div class="edu-icon">🧑‍🏫</div><div class="edu-icon">📚</div></div>
             <div class="floating-icons icon1">📚</div><div class="floating-icons icon2">✏️</div><div class="floating-icons icon3">🧑‍🎓</div><div class="floating-icons icon4">📖</div>
             <div class="verse-container"><div class="verse"><span class="verse-text">${val(settings.verse,'﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾')}</span> <span class="verse-reference">${val(settings.verseRef,'(سورة طه، الآية 114)')}</span></div></div>
-            <div class="logo-section"><img src="${schoolLogo}" alt="Classroom Follow Up, Points & Motivations" class="school-logo"></div>
+            <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>${typeof getPointsBrandSchoolEnglishName === "function" ? getPointsBrandSchoolEnglishName() : "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS"}</small></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
             <div class="header"><h1>${val(settings.title,'شهادة تقدير')}</h1><div style="text-align:center"><span class="subtitle">${val(settings.subtitle,'★ تقديراً وامتناناً ★')}</span></div></div>
-            <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name">${val(student.name)}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
-            <div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div><div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div>${(typeof firebaseProfile!=='undefined'&&firebaseProfile&&firebaseProfile.teacherSignatureUrl)?'<img src="'+val(firebaseProfile.teacherSignatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:90px;max-height:34px;width:auto;height:auto;object-fit:contain;margin:4px auto 0">':''}</div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
+            <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name" data-i18n-original="true">${val(student.name)}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
+            <div class="date">التاريخ: <span>${val(settings.date,defaultDate)}</span></div><div style="text-align:center;margin-top:12px;font-size:16px;color:${c.border};opacity:.5">✿ ✤ ✿</div><div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div><div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div>${(firebaseProfile&&firebaseProfile.teacherSignatureUrl)?'<img src="'+val(firebaseProfile.teacherSignatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:90px;max-height:34px;width:auto;height:auto;object-fit:contain;margin:3px auto 0">':''}</div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
             <div class="date">التاريخ: <span>${val(settings.date,defaultDate)}</span></div><div style="text-align:center;margin-top:12px;font-size:16px;color:${c.border};opacity:.5">✿ ✤ ✿</div>
         </div></div>`;
     });
@@ -5697,7 +5738,7 @@ function closeComprehensiveReportModal() { document.getElementById('comprehensiv
 function printComprehensiveReport() {
     const reportContent = document.getElementById('comprehensiveReportInner').cloneNode(true);
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقرير</title><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}body{padding:40px;background:white}.comprehensive-report-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #4338ca;padding-bottom:15px}.comprehensive-report-header h1{color:#4338ca}.comprehensive-student-info{background:#f1f5f9;padding:20px;border-radius:20px;margin-bottom:25px;text-align:center}.comprehensive-section{margin-bottom:30px}.comprehensive-section h3{background:#0d9488;color:white;padding:12px 20px;border-radius:15px}.comprehensive-footer{text-align:center;margin-top:30px;color:#999}</style></head><body>' + reportContent.outerHTML + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقرير</title><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}body{padding:40px;background:white}.comprehensive-report-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #4338ca;padding-bottom:15px}.comprehensive-report-header h1{color:#4338ca}.comprehensive-student-info{background:#f1f5f9;padding:20px;border-radius:20px;margin-bottom:25px;text-align:center}.comprehensive-section{margin-bottom:30px}.comprehensive-section h3{background:#0d9488;color:white;padding:12px 20px;border-radius:15px}.comprehensive-footer{text-align:center;margin-top:30px;color:#999}</style></head><body>' + reportContent.outerHTML + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     printWindow.print();
 }
@@ -6808,7 +6849,78 @@ document.addEventListener('DOMContentLoaded', function() {
         };
 
         
-        document.getElementById('loginBtn').onclick = async function() {
+        /* ==================== التوقيع الإلكتروني الشخصي للمعلم ==================== */
+function initTeacherSignatureFeature(){
+ if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true)return;
+ if(document.getElementById('teacherSignatureOpenBtn'))return;
+ const btn=document.createElement('button');
+ btn.id='teacherSignatureOpenBtn';btn.type='button';btn.textContent='✍️ توقيعي الإلكتروني';
+ btn.style.cssText='position:fixed;z-index:9000;bottom:18px;left:16px;border:0;border-radius:999px;padding:12px 17px;background:linear-gradient(135deg,#173b67,#2563eb);color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer;max-width:calc(100vw - 32px)';
+ document.body.appendChild(btn);
+ const modal=document.createElement('div');modal.id='teacherSignatureModal';
+ modal.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.68);padding:14px;align-items:center;justify-content:center;box-sizing:border-box';
+ modal.innerHTML=[
+ '<section style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.3);direction:rtl;color:#172033">',
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0;color:#173b67;font-size:22px">✍️ توقيعي الإلكتروني</h2><button type="button" id="teacherSignatureClose" aria-label="إغلاق" style="border:0;background:#eef2f7;border-radius:50%;width:38px;height:38px;font-size:22px">×</button></div>',
+ '<p style="line-height:1.8;color:#475569;margin:10px 0">ارفع صورة توقيعك مرة واحدة. سيُحفظ التوقيع في ملف حسابك المرخص ويُستخدم تلقائياً في تقاريرك.</p>',
+ '<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:15px;padding:14px;text-align:center"><div id="teacherSignaturePreviewWrap" style="min-height:100px;display:flex;align-items:center;justify-content:center"><span id="teacherSignatureEmpty" style="color:#64748b">لم يتم رفع توقيع لهذا الحساب بعد</span><img id="teacherSignaturePreview" alt="معاينة التوقيع" style="display:none;max-width:100%;max-height:150px;object-fit:contain"></div><div id="teacherSignatureFileName" style="font-size:12px;color:#64748b;margin-top:8px"></div></div>',
+ '<label for="teacherSignatureFile" style="display:block;margin:15px 0 7px;font-weight:800">اختر صورة التوقيع (PNG أو JPG)</label>',
+ '<input id="teacherSignatureFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff">',
+ '<small style="display:block;color:#64748b;line-height:1.7;margin-top:7px">الحد الأقصى 2 ميجابايت. يُفضّل PNG بخلفية شفافة، وصورة واضحة للتوقيع فقط.</small>',
+ '<div id="teacherSignatureStatus" role="status" style="display:none;margin-top:12px;padding:10px;border-radius:10px;line-height:1.6;overflow-wrap:anywhere"></div>',
+ '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><button id="teacherSignatureSave" type="button" style="flex:1;min-width:130px;border:0;border-radius:11px;padding:12px;background:#166534;color:#fff;font-weight:800">حفظ التوقيع</button><button id="teacherSignatureDelete" type="button" style="border:1px solid #fecaca;border-radius:11px;padding:12px;background:#fff1f2;color:#b91c1c;font-weight:800">حذف التوقيع</button></div>',
+ '<p style="font-size:12px;color:#64748b;line-height:1.7;margin:12px 0 0">خصوصية: يُحفظ الملف داخل مجلد خاص بمعرّف حسابك، ولا يُستخدم كتوقيع لحساب آخر.</p></section>'
+ ].join('');
+ document.body.appendChild(modal);
+ if(!document.getElementById('teacherSignatureLanguageStyle')){const langStyle=document.createElement('style');langStyle.id='teacherSignatureLanguageStyle';langStyle.textContent='body.points-language-en #teacherSignatureModal section{direction:ltr!important;text-align:left!important}body.points-language-en #teacherSignatureModal #teacherSignaturePreviewWrap{text-align:center}body.points-language-en #teacherSignatureModal #teacherSignatureFileName{text-align:left}';document.head.appendChild(langStyle);}
+ const fileInput=modal.querySelector('#teacherSignatureFile'),preview=modal.querySelector('#teacherSignaturePreview'),empty=modal.querySelector('#teacherSignatureEmpty'),status=modal.querySelector('#teacherSignatureStatus'),save=modal.querySelector('#teacherSignatureSave'),del=modal.querySelector('#teacherSignatureDelete');
+ const showStatus=(message,ok)=>{status.style.display='block';status.style.background=ok?'#dcfce7':'#fff1f2';status.style.color=ok?'#166534':'#991b1b';status.textContent=message;};
+ const showPreview=(url,name)=>{if(url){preview.src=url;preview.style.display='block';empty.style.display='none';}else{preview.removeAttribute('src');preview.style.display='none';empty.style.display='block';}modal.querySelector('#teacherSignatureFileName').textContent=name||'';};
+ const loadSaved=()=>{const url=String(firebaseProfile.teacherSignatureUrl||'').trim();showPreview(url,url?'التوقيع المحفوظ في حسابك':'');del.disabled=!url;del.style.opacity=url?'1':'.5';};
+ btn.addEventListener('click',()=>{loadSaved();fileInput.value='';status.style.display='none';modal.style.display='flex';});
+ modal.querySelector('#teacherSignatureClose').addEventListener('click',()=>modal.style.display='none');
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  if(!['image/png','image/jpeg'].includes(file.type)){fileInput.value='';showStatus('الرجاء اختيار صورة PNG أو JPG فقط.',false);return;}
+  if(file.size>2*1024*1024){fileInput.value='';showStatus('حجم الصورة أكبر من 2 ميجابايت. اختر صورة أصغر.',false);return;}
+  const reader=new FileReader();reader.onload=()=>showPreview(String(reader.result||''),file.name);reader.onerror=()=>showStatus('تعذرت معاينة الصورة. حاول اختيارها مرة أخرى.',false);reader.readAsDataURL(file);
+ });
+ save.addEventListener('click',async()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file){showStatus('اختر صورة التوقيع أولاً.',false);return;}
+  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true){showStatus('انتهت جلسة الدخول. سجّل الدخول مجدداً.',false);return;}
+  save.disabled=true;del.disabled=true;save.textContent='جارٍ رفع التوقيع...';
+  try{
+   const uid=firebaseCurrentUser.uid,ext=file.type==='image/png'?'png':'jpg',storagePath='teacher-signatures/'+uid+'/signature.'+ext,oldPath=String(firebaseProfile.teacherSignaturePath||'');
+   const uploaded=await firebase.storage().ref(storagePath).put(file,{contentType:file.type,customMetadata:{ownerUid:uid,purpose:'teacher-electronic-signature'}});
+   const downloadUrl=await uploaded.ref.getDownloadURL();
+   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:downloadUrl,teacherSignaturePath:storagePath,teacherSignatureContentType:file.type,teacherSignatureUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   firebaseProfile.teacherSignatureUrl=downloadUrl;firebaseProfile.teacherSignaturePath=storagePath;firebaseProfile.teacherSignatureContentType=file.type;
+   if(oldPath&&oldPath!==storagePath&&oldPath.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(oldPath).delete();}catch(cleanupError){console.warn('Old signature cleanup skipped:',cleanupError);}}
+   showPreview(downloadUrl,'تم حفظ توقيعك بنجاح');fileInput.value='';showStatus('تم رفع التوقيع وحفظه في حسابك بنجاح. سيظهر في تقاريرك الجديدة.',true);
+  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
+ });
+ if(firebaseProfile.role==='staff'&&!firebaseProfile.teacherSignatureUrl){
+  setTimeout(()=>{if(document.getElementById('teacherSignatureModal')&&document.body.contains(btn))btn.click();},900);
+ }
+ del.addEventListener('click',async()=>{
+  if(!firebaseCurrentUser||!firebaseProfile||!firebaseProfile.teacherSignatureUrl){showStatus('لا يوجد توقيع محفوظ لحذفه.',false);return;}
+  if(!confirm('هل تريد حذف توقيعك الإلكتروني من حسابك؟'))return;
+  del.disabled=true;save.disabled=true;
+  try{
+   const uid=firebaseCurrentUser.uid,path=String(firebaseProfile.teacherSignaturePath||'');
+   if(path&&path.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(path).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}
+   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:firebase.firestore.FieldValue.delete(),teacherSignaturePath:firebase.firestore.FieldValue.delete(),teacherSignatureContentType:firebase.firestore.FieldValue.delete(),teacherSignatureUpdatedAt:firebase.firestore.FieldValue.delete()});
+   delete firebaseProfile.teacherSignatureUrl;delete firebaseProfile.teacherSignaturePath;delete firebaseProfile.teacherSignatureContentType;delete firebaseProfile.teacherSignatureUpdatedAt;
+   showPreview('','');showStatus('تم حذف التوقيع من حسابك.',true);
+  }catch(error){console.error('Teacher signature delete failed:',error);showStatus('تعذر حذف التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;}
+ });
+}
+
+
+document.getElementById('loginBtn').onclick = async function() {
  const email=document.getElementById('loginEmail').value.trim().toLowerCase(), password=document.getElementById('loginPassword').value, msgDiv=document.getElementById('loginMessage');
  if(!email){msgDiv.innerText='❌ الرجاء إدخال البريد';return;} if(!isValidEmail(email)){msgDiv.innerText='❌ أدخل بريدًا إلكترونيًا صحيحًا';return;}
  msgDiv.innerText='⏳ جاري التحقق من حسابك...';msgDiv.style.color='#f59e0b';
@@ -6867,6 +6979,7 @@ document.addEventListener('DOMContentLoaded', function() {
    if(pointsStatus)pointsStatus.textContent='⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR;
   }
   await applyCommercialMenuLocks();
+  initTeacherSignatureFeature();
   updatePointsBrandTenantName();
   msgDiv.innerText='✅ تم تسجيل الدخول';msgDiv.style.color='#22c55e';
   setTimeout(()=>{overlay.remove();if(container)container.style.display='block';if(typeof renderStudents==='function')renderStudents();if(typeof updateDateTimeDisplay==='function')updateDateTimeDisplay();updatePointsBrandTenantName();const b=document.getElementById('firebaseSyncStatus');if(b){if(isSchoolManager()&&firebaseSyncReady)b.textContent='☁️ تم الاتصال ببيانات المدرسة';else if(isGlobalFirebaseAdmin()&&firebaseSyncReady)b.textContent='☁️ Connected';else if(firebaseProfile&&firebaseProfile.role==='staff')b.textContent=POINTS_SECURE_POINTS_LOAD_ERROR?('⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR):'☁️ تم تحميل الفصول المصرح بها ومزامنة سجل النقاط';else b.textContent='⚠️ تسجيل الدخول لا يعني اكتمال المزامنة';}/* شاشة الترحيب تظهر قبل تسجيل الدخول فقط؛ لا تُعرض مرة أخرى بعد نجاح الدخول. */},400);
