@@ -5633,15 +5633,15 @@ function getTeacherSignatureReportMarkup(){
 
 function getCertificateGradeLabel(rawGrade) {
     const grade=String(rawGrade||currentClass||'').trim();
-    const match=grade.match(/(الخامس|السادس|الصف الخامس|الصف السادس|fifth|sixth)\\s*[- ]?\\s*(\\d+)/i);
+    const match=grade.match(/(الخامس|السادس|الصف الخامس|الصف السادس|fifth|sixth)\s*[- ]?\s*(\d+)/i);
     if(!match)return grade;
     const number=Number(match[2]);
     const words=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen'];
     const english=typeof document!=='undefined' && (document.documentElement.dir==='ltr' || document.documentElement.lang==='en');
     if(english)return (/(السادس|sixth)/i.test(match[1])?'Six':'Five')+' '+(words[number]||String(number));
-    const ordinal=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر'];
+    const cardinal=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر'];
     const gradeName=/(السادس|sixth)/i.test(match[1])?'السادس':'الخامس';
-    return gradeName+' '+(ordinal[number]||number);
+    return gradeName+' '+(cardinal[number]||number);
 }
 
 function generateCertificatesForStudents(studentIndices, settingsOrReason) {
