@@ -3890,7 +3890,7 @@ async function exportBulkReportsToPdf() {
     const now = new Date();
     const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const opt = { margin: [0.4, 0.4, 0.4, 0.4], filename: 'التقارير_' + className.replace(/\s+/g, '_') + '_' + dateStr + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, scrollY: 0 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], before: '.student-report-page.new-page' } };
-    try { await html2pdf().set(opt).from(element).save(); alert('✅ تم تصدير التقارير'); } catch(error) { alert('❌ حدث خطأ'); }
+    try { await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); alert('✅ تم تصدير التقارير'); } catch(error) { alert('❌ حدث خطأ'); }
 }
 
 // ==================== الاحتفال ====================
@@ -4498,7 +4498,7 @@ function printReport() {
 async function exportToPdf() {
     const element = document.getElementById('reportPrintArea');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_' + new Date().toISOString().slice(0,10) + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
-    try { await html2pdf().set(opt).from(element).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
+    try { await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
 }
 // ==================== نظام المخالفات السلوكية ====================
 const VIOLATION_CATALOG = [{"grade":1,"name":"التأخر الصباحي عن حضور الطابور","actions":["تنبيه شفوي للطالب.","تعهد خطي والتواصل مع ولي الأمر.","إحالة الطالب إلى شؤون الطلبة والتواصل مع ولي الأمر لمعرفة أسباب التأخر.","منع الطالب من دخول الحصة الأولى مع كتابة تعهد واستدعاء ولي الأمر."]},{"grade":1,"name":"الخروج من الفصل أو الدخول إليه دون استئذان","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف والاتصال بولي الأمر.","أخذ تعهد سلوكي وإشعار ولي الأمر بالمخالفة.","أخذ تعهد خطي على الطالب وإشعار ولي الأمر، مع إحالة الحالة عند استمرارها."]},{"grade":1,"name":"إثارة الفوضى داخل الفصل أو المدرسة","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف وأخذ تعهد سلوكي.","الاتصال بولي الأمر وإشعاره بالمخالفة وأخذ تعهد سلوكي.","إنذار خطي واستدعاء ولي الأمر، وقد يصل الإجراء إلى فصل مؤقت وفق ما ورد في الجدول."]},{"grade":1,"name":"تناول الأطعمة والمشروبات أثناء الدرس دون استئذان","actions":["تنبيه شفوي.","تحويل الطالب إلى المشرف.","أخذ تعهد سلوكي.","إشعار ولي الأمر وأخذ تعهد خطي بعدم التكرار."]},{"grade":1,"name":"المقاطعة المستمرة غير الهادفة لشرح المدرس","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف وأخذ تعهد سلوكي.","الاتصال بولي الأمر وإشعاره بالمخالفة.","إحالة الطالب إلى الإرشاد والتوجيه، وقد يصل الفصل المؤقت إلى ثلاثة أيام."]},{"grade":1,"name":"اللوم داخل الفصل","actions":["تنبيه شفوي من المدرس.","تحويل الطالب إلى المشرف والاتصال بولي الأمر.","أخذ تعهد سلوكي.","إحالة الطالب إلى المختص وطلب ولي الأمر عند استمرار السلوك."]},{"grade":1,"name":"عدم أداء الواجبات المدرسية","actions":["تنبيه شفوي.","تحويل الطالب إلى المشرف.","أخذ تعهد سلوكي والاتصال بولي الأمر.","إنذار خطي وطلب ولي الأمر، وقد يصل الإجراء إلى فصل مؤقت وفق الجدول."]},{"grade":2,"name":"الهروب من الحصص الدراسية","actions":["تنبيه شفوي من المدرس والاتصال بولي الأمر.","تحويل الطالب إلى المشرف وشؤون الطلاب.","إحالة الطالب إلى إدارة المدرسة واستدعاء ولي الأمر وأخذ تعهد خطي.","فصل الطالب وأخذ تعهد خطي عند العودة، وفق ما تقرره المدرسة."]},{"grade":2,"name":"إحضار الهواتف النقالة","actions":["تنبيه شفوي ومصادرة الهاتف وتسليمه للإدارة.","مصادرة الهاتف وأخذ تعهد بعدم اصطحابه.","تعهد خطي وإشعار ولي الأمر.","التحفظ على الهاتف وإعادته لولي الأمر أو وفق الإجراء المدرسي الوارد بالجدول."]},{"grade":2,"name":"التعصب المذهبي والقبلي","actions":["تنبيه من المدرس والمشرف وتوضيح الجزاءات.","تعهد خطي على الطالب وإشعار ولي الأمر.","استدعاء ولي الأمر وإحالة الطالب إلى إدارة المدرسة.","اجتماع لجنة ضبط السلوك، وقد يصل الأمر إلى فصل مؤقت."]},{"grade":2,"name":"المشاجرات البسيطة باليدين دون وقوع ضرر","actions":["أخذ تعهد سلوكي وإشعار ولي الأمر.","التواصل مع ولي الأمر وإحالة الطالب إلى إدارة المدرسة.","تعهد سلوكي على الطالب واستدعاء ولي الأمر.","فصل مؤقت للطالب لمدة ثلاثة أيام."]},{"grade":2,"name":"المشاجرة مع الزملاء بالتلفظ بألفاظ غير لائقة","actions":["تنبيه شفوي من المدرس والمشرف.","أخذ تعهد سلوكي وإشعار ولي الأمر.","تدوين محضر والتواصل مع ولي الأمر وإحالة الطالب للإرشاد والتوجيه.","استدعاء ولي الأمر وفصل مؤقت لمدة ثلاثة أيام وإحالة الطالب للاختصاصي."]},{"grade":2,"name":"الإضرار بالبيئة الصفية أو المدرسية","actions":["تنبيه شفوي من المدرس والمشرف.","تعهد سلوكي وإشعار ولي الأمر.","طلب ولي الأمر وأخذ تعهد خطي وإلزام الطالب بالتعويض.","استدعاء ولي الأمر، وإلزام الطالب بالتعويض، وقد يصل إلى فصل مؤقت وفق لجنة الضبط."]},{"grade":2,"name":"عدم الالتزام بالزي المدرسي","actions":["تنبيه شفوي من المشرف.","أخذ تعهد خطي وإشعار ولي الأمر.","أخذ تعهد خطي على الطالب وطلب ولي الأمر.","إشعار ولي الأمر وأخذ تعهد خطي بعدم التكرار."]},{"grade":2,"name":"عدم الالتزام بقواعد الحافلة","actions":["أخذ تعهد على الطالب وإشعار ولي الأمر.","تدوين المخالفة وطلب ولي الأمر وأخذ تعهد خطي.","حرمان الطالب من ركوب الحافلة لمدة ثلاثة أيام مع الالتزام بالدوام المدرسي.","حرمان الطالب من ركوب الحافلة لمدة خمسة أيام مع الالتزام بالدوام المدرسي."]},{"grade":2,"name":"رفض الطالب الإجراءات الإدارية الصادرة بحقه","actions":["طلب ولي الأمر وأخذ تعهد بالتزام الطالب.","فصل الطالب وفق ما تحدده لجنة الضبط السلوكي.","إحالة الطالب للإرشاد والتوجيه وتعديل السلوك.","فصل مؤقت لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام حسب قرار لجنة الضبط."]},{"grade":2,"name":"الاستخدام السيئ للإنترنت والأجهزة الإلكترونية","actions":["تنبيه شفوي من المدرس بأسلوب تربوي.","تدوين المخالفة وأخذ تعهد سلوكي وإشعار ولي الأمر.","إحالة الطالب إلى إدارة المدرسة ومنعه من استخدام الإنترنت للمدة التي تقررها لجنة الضبط.","فصل الطالب للمدة التي تحددها لجنة الضبط السلوكي."]},{"grade":3,"name":"حيازة السجائر والسويكة","actions":["تحويل الطالب إلى الإدارة والاتصال بولي الأمر وتدوين محضر.","تدوين محضر وطلب ولي الأمر وأخذ تعهد خطي.","إحالة الطالب إلى الأخصائي وإشعار ولي الأمر وأخذ تعهد.","فصل مؤقت لمدة لا تتجاوز خمسة أيام ومصادرة المضبوطات."]},{"grade":3,"name":"الهروب من المدرسة أثناء الدوام","actions":["تنبيه شفوي وإبلاغ إدارة المدرسة وشؤون الطلبة.","تدوين محضر وإشعار ولي الأمر وأخذ تعهد خطي.","إحالة الطالب إلى الأخصائي وأخذ تعهد بعدم التكرار.","فصل مؤقت لمدة ثلاثة أيام وفق الجدول."]},{"grade":3,"name":"إساءة الأدب مع المعلمين والإداريين بالقول أو الحركات المخلة بالأدب","actions":["إحالة الطالب إلى إدارة المدرسة وأخذ تعهد سلوكي.","أخذ تعهد خطي وتدوين محضر للمخالفة.","طلب ولي الأمر للحضور وتدوين محضر وإحالة الطالب للأخصائي.","فصل مؤقت لمدة لا تتجاوز خمسة أيام."]},{"grade":3,"name":"إحضار مواد خطرة وبخاخات غازية","actions":["تدوين محضر والاتصال بولي الأمر وأخذ تعهد خطي.","تدوين المخالفة وطلب ولي الأمر ومصادرة المضبوطات.","تحويل الطالب إلى الإدارة وأخذ تعهد خطي وإشعار ولي الأمر.","فصل مؤقت لمدة لا تتجاوز خمسة أيام ومصادرة المواد المضبوطة."]},{"grade":3,"name":"التشاجر بالأيدي مع وقوع ضرر","actions":["تحويل الطالب إلى المشرف والإدارة والاتصال بولي الأمر.","تدوين محضر وأخذ تعهد خطي من الطالب وولي الأمر.","فصل مؤقت لمدة ثلاثة أيام وإحالة الطالب للأخصائي.","فصل لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام وفق لجنة الضبط."]},{"grade":4,"name":"إساءة الأدب مع المعلمين أو الطلبة أو الإداريين أو العاملين أو الزائرين بالضرب","actions":["إحالة الطالب إلى إدارة المدرسة ولجنة الضبط السلوكي.","تدوين المخالفة واستدعاء ولي الأمر وأخذ تعهد خطي.","تدوين محضر واستدعاء ولي الأمر وإشعاره بالمخالفة.","فصل مؤقت لمدة لا تتجاوز خمسة أيام وفق قرار لجنة الضبط السلوكي."]},{"grade":4,"name":"حيازة مواد حادة أو استخدام أسلحة","actions":["تدوين المخالفة والاتصال بولي الأمر وأخذ تعهد خطي.","تدوين محضر وطلب ولي الأمر وإشعاره بالمخالفة.","تدوين المخالفة وفصل مؤقت لا يقل عن ثلاثة أيام.","فصل مؤقت للمدة التي تقررها لجنة الضبط السلوكي مع التحفظ على الأدوات."]},{"grade":4,"name":"إحضار مواد مخلة بالأدب أو نشرها","actions":["تدوين محضر وطلب ولي الأمر وأخذ تعهد خطي.","تدوين محضر وضبط المواد وإشعار ولي الأمر.","فصل مؤقت لمدة تحددها لجنة الضبط السلوكي.","فصل مؤقت لا يقل عن ثلاثة أيام ولا يتجاوز خمسة أيام، مع التحفظ على المواد."]},{"grade":4,"name":"تزوير الأوراق الرسمية","actions":["مصادرة الأوراق المزورة وطلب ولي الأمر وأخذ تعهد خطي.","تحويل الطالب إلى لجنة الضبط السلوكي وطلب ولي الأمر.","تحويل الطالب إلى لجنة الضبط السلوكي وتدوين محضر.","فصل مؤقت للطالب وفق قرار لجنة الضبط السلوكي."]},{"grade":4,"name":"التحرشات الجنسية قولاً أو فعلاً","actions":["تدوين محضر وطلب ولي الأمر وأخذ تعهد خطي.","تدوين محضر وفصل الطالب لمدة ثلاثة أيام.","تدوين محضر وطلب ولي الأمر وفصل مؤقت وإشعار ولي الأمر.","فصل مؤقت لمدة لا تتجاوز خمسة أيام ودراسة الحالة."]},{"grade":4,"name":"التشبه بالجنس الآخر","actions":["تنبيه وإرشاد فردي للطالب وطلب ولي الأمر.","فصل مؤقت لمدة تحددها لجنة ضبط السلوك وإحالة للاختصاصي.","تقديم الإرشاد والتوجيه وأخذ تعهد خطي على الطالب وولي الأمر.","فصل مؤقت للمدة التي تحددها لجنة ضبط السلوك."]},{"grade":4,"name":"الاستعراض بالسيارات أمام المدرسة","actions":["طلب ولي الأمر وإشعاره بالمخالفة وأخذ تعهد.","طلب ولي الأمر وإشعاره بالمخالفة وتعهد خطي.","تدوين المخالفة وطلب ولي الأمر وإشعاره بالمخالفة.","اتخاذ الإجراء بالتنسيق مع الجهات المسؤولة وفق ما ورد في الجدول."]}];
@@ -4529,7 +4529,7 @@ function printViolationsReport() {
     const studentName = document.getElementById('violationsStudentName').innerText.replace('👨‍🎓 ', '').split(' (')[0];
     const violations = (violationsData[currentClass] && violationsData[currentClass][studentName]) || [];
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>مخالفات</title><style>body{font-family:Tahoma;padding:20px}</style></head><body><h2>سجل مخالفات ' + studentName + '</h2>' + violations.map(v => '<div>' + v.date + ' - ' + v.violation + ' - ' + v.details + '</div>').join('') + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>مخالفات</title><style>body{font-family:Tahoma;padding:20px}</style></head><body><h2>سجل مخالفات ' + studentName + '</h2>' + violations.map(v => '<div>' + v.date + ' - ' + v.violation + ' - ' + v.details + '</div>').join('') + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     printWindow.print();
 }
@@ -4539,7 +4539,7 @@ async function exportViolationsToPdf() {
     const violations = (violationsData[currentClass] && violationsData[currentClass][studentName]) || [];
     const htmlContent = '<div><h2>سجل مخالفات ' + studentName + '</h2>' + violations.map(v => '<div>' + v.date + ' - ' + v.violation + ' - ' + v.details + '</div>').join('') + '</div>';
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'سجل_مخالفات_' + studentName + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
-    try { await html2pdf().set(opt).from(htmlContent).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
+    try { await html2pdf().set(opt).from('<div>'+htmlContent+getTeacherSignatureReportMarkup()+'</div>').save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
 }
 
 // ==================== التواصل مع ولي الأمر ====================
@@ -5584,6 +5584,14 @@ function showCertificateStudentsModal() {
     modalDiv.onclick = e => { if (e.target === modalDiv) modalDiv.remove(); };
 }
 
+function cloneReportWithTeacherSignature(element){
+    if(!element)return element;
+    const clone=element.cloneNode(true);
+    const holder=document.createElement('div');
+    holder.innerHTML=getTeacherSignatureReportMarkup();
+    if(holder.firstElementChild)clone.appendChild(holder.firstElementChild);
+    return clone;
+}
 function getTeacherSignatureReportMarkup(){
     const profile=typeof firebaseProfile!=='undefined'&&firebaseProfile?firebaseProfile:{};
     const signatureUrl=String(profile.teacherSignatureUrl||'').trim();
@@ -5698,7 +5706,7 @@ function closeComprehensiveReportModal() { document.getElementById('comprehensiv
 function printComprehensiveReport() {
     const reportContent = document.getElementById('comprehensiveReportInner').cloneNode(true);
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقرير</title><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}body{padding:40px;background:white}.comprehensive-report-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #4338ca;padding-bottom:15px}.comprehensive-report-header h1{color:#4338ca}.comprehensive-student-info{background:#f1f5f9;padding:20px;border-radius:20px;margin-bottom:25px;text-align:center}.comprehensive-section{margin-bottom:30px}.comprehensive-section h3{background:#0d9488;color:white;padding:12px 20px;border-radius:15px}.comprehensive-footer{text-align:center;margin-top:30px;color:#999}</style></head><body>' + reportContent.outerHTML + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقرير</title><style>*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}body{padding:40px;background:white}.comprehensive-report-header{text-align:center;margin-bottom:30px;border-bottom:2px solid #4338ca;padding-bottom:15px}.comprehensive-report-header h1{color:#4338ca}.comprehensive-student-info{background:#f1f5f9;padding:20px;border-radius:20px;margin-bottom:25px;text-align:center}.comprehensive-section{margin-bottom:30px}.comprehensive-section h3{background:#0d9488;color:white;padding:12px 20px;border-radius:15px}.comprehensive-footer{text-align:center;margin-top:30px;color:#999}</style></head><body>' + reportContent.outerHTML + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     printWindow.print();
 }
@@ -5706,7 +5714,7 @@ function printComprehensiveReport() {
 async function exportComprehensiveToPdf() {
     const element = document.getElementById('comprehensiveReportInner');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_شامل_' + currentComprehensiveStudent.name + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
-    try { await html2pdf().set(opt).from(element).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
+    try { await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); alert('✅ تم التصدير'); } catch(error) { alert('❌ خطأ'); }
 }
 
 async function sendReportViaWhatsApp() {
@@ -5717,7 +5725,7 @@ async function sendReportViaWhatsApp() {
     const element = document.getElementById('comprehensiveReportInner');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_شامل_' + currentComprehensiveStudent.name + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
     try { 
-        await html2pdf().set(opt).from(element).save(); 
+        await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); 
         const body = 'السلام عليكم، ولي الأمر المحترم، تم إعداد تقرير أكاديمي شامل عن مستوى نجلكم ' + currentComprehensiveStudent.name + '.'; 
         const cleanPhone = contact.phone.replace(/[^0-9+]/g, ''); 
         window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(body), '_blank'); 
@@ -5733,7 +5741,7 @@ async function sendReportViaEmail() {
     const element = document.getElementById('comprehensiveReportInner');
     const opt = { margin: [0.5,0.5,0.5,0.5], filename: 'تقرير_شامل_' + currentComprehensiveStudent.name + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
     try { 
-        await html2pdf().set(opt).from(element).save(); 
+        await html2pdf().set(opt).from(cloneReportWithTeacherSignature(element)).save(); 
         window.open('mailto:' + contact.email + '?subject=' + encodeURIComponent('تقرير شامل عن ' + currentComprehensiveStudent.name) + '&body=' + encodeURIComponent('السلام عليكم'), '_blank'); 
         alert('✅ تم التحميل'); 
     } catch(error) { alert('❌ خطأ'); }
