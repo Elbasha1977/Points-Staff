@@ -5503,6 +5503,7 @@ function showCertificateStudentsModal() {
     listHtml += '<div style="margin-top:15px;padding:15px;background:#f8fafc;border-radius:15px;">' +
         '<div style="font-weight:bold;color:#4338ca;margin-bottom:10px;">✍️ محتوى الشهادة:</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
+        field('certificateGrade','الصف / Grade',currentClass || '—') +
         field('certificateTitle','عنوان الشهادة','شهادة تقدير') +
         field('certificateSubtitle','العنوان الفرعي','★ تقديراً وامتناناً ★') +
         field('certificateIntro','المقدمة','تُمنح هذه الشهادة إلى الطالب') +
@@ -5530,14 +5531,34 @@ function showCertificateStudentsModal() {
         '<button class="modal-close-x" onclick="this.closest(\'.modal\').remove();">✕</button>' +
         '<h2>🎓 إصدار شهادات تقدير</h2>' + listHtml +
         '<div style="display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap;">' +
+        '<button id="saveCertificateDefaultsBtn" class="close-modal" style="background:#2563eb;font-size:15px;padding:12px 20px;">💾 حفظ تلقائي / Save as Default</button>' +
         '<button id="generateCertificatesBtn" class="close-modal confirm-btn" style="background:linear-gradient(135deg,#16a34a,#15803d);font-size:16px;padding:14px 30px;">🎓 إصدار الشهادات</button>' +
         '<button id="selectAllCertBtn" class="close-modal" style="background:#8b5cf6;">✅ تحديد الكل</button>' +
         '<button id="cancelCertificateBtn" class="close-modal cancel-btn">إلغاء</button>' +
         '</div></div>';
     document.body.appendChild(modalDiv);
 
+    const certificateDefaultIds = ['certificateTitle','certificateSubtitle','certificateIntro','certificateDescription','certificateReason','certificateClosing','certificateVerse','certificateVerseRef','certificateTeacher','certificateTeacherTitle','certificateCoordinator','certificateCoordinatorTitle','certificateVice','certificateViceTitle'];
+    const certificateDefaultsKey = 'points_certificate_defaults_v1';
+    try {
+        const savedDefaults = JSON.parse(localStorage.getItem(certificateDefaultsKey) || '{}');
+        certificateDefaultIds.forEach(id => { const el=document.getElementById(id); if(el && typeof savedDefaults[id]==='string') el.value=savedDefaults[id]; });
+        if (savedDefaults.color && document.getElementById('certificateColor')) {
+            document.getElementById('certificateColor').value=savedDefaults.color;
+            const savedColorBtn=document.querySelector('#certificateModal .certificate-color-choice[data-color="'+savedDefaults.color+'"]');
+            if(savedColorBtn){document.querySelectorAll('#certificateModal .certificate-color-choice').forEach(b=>b.style.boxShadow='none');savedColorBtn.style.boxShadow='0 0 0 3px rgba(67,56,202,.25)';}
+        }
+    } catch(e) { console.warn('Could not load certificate defaults',e); }
     const dateInput = document.getElementById('certificateDate');
     if (dateInput) dateInput.value = new Date().toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+    const gradeInput=document.getElementById('certificateGrade');
+    if(gradeInput){gradeInput.readOnly=true;gradeInput.style.background='#eef2ff';gradeInput.title='يُستجلب تلقائياً من الصف المفتوح حالياً';}
+    document.getElementById('saveCertificateDefaultsBtn').onclick = function() {
+        const defaults={color:document.getElementById('certificateColor')?.value||'gold'};
+        certificateDefaultIds.forEach(id=>{const el=document.getElementById(id);if(el)defaults[id]=el.value;});
+        try { localStorage.setItem(certificateDefaultsKey,JSON.stringify(defaults)); alert('✅ تم حفظ بيانات الشهادة تلقائياً لهذا الجهاز والمتصفح.'); }
+        catch(e) { alert('تعذر الحفظ المحلي. تحقق من إعدادات المتصفح.'); }
+    };
 
     document.querySelectorAll('#certificateModal .certificate-color-choice').forEach(btn => {
         btn.onclick = function() {
@@ -5578,6 +5599,7 @@ function showCertificateStudentsModal() {
         const get = id => (document.getElementById(id)?.value || '').trim();
         const settings = {
             color: get('certificateColor') || 'gold',
+            grade: get('certificateGrade') || currentClass || '',
             title: get('certificateTitle') || 'شهادة تقدير', subtitle: get('certificateSubtitle') || '★ تقديراً وامتناناً ★',
             verse: get('certificateVerse'), verseRef: get('certificateVerseRef'), intro: get('certificateIntro'),
             description: get('certificateDescription'), reason: get('certificateReason') || 'التفوق والتميز', closing: get('certificateClosing'),
@@ -5607,6 +5629,19 @@ function getTeacherSignatureReportMarkup(){
     if(!signatureUrl&&!teacherName)return '';
     const esc=typeof escapeHtml==='function'?escapeHtml:(v)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     return '<div class="points-teacher-report-signature" style="margin:28px auto 8px;max-width:260px;text-align:center;page-break-inside:avoid;border-top:1px solid #94a3b8;padding-top:10px;font-family:Tahoma,Arial"><div style="font-weight:800">'+esc(teacherName)+'</div>'+(signatureUrl?'<img src="'+esc(signatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:110px;max-height:42px;width:auto;height:auto;object-fit:contain;margin:4px auto 0">':'')+'<div style="font-size:12px;color:#475569">توقيع المعلم</div></div>';
+}
+
+function getCertificateGradeLabel(rawGrade) {
+    const grade=String(rawGrade||currentClass||'').trim();
+    const match=grade.match(/(الخامس|السادس|الصف الخامس|الصف السادس|fifth|sixth)\\s*[- ]?\\s*(\\d+)/i);
+    if(!match)return grade;
+    const number=Number(match[2]);
+    const words=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen'];
+    const english=typeof document!=='undefined' && (document.documentElement.dir==='ltr' || document.documentElement.lang==='en');
+    if(english)return (/(السادس|sixth)/i.test(match[1])?'Six':'Five')+' '+(words[number]||String(number));
+    const ordinal=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر'];
+    const gradeName=/(السادس|sixth)/i.test(match[1])?'السادس':'الخامس';
+    return gradeName+' '+(ordinal[number]||number);
 }
 
 function generateCertificatesForStudents(studentIndices, settingsOrReason) {
@@ -5651,7 +5686,7 @@ function generateCertificatesForStudents(studentIndices, settingsOrReason) {
             <div class="verse-container"><div class="verse"><span class="verse-text">${val(settings.verse,'﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾')}</span> <span class="verse-reference">${val(settings.verseRef,'(سورة طه، الآية 114)')}</span></div></div>
             <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>${typeof getPointsBrandSchoolEnglishName === "function" ? getPointsBrandSchoolEnglishName() : "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS"}</small></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
             <div class="header"><h1>${val(settings.title,'شهادة تقدير')}</h1><div style="text-align:center"><span class="subtitle">${val(settings.subtitle,'★ تقديراً وامتناناً ★')}</span></div></div>
-            <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name" data-i18n-original="true">${val(student.name)}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
+            <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name" data-i18n-original="true">${val(student.name)}</div><div class="recipient-grade" style="font-size:20px;font-weight:800;color:${c.text};margin:-1px 0 5px;">${val(getCertificateGradeLabel(settings.grade))}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
             <div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div><div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div>${(firebaseProfile&&firebaseProfile.teacherSignatureUrl)?'<img src="'+val(firebaseProfile.teacherSignatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:90px;max-height:34px;width:auto;height:auto;object-fit:contain;margin:3px auto 0">':''}</div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
             <div class="date">التاريخ: <span>${val(settings.date,defaultDate)}</span></div><div style="text-align:center;margin-top:12px;font-size:16px;color:${c.border};opacity:.5">✿ ✤ ✿</div>
         </div></div>`;
