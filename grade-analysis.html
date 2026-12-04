@@ -951,6 +951,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="./staff-i18n.js?v=20261203-signature-english-v42" defer></script>
 </head><body>
 
     <div class="save-indicator" id="saveIndicator">✅ تم الحفظ</div>
@@ -961,7 +962,7 @@
                 <!-- الصفحة الرئيسية -->
         <div id="main-page" class="page active">
             <div class="header">
-                <img src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" alt="Logo" class="header-logo">
+                <img data-grade-school-logo="true" src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" alt="Logo" class="header-logo">
             </div>
             <div class="title-bar">
                 <div class="designer-info">تصميم وتطوير - عبدالباسط عطية</div>
@@ -1060,14 +1061,14 @@
                     <button class="btn-save" style="background:#6a1b9a;" onclick="openExamMarksSettings()">⚙️ إعداد درجات المنتصف والنهاية</button>
                 </div>
                 <h2 style="margin:0; font-size: 20px;">إدخال بيانات المعايير</h2>
-                <img src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" style="height:80px;max-width:100%;object-fit:contain;">
+                <img data-grade-school-logo="true" src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" style="height:80px;max-width:100%;object-fit:contain;">
             </div>
 
             <div class="table-responsive">
                 <table class="header-table" id="headerTable">
                     <tr>
                         <th style="width: 15%;">اسم المدرسة</th>
-                        <td contenteditable="true" style="width: 35%;" data-field="schoolName">أحمد بن راشد المريخي الابتدائية للبنين</td>
+                        <td contenteditable="true" style="width: 35%;" data-field="schoolName">اسم المدرسة</td>
                         <th style="width: 15%;">اسم القسم</th>
                         <td contenteditable="true" style="width: 35%;" data-field="department">اللغة الإنجليزية</td>
                     </tr>
@@ -1098,7 +1099,7 @@
                     </tr>
                     <tr>
                         <td colspan="2" class="logo-cell">
-                            <img src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" class="logo-img">
+                            <img data-grade-school-logo="true" src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" class="logo-img">
                         </td>
                         <td colspan="2" class="logo-cell vision-text">
                             وزارة التعليم والتعليم العالي<br>
@@ -1369,8 +1370,8 @@
 
             <div class="no-print" style="background:#fff; border:2px solid #2c5e8e; border-radius:10px; padding:12px; margin-bottom:12px;">
                 <div style="text-align:center; margin-bottom:10px;">
-                    <img src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" alt="شعار المدرسة" style="height:90px; max-width:100%; object-fit:contain;">
-                    <div style="font-weight:bold; font-size:20px; color:#2c5e8e;">أحمد بن راشد المريخي الابتدائية للبنين</div>
+                    <img data-grade-school-logo="true" src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" alt="شعار المدرسة" style="height:90px; max-width:100%; object-fit:contain;">
+                    <div data-grade-school-name="true" style="font-weight:bold; font-size:20px; color:#2c5e8e;">اسم المدرسة</div>
                     <div style="font-size:14px; margin-top:3px;">التصنيف الأولي طبقاً للتقييمات</div>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:8px;">
@@ -1611,7 +1612,7 @@
                     <button class="btn-save" style="background:#1976d2;" onclick="loadData()">📂 استرجاع</button>
                 </div>
                 <h2 style="margin:0; font-size: 20px;">تحليل درجات الاختبار</h2>
-                <img src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" style="height:80px;max-width:100%;object-fit:contain;">
+                <img data-grade-school-logo="true" src="https://i.postimg.cc/9M6zPX7T/MOTTO.png" style="height:80px;max-width:100%;object-fit:contain;">
             </div>
 
             <div class="analysis-controls">
@@ -1770,7 +1771,7 @@
     </div>
   </div>
 </div>
-</body><script src="./grade-analysis-bridge.js?v=20261123-admin-uid2"></script><script>
+</body><script src="./grade-analysis-bridge.js?v=20261203-profile-scope-fix-v4"></script><script>
         // ==================== نظام حفظ البيانات ====================
         const STORAGE_KEY = 'gradesSystemData_v1';
         const DATA_BY_CONTEXT_KEY = 'gradesSystemDataByContext_v1';
@@ -4025,7 +4026,7 @@
             const clone=content.cloneNode(true);
             clone.querySelectorAll('input').forEach(input=>{ const span=document.createElement('span'); span.innerText=input.value || ''; span.style.fontWeight='bold'; input.parentNode.replaceChild(span,input); });
             const w=window.open('','_blank','width=1400,height=900');
-            w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>التصنيف الأولي طبقاً للتقييمات</title><style>@page{size:A4 landscape;margin:6mm}body{font-family:Tahoma,Arial,sans-serif;margin:0;font-size:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:5px;text-align:center}.plan-signatures{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}.plan-sig-box{border:1px solid #999;padding:4px;display:flex;align-items:center;gap:4px}.sig-pad{height:30px;flex:1;border:1px dashed #999;display:flex;align-items:center;justify-content:center;overflow:hidden}.sig-pad img{max-height:100%;max-width:100%}</style></head><body><div style="text-align:center;font-weight:bold;font-size:18px;margin-bottom:8px;">أحمد بن راشد المريخي الابتدائية للبنين<br><span style="font-size:15px;">التصنيف الأولي طبقاً للتقييمات</span></div>${clone.outerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},500)};<\/script></body></html>`); w.document.close();
+            w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>التصنيف الأولي طبقاً للتقييمات</title><style>@page{size:A4 landscape;margin:6mm}body{font-family:Tahoma,Arial,sans-serif;margin:0;font-size:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:5px;text-align:center}.plan-signatures{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}.plan-sig-box{border:1px solid #999;padding:4px;display:flex;align-items:center;gap:4px}.sig-pad{height:30px;flex:1;border:1px dashed #999;display:flex;align-items:center;justify-content:center;overflow:hidden}.sig-pad img{max-height:100%;max-width:100%}</style></head><body><div style="text-align:center;font-weight:bold;font-size:18px;margin-bottom:8px;">${window.gradeAnalysisSchoolName || 'اسم المدرسة'}<br><span style="font-size:15px;">التصنيف الأولي طبقاً للتقييمات</span></div>${clone.outerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},500)};<\/script></body></html>`); w.document.close();
         }
 
         // ==================== الخطة العلاجية الاستباقية لفئة الطلاب ضعيف ومتدني الأداء طبقًا للمؤشرات الأولية ====================
@@ -4782,7 +4783,7 @@
         function generateInitialProactivePlan(kind,silent=false){
             const content=document.getElementById(kind==='high'?'initial-high-proactive-content':'initial-medium-proactive-content'); if(!content)return; const students=getInitialProactiveStudents(kind); initializeInitialProactiveSchedule(kind); const sch=getInitialProactiveSchedule(kind);
             if(!students.length){if(!silent)alert(kind==='high'?'⚠️ لا يوجد طلاب 95% فأعلى في التصنيف الأولي الحالي.':'⚠️ لا يوجد طلاب أكثر من 70% وأقل من 90% في التصنيف الأولي الحالي.');content.innerHTML='<div class="proactive-empty">'+(kind==='high'?'🟢 لا توجد حاليًا بيانات لطلاب عالي الأداء في التصنيف الأولي.':'🟠 لا توجد حاليًا بيانات لطلاب متوسط الأداء في التصنيف الأولي.')+'<br><span style="font-size:15px;">حدّث بيانات شاشة التصنيف الأولي ثم عد إلى هذه الشاشة.</span></div>';return;}
-            const data=getCurrentInitialClassificationData(), schoolName=document.querySelector('#headerTable [data-field="schoolName"]')?.innerText.trim()||'اسم المدرسة', department=document.querySelector('#headerTable [data-field="department"]')?.innerText.trim()||'', subject=document.getElementById('subjectSelect')?.value||'اللغة الإنجليزية', year=document.getElementById('yearSelect')?.value||'', grade=data.grade||document.getElementById('initialGradeSelect')?.value||'', section=data.section||document.getElementById('initialSectionSelect')?.value||'', teacher=data.teacher||document.getElementById('initialTeacherSelect')?.value||'', coordinator=data.coordinator||document.getElementById('initialCoordinatorSelect')?.value||'', vice=document.querySelector('#headerTable [data-field="vicePrincipal"]')?.innerText.trim()||'', principal=document.querySelector('#headerTable [data-field="principal"]')?.innerText.trim()||'', logo='https://i.postimg.cc/9M6zPX7T/MOTTO.png';
+            const data=getCurrentInitialClassificationData(), schoolName=document.querySelector('#headerTable [data-field="schoolName"]')?.innerText.trim()||'اسم المدرسة', department=document.querySelector('#headerTable [data-field="department"]')?.innerText.trim()||'', subject=document.getElementById('subjectSelect')?.value||'اللغة الإنجليزية', year=document.getElementById('yearSelect')?.value||'', grade=data.grade||document.getElementById('initialGradeSelect')?.value||'', section=data.section||document.getElementById('initialSectionSelect')?.value||'', teacher=data.teacher||document.getElementById('initialTeacherSelect')?.value||'', coordinator=data.coordinator||document.getElementById('initialCoordinatorSelect')?.value||'', vice=document.querySelector('#headerTable [data-field="vicePrincipal"]')?.innerText.trim()||'', principal=document.querySelector('#headerTable [data-field="principal"]')?.innerText.trim()||'', logo=(window.gradeAnalysisGetSchoolLogo ? window.gradeAnalysisGetSchoolLogo() : '');
             const avg=Number(window.gradeAnalysisInitialMeta?.[kind]||0).toFixed(1), f=initialProactivePeriodFocus(kind), title=kind==='high'?'الخطة الإثرائية الاستباقية لفئة الطلاب عالي الأداء (95% فأعلى)':'الخطة الاستباقية لدعم فئة متوسط الأداء', color=kind==='high'?'#2e7d32':'#ef6c00', bg=kind==='high'?'#f5fbf5':'#fffaf0'; let html='<div class="initial-proactive-wrapper '+kind+'">';
             html+=`<div style="text-align:center;border-bottom:3px solid ${color};padding-bottom:12px;margin-bottom:14px;"><img src="${logo}" class="initial-proactive-logo" alt="شعار المدرسة"><h2 style="margin:3px;color:${color};font-size:23px;">${schoolName}</h2><div style="font-weight:bold;color:#555;">${department}${department&&subject?' — ':''}${subject}</div><h2 style="margin:8px 0 3px;color:${color};">${title}</h2><div style="font-weight:bold;color:#1565c0;">مرتبطة فقط بشاشة التصنيف الأولي طبقًا للتقييمات</div></div>`;
             html+=`<table class="plan-main-table"><tbody><tr><th>العام الأكاديمي</th><td>${year}</td><th>الصف / الشعبة</th><td>${grade} / ${section}</td></tr><tr><th>المعلم</th><td>${teacher}</td><th>عدد الطلاب</th><td>${students.length}</td></tr><tr><th>متوسط النسبة</th><td>${avg}%</td><th>فترة التنفيذ</th><td>${sch.duration||'شهر'}: من ${formatPlanDate(sch.start)} إلى ${formatPlanDate(sch.end)}</td></tr><tr><th>نطاق الفئة</th><td colspan="3">${kind==='high'?'95% فأعلى':'من 70% إلى أقل من 90%'}</td></tr></tbody></table>`;
@@ -4882,7 +4883,7 @@
                 const coordinator=document.getElementById('coordinatorSelect')?.value || '';
                 const vicePrincipal=document.querySelector('#headerTable [data-field="vicePrincipal"]')?.innerText.trim() || '';
                 const principal=document.querySelector('#headerTable [data-field="principal"]')?.innerText.trim() || '';
-                const logo='https://i.postimg.cc/9M6zPX7T/MOTTO.png';
+                const logo=(window.gradeAnalysisGetSchoolLogo ? window.gradeAnalysisGetSchoolLogo() : '');
                 initializePlanSchedule('high');
                 const schedule=getPlanSchedule('high');
                 const duration=schedule.duration||'شهر';
@@ -4978,7 +4979,7 @@
                 if(!active.length){if(!silent)alert('⚠️ لا توجد بيانات لطلاب متوسطي الأداء (70% إلى أقل من 90%) في الفترات المتاحة.'); content.innerHTML='<div style="text-align:center;padding:80px;color:#777;font-size:19px;background:white;border-radius:15px;"><p>🌟 لا توجد خطة إثرائية لمتوسطي الأداء حاليًا.</p><p style="font-size:15px;">سيتم تحديثها تلقائيًا عند إدخال درجات 70% إلى أقل من 90% في شاشة تحليل درجات الاختبار.</p></div>';return;}
                 initializePlanSchedule('medium'); const sch=getPlanSchedule('medium'), duration=sch.duration||'شهر', start=formatPlanDate(sch.start), end=formatPlanDate(sch.end);
                 const schoolName=document.querySelector('#headerTable [data-field="schoolName"]')?.innerText.trim()||'اسم المدرسة', department=document.querySelector('#headerTable [data-field="department"]')?.innerText.trim()||'', subject=document.getElementById('subjectSelect')?.value||'اللغة الإنجليزية', year=document.getElementById('yearSelect')?.value||'', grade=document.getElementById('gradeSelect')?.value||'', section=document.getElementById('sectionSelect')?.value||'', teacher=document.getElementById('teacherSelect')?.value||'', coordinator=document.getElementById('coordinatorSelect')?.value||'', vice=document.querySelector('#headerTable [data-field="vicePrincipal"]')?.innerText.trim()||'', principal=document.querySelector('#headerTable [data-field="principal"]')?.innerText.trim()||'';
-                const logo='https://i.postimg.cc/9M6zPX7T/MOTTO.png'; let html='';
+                const logo=(window.gradeAnalysisGetSchoolLogo ? window.gradeAnalysisGetSchoolLogo() : ''); let html='';
                 active.forEach((period)=>{const students=getMediumPeriodStudents(period), idx=periods.indexOf(period), f=mediumFocus(idx), teacherName=period.data?.teacher||teacher, avg=Number(window.gradeAnalysisEnrichmentMeta?.[idx]?.mediumAveragePercentage||0).toFixed(1); html+=`<div class="enrichment-plan-wrapper" style="background:#fff;border-radius:16px;padding:20px;margin-bottom:28px;page-break-after:always;color:#111;border:2px solid #f9a825;box-shadow:0 4px 14px rgba(0,0,0,.08);">
 <div style="text-align:center;border-bottom:3px solid #f9a825;padding-bottom:12px;margin-bottom:14px;"><img src="${logo}" alt="شعار المدرسة" style="max-width:230px;max-height:95px;object-fit:contain;margin-bottom:5px;"><h2 style="margin:3px;color:#8a5a00;font-size:22px;">${schoolName}</h2><div style="font-weight:bold;color:#555;">${department}${department&&subject?' — ':''}${subject}</div><h2 style="margin:8px 0 3px;color:#b26a00;">الخطة الإثرائية لفئة الطلاب متوسطي الأداء</h2><h3 style="margin:3px;color:#1565c0;">${period.label}</h3></div>
 <table class="plan-main-table" style="font-size:12px;margin-bottom:14px;"><tbody><tr><th>العام الأكاديمي</th><td>${year}</td><th>الصف / الشعبة</th><td>${grade} / ${section}</td></tr><tr><th>المعلم</th><td>${teacherName}</td><th>عدد الطلاب</th><td>${students.length}</td></tr><tr><th>متوسط نسبة الفئة</th><td>${avg}%</td><th>فترة التنفيذ</th><td>${duration}: من ${start} إلى ${end}</td></tr><tr><th>نطاق الفئة</th><td colspan="3">من 70% إلى أقل من 90%</td></tr></tbody></table>
@@ -5834,13 +5835,28 @@
                 serverReport: report
             }));
             const examTitle = document.getElementById('examTitleSelect')?.selectedOptions[0]?.textContent.trim() || 'الاختبار';
-            const subject = document.getElementById('subjectSelect')?.value || 'اللغة الإنجليزية';
+            const licensedIdentity = window.gradeAnalysisLicensedIdentity || {};
+            const teacherName = String(licensedIdentity.teacherName || '').trim();
+            const subject = String(licensedIdentity.subject || '').trim() || document.getElementById('subjectSelect')?.value || 'المادة المرخصة';
             const year = document.getElementById('yearSelect')?.value || '';
             const grade = document.getElementById('gradeSelect')?.value || '';
             const section = document.getElementById('sectionSelect')?.selectedOptions[0]?.textContent || document.getElementById('sectionSelect')?.value || '';
-            const school = document.querySelector('#headerTable [data-field="schoolName"]')?.innerText.trim() || 'أحمد بن راشد المريخي الابتدائية للبنين';
-            const logo = 'https://i.postimg.cc/9M6zPX7T/MOTTO.png';
-            const signature = 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png';
+            const school = document.querySelector('#headerTable [data-field="schoolName"]')?.innerText.trim() || window.gradeAnalysisSchoolName || 'اسم المدرسة';
+            const ministryLogo = 'https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1790318674874';
+            const schoolEnglish = String(window.gradeAnalysisSchoolNameEnglish || '').trim();
+            const knownSignatures = {
+                'عبدالباسط عطية': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png',
+                'عبد الباسط عطية': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_abdulbasit.png',
+                'إسماعيل إبراهيم هارون': 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/sign_ismail.png'
+            };
+            const normalizedTeacherName = teacherName.replace(/[أإآ]/g,'ا').replace(/[.،,]/g,' ').replace(/\s+/g,' ').trim();
+            const fallbackSignature = /عبد\s*الباسط.*عطيه/.test(normalizedTeacherName)
+                ? knownSignatures['عبد الباسط عطية']
+                : /اسماعيل.*ابراهيم.*هارون/.test(normalizedTeacherName)
+                    ? knownSignatures['إسماعيل إبراهيم هارون'] : '';
+            const signature = String(licensedIdentity.signatureUrl || knownSignatures[teacherName] || fallbackSignature || '');
+            const hasKnownTeacherBadge = Boolean(knownSignatures[teacherName] || fallbackSignature);
+            const badge = String(licensedIdentity.badgeUrl || (hasKnownTeacherBadge ? 'https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png' : ''));
             const date = new Intl.DateTimeFormat('ar-QA',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
             const esc = v => escapeHtml(v);
             const pages = selected.map(st => {
@@ -5865,7 +5881,11 @@
                     return '<tr><td>'+(i+1)+'</td><td class="skill">'+esc(x.name)+'</td><td class="max">'+x.max+'</td><td class="got">'+(Number.isInteger(x.got)?x.got:x.got.toFixed(2))+'</td><td>'+(x.max ? Math.round(Number(x.percentage||0))+'%' : '—')+'</td><td><span class="skill-level" style="background:'+skillLevel.bg+';color:'+skillLevel.color+'">'+skillLevel.label+'</span></td></tr>';
                 }).join('');
                 return `<section class="report-page">
-                  <header class="school-head"><img class="school-logo" src="${logo}" alt="شعار المدرسة"></header>
+                  <header class="school-head">
+                    <div class="ministry-mark"><img src="${ministryLogo}" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>
+                    <div class="school-identity"><strong>${esc(school)}</strong>${schoolEnglish ? '<small>'+esc(schoolEnglish)+'</small>' : ''}</div>
+                    <div class="ministry-mark"><img src="${ministryLogo}" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>
+                  </header>
                   <div class="report-title">تقرير أكاديمي للطالب</div>
                   <div class="student-info">
                     <div><b>اسم الطالب:</b> ${esc(st.name)}</div><div><b>المادة:</b> ${esc(subject)}</div>
@@ -5877,7 +5897,7 @@
                     <tfoot><tr><th colspan="2">المجموع الكلي</th><th class="max">${totalMax}</th><th class="got">${Number.isInteger(totalGot)?totalGot:totalGot.toFixed(2)}</th><th>${pct.toFixed(1)}%</th><th>—</th></tr></tfoot></table>
                   <div class="level-box" style="background:${level.bg};color:${level.color};"><span>مستوى الأداء</span><strong>${level.label}</strong><b>${pct.toFixed(1)}%</b></div>
                   <div class="recommendation"><div class="recommendation-title">رسالة وتوصية لولي الأمر</div><p>${esc(recommendation)}</p></div>
-                  <footer class="report-footer"><div class="report-sign-date"><div class="report-date"><b>اليوم وتاريخ إصدار التقرير</b><br>${esc(date)}</div><div class="teacher-sign-block"><b>معلم اللغة الإنجليزية</b><h3>أ. عبدالباسط عطية</h3><img class="teacher-signature" src="${signature}" alt="التوقيع الإلكتروني" onerror="this.style.display='none'"></div></div><div class="teacher-badge-wrap"><img class="teacher-badge-image" src="https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/My%20Padge.png" alt="بادج المعلم عبدالباسط عطية" onerror="this.style.display='none'"></div></footer><div class="report-bottom-banner"><img src="https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/Bottom.png" alt="" onerror="this.style.display='none'"></div>
+                  <footer class="report-footer"><div class="report-sign-date"><div class="report-date"><b>اليوم وتاريخ إصدار التقرير</b><br>${esc(date)}</div><div class="teacher-sign-block"><b>معلم ${esc(subject)}</b><h3>${esc(teacherName || 'معلم الصف')}</h3>${signature ? '<img class="teacher-signature" src="'+esc(signature)+'" alt="التوقيع الإلكتروني" onerror="this.style.display=\'none\'">' : '<span class="signature-pending">التوقيع غير مسجل لهذا الحساب</span>'}</div></div><div class="teacher-badge-wrap">${badge ? '<img class="teacher-badge-image" src="'+esc(badge)+'" alt="شارة '+esc(teacherName)+'" onerror="this.style.display=\'none\'">' : ''}</div></footer><div class="report-bottom-banner"><img src="https://raw.githubusercontent.com/Elbasha1977/Student-Grade-Analysis-Throughout-the-Year-Exams/main/Bottom.png" alt="" onerror="this.style.display='none'"></div>
                 </section>`;
             }).join('');
             const w = window.open('', '_blank');
@@ -5887,8 +5907,13 @@
             <style>
             @page{size:A4 portrait;margin:3mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#182433;margin:0;background:#eef2f7;direction:rtl}
             .report-page{width:190mm;min-height:275mm;margin:10mm auto;background:white;padding:9mm 9mm 48mm;border:4px solid #b71c1c;outline:2px solid #c9a227;outline-offset:-8px;border-radius:12px;position:relative;page-break-after:always;overflow:hidden;box-shadow:inset 0 0 0 1px #e4c76b}
-            .school-head{display:block;border-bottom:3px solid #1d527e;padding-bottom:10px;text-align:center;width:100%}
-            .school-logo{display:block;width:100%;height:88px;object-fit:contain;object-position:center;margin:0 auto}
+            .school-head{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:10px;border-bottom:3px solid #1d527e;padding:0 2px 10px;text-align:center;width:100%;direction:ltr}
+            .ministry-mark{width:50px;height:50px;position:relative;overflow:hidden;border:1px solid #d7c27a;border-radius:50%;background:#fff;justify-self:center}
+            .ministry-mark img{position:absolute;right:0;top:0;width:218px;height:50px;max-width:none;object-fit:fill}
+            .school-identity{min-width:0;direction:rtl;text-align:center;border:2px solid #c9a227;border-radius:10px;padding:8px 10px;background:linear-gradient(180deg,#fffdf5,#f8edcf);color:#173d5e;line-height:1.45}
+            .school-identity strong{display:block;font-size:17px;font-weight:900}
+            .school-identity small{display:block;margin-top:2px;font-size:10px;color:#785b31;font-weight:800;direction:ltr}
+            @media(max-width:600px){.school-head{grid-template-columns:40px minmax(0,1fr) 40px;gap:5px}.ministry-mark{width:38px;height:38px}.ministry-mark img{width:165px;height:38px}.school-identity{padding:6px 4px}.school-identity strong{font-size:13px}.school-identity small{font-size:8px}}
             .report-title{margin:13px auto;text-align:center;background:linear-gradient(90deg,#143e63,#2879a5);color:white;font-size:22px;font-weight:bold;padding:12px;border-radius:10px}
             .student-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;background:#f4f8fc;border:1px solid #cbd9e7;border-radius:9px;padding:12px;margin-bottom:14px;font-size:12px}.student-info b{color:#1d527e}
             .report-table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:12px}.report-table th{background:#1d527e;color:#fff;padding:10px 6px;border:1px solid #183b59}.report-table td{padding:9px 6px;border:1px solid #b8c5d2;text-align:center}
@@ -5897,7 +5922,7 @@
             .recommendation{border:2px solid #d5b35b;border-radius:18px;background:#fffaf0;padding:12px 16px;margin-top:14px}.recommendation-title{text-align:center;color:#7a5a00;font-weight:bold;font-size:15px;margin-bottom:7px}.recommendation p{margin:0;line-height:1.85;font-size:11px;text-align:justify}
             .report-footer{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10mm;margin-top:14px;padding-top:10px;border-top:1px dashed #aab7c5;font-size:12px;min-height:48mm}.report-sign-date{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;flex:1;text-align:right}.report-footer h3{margin:4px 0;color:#1d527e}.teacher-signature{display:block;max-width:145px;max-height:45px;object-fit:contain;object-position:right center;margin-top:3px}.report-date{text-align:right;line-height:1.8;margin-bottom:5px}.teacher-sign-block{line-height:1.5}
             .teacher-badge-wrap{position:static;flex:0 0 75mm;width:75mm;height:46mm;margin:0;padding:0;border:0;text-align:left;display:flex;align-items:center;justify-content:flex-start}.teacher-badge-image{display:block;width:100%;height:100%;object-fit:contain;object-position:left center;margin:0}.report-bottom-banner{position:absolute;left:9mm;right:9mm;bottom:3mm;height:27mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.report-bottom-banner img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-            @media print{html,body{width:204mm!important;margin:0!important;padding:0!important;background:white!important}.report-page{box-sizing:border-box;margin:0 auto!important;border:3px solid #b71c1c;outline:2px solid #c9a227;outline-offset:-7px;border-radius:0;width:204mm!important;height:291mm!important;min-height:0!important;max-height:291mm!important;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;padding:3mm 4mm 28mm!important;overflow:hidden!important;box-shadow:none}.report-page:last-child{page-break-after:auto;break-after:auto}.school-head{padding-bottom:4px}.recommendation,.level-box,.report-table th,.school-head,.report-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}.school-logo{width:100%;height:58px}.report-title{font-size:17px!important;margin:6px auto!important;padding:6px!important}.student-info{gap:4px 8px;padding:6px;margin-bottom:6px;font-size:10px}.report-table{margin:5px 0 6px;font-size:10px}.report-table th{padding:5px 4px}.report-table td{padding:4px 4px}.report-table .max,.report-table .got{font-size:11px}.report-table tfoot th{padding:5px}.skill-level{font-size:8px;padding:2px 4px}.level-box{padding:6px;margin:6px 0;gap:5px}.level-box strong{font-size:15px}.level-box b{font-size:13px}.recommendation{padding:6px 9px;margin-top:6px}.recommendation-title{font-size:12px;margin-bottom:3px}.recommendation p{line-height:1.45;font-size:9px}.report-footer{gap:5mm;margin-top:6px;padding-top:5px;font-size:10px;min-height:32mm}.teacher-signature{max-width:110px;max-height:32px}.teacher-badge-wrap{position:static;flex-basis:58mm;width:58mm;height:32mm}.teacher-badge-image{height:100%}.report-bottom-banner{left:5mm;right:5mm;bottom:2mm;height:22mm}.report-bottom-banner img{width:100%;height:100%}}
+            @media print{html,body{width:204mm!important;margin:0!important;padding:0!important;background:white!important}.report-page{box-sizing:border-box;margin:0 auto!important;border:3px solid #b71c1c;outline:2px solid #c9a227;outline-offset:-7px;border-radius:0;width:204mm!important;height:291mm!important;min-height:0!important;max-height:291mm!important;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;padding:3mm 4mm 28mm!important;overflow:hidden!important;box-shadow:none}.report-page:last-child{page-break-after:auto;break-after:auto}.school-head{padding-bottom:4px}.ministry-mark{width:38px;height:38px}.ministry-mark img{width:165px;height:38px}.school-identity{padding:5px}.school-identity strong{font-size:13px}.school-identity small{font-size:8px}.recommendation,.level-box,.report-table th,.school-head,.report-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}.school-logo{width:100%;height:58px}.report-title{font-size:17px!important;margin:6px auto!important;padding:6px!important}.student-info{gap:4px 8px;padding:6px;margin-bottom:6px;font-size:10px}.report-table{margin:5px 0 6px;font-size:10px}.report-table th{padding:5px 4px}.report-table td{padding:4px 4px}.report-table .max,.report-table .got{font-size:11px}.report-table tfoot th{padding:5px}.skill-level{font-size:8px;padding:2px 4px}.level-box{padding:6px;margin:6px 0;gap:5px}.level-box strong{font-size:15px}.level-box b{font-size:13px}.recommendation{padding:6px 9px;margin-top:6px}.recommendation-title{font-size:12px;margin-bottom:3px}.recommendation p{line-height:1.45;font-size:9px}.report-footer{gap:5mm;margin-top:6px;padding-top:5px;font-size:10px;min-height:32mm}.teacher-signature{max-width:110px;max-height:32px}.teacher-badge-wrap{position:static;flex-basis:58mm;width:58mm;height:32mm}.teacher-badge-image{height:100%}.report-bottom-banner{left:5mm;right:5mm;bottom:2mm;height:22mm}.report-bottom-banner img{width:100%;height:100%}}
             </style></head><body>${pages}<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>`);
             w.document.close();
             closeParentAcademicReport();
