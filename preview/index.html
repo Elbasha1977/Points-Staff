@@ -3878,7 +3878,7 @@ function printBulkReports() {
     const printWindow = window.open('', '_blank');
     if (!printWindow) { alert('❌ تعذر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.'); return; }
     printWindow.document.open();
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقارير</title><style>* { margin: 0; padding: 0; box-sizing: border-box; }body { font-family: Tahoma, Arial; padding: 15px; background: white; direction: rtl; }.student-report-page { page-break-inside: avoid; page-break-after: always; }table { width: 100%; border-collapse: collapse; }@page { size: A4; margin: 1.2cm; }</style></head><body>' + content + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>التقارير</title><style>* { margin: 0; padding: 0; box-sizing: border-box; }body { font-family: Tahoma, Arial; padding: 15px; background: white; direction: rtl; }.student-report-page { page-break-inside: avoid; page-break-after: always; }table { width: 100%; border-collapse: collapse; }@page { size: A4; margin: 1.2cm; }</style></head><body>' + content + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     setTimeout(() => { printWindow.focus(); printWindow.print(); }, 700);
 }
@@ -4490,7 +4490,7 @@ function closeReportModal() { document.getElementById('studentReportModal').styl
 function printReport() {
     const printContent = document.getElementById('reportPrintArea').cloneNode(true);
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>' + printContent.innerHTML + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير</title><style>body{font-family:Tahoma;padding:20px}</style></head><body>' + printContent.innerHTML + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     printWindow.print();
 }
@@ -5584,6 +5584,15 @@ function showCertificateStudentsModal() {
     modalDiv.onclick = e => { if (e.target === modalDiv) modalDiv.remove(); };
 }
 
+function getTeacherSignatureReportMarkup(){
+    const profile=typeof firebaseProfile!=='undefined'&&firebaseProfile?firebaseProfile:{};
+    const signatureUrl=String(profile.teacherSignatureUrl||'').trim();
+    const teacherName=String(profile.teacherName||profile.displayName||profile.name||'').trim();
+    if(!signatureUrl&&!teacherName)return '';
+    const esc=typeof escapeHtml==='function'?escapeHtml:(v)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return '<div class="points-teacher-report-signature" style="margin:28px auto 8px;max-width:260px;text-align:center;page-break-inside:avoid;border-top:1px solid #94a3b8;padding-top:10px;font-family:Tahoma,Arial"><div style="font-weight:800">'+esc(teacherName)+'</div>'+(signatureUrl?'<img src="'+esc(signatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:110px;max-height:42px;width:auto;height:auto;object-fit:contain;margin:4px auto 0">':'')+'<div style="font-size:12px;color:#475569">توقيع المعلم</div></div>';
+}
+
 function generateCertificatesForStudents(studentIndices, settingsOrReason) {
     const students = getCurrentStudents();
     const presets = {
@@ -5627,7 +5636,7 @@ function generateCertificatesForStudents(studentIndices, settingsOrReason) {
             <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>${typeof getPointsBrandSchoolEnglishName === "function" ? getPointsBrandSchoolEnglishName() : "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS"}</small></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
             <div class="header"><h1>${val(settings.title,'شهادة تقدير')}</h1><div style="text-align:center"><span class="subtitle">${val(settings.subtitle,'★ تقديراً وامتناناً ★')}</span></div></div>
             <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name" data-i18n-original="true">${val(student.name)}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
-            <div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div><div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
+            <div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div>${(firebaseProfile&&firebaseProfile.teacherSignatureUrl)?'<img src="'+val(firebaseProfile.teacherSignatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:90px;max-height:34px;width:auto;height:auto;object-fit:contain;margin:3px auto 0">':''}<div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
             <div class="date">التاريخ: <span>${val(settings.date,defaultDate)}</span></div><div style="text-align:center;margin-top:12px;font-size:16px;color:${c.border};opacity:.5">✿ ✤ ✿</div>
         </div></div>`;
     });
