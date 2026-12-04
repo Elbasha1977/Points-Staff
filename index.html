@@ -5632,16 +5632,14 @@ function getTeacherSignatureReportMarkup(){
 }
 
 function getCertificateGradeLabel(rawGrade) {
+    // The student list is loaded from the currently selected class; use that class
+    // as the source of truth and keep the section number numeric in both languages.
     const grade=String(rawGrade||currentClass||'').trim();
     const match=grade.match(/(الخامس|السادس|الصف الخامس|الصف السادس|fifth|sixth)\s*[- ]?\s*(\d+)/i);
     if(!match)return grade;
-    const number=Number(match[2]);
-    const words=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen'];
     const english=typeof document!=='undefined' && (document.documentElement.dir==='ltr' || document.documentElement.lang==='en');
-    if(english)return (/(السادس|sixth)/i.test(match[1])?'Six':'Five')+' '+(words[number]||String(number));
-    const cardinal=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر'];
-    const gradeName=/(السادس|sixth)/i.test(match[1])?'السادس':'الخامس';
-    return gradeName+' '+(cardinal[number]||number);
+    const gradeName=/(السادس|sixth)/i.test(match[1])?(english?'Sixth':'السادس'):(english?'Fifth':'الخامس');
+    return gradeName+' '+String(Number(match[2]));
 }
 
 function generateCertificatesForStudents(studentIndices, settingsOrReason) {
