@@ -1952,7 +1952,7 @@ function exportMessagesLogToExcel() {
     } catch (error) { alert('❌ خطأ في التصدير: ' + error.message); }
 }
 
-function exportMessagesLogToPdf() {
+async function exportMessagesLogToPdf() {
     const messages = messagesLog[currentClass] || [];
     if (messages.length === 0) { alert('⚠️ لا توجد رسائل للتصدير'); return; }
     
@@ -1982,7 +1982,7 @@ function exportMessagesLogToPdf() {
             '<td style="padding:6px; border:1px solid #ddd; text-align:center;">' + m.date + '<br>' + m.time + '</td>' +
             '</tr>';
     });
-    html += '</tbody></table></div>';
+    html += '</tbody></table>' + teacherSignatureFooterHtml(await getCurrentTeacherSignatureUrl()) + '</div>';
     
     const printWindow = window.open('', '_blank');
     printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + '</body></html>');
