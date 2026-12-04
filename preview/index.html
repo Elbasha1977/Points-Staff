@@ -1299,6 +1299,8 @@ const POINTS_PROGRAM_OWNER_UID = 'hwPgzTQbdfUJa45G2Wwc79ANNJE2';
 
 
 function getPointsBrandSchoolEnglishName(arabicName){
+ const isProgramOwner=!!(firebaseCurrentUser && firebaseCurrentUser.uid===POINTS_PROGRAM_OWNER_UID);
+ if(isProgramOwner) return 'AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS';
  const p=window.firebaseProfile||firebaseProfile||{};
  const license=window.POINTS_STAFF_CUSTOMER_LICENSE||{};
  const official=String(p.schoolNameEnglish||p.schoolNameEn||p.englishSchoolName||license.schoolNameEnglish||license.schoolNameEn||license.englishSchoolName||'').trim();
@@ -1334,7 +1336,7 @@ function updatePointsBrandTenantName(){
  const p=firebaseProfile||{};
  const license=window.POINTS_STAFF_CUSTOMER_LICENSE||{};
  const isProgramOwner=!!(firebaseCurrentUser && firebaseCurrentUser.uid===POINTS_PROGRAM_OWNER_UID);
- const schoolName=String(p.schoolName||license.schoolName||license.customerName||'اسم المدرسة');
+ const schoolName=isProgramOwner?'مدرسة أحمد بن راشد المريخي الابتدائية للبنين':String(p.schoolName||license.schoolName||license.customerName||'اسم المدرسة');
  const teacherName=String(p.teacherName||p.displayName||p.name||p.email||'اسم المعلم');
  if(schoolEl){schoolEl.textContent=schoolName;schoolEl.title=schoolName;}
  const englishSchoolEl=document.getElementById('brandTenantNameEnglish');
