@@ -699,7 +699,7 @@ body{overscroll-behavior-y:auto}
                         <a id="editPrizesDropdown" data-feature="menuEditPrizes">🏆 تغيير الجوائز</a>
                         <a id="uploadPhotosDropdown" data-feature="menuUploadPhotos">📸 صور الفائقين</a>
                         <a id="certificatesDropdown" data-feature="menuCertificates">🏆 شهادات التقدير</a>
-                        <a id="legendaryCertificatesDropdown" data-feature="menuLegendaryCertificates">🌟 شهادات الطالب الأسطوري</a>
+                        <a id="legendaryCertificatesDropdown" data-feature="menuLegendaryCertificates">🏆 شهادات التميز والتحفيز</a>
                         <a href="celebration.html" target="_blank" data-feature="menuIdealStudentCelebration" style="display:block; padding:10px; background:#8b5cf6; color:white; border-radius:16px; text-decoration:none; text-align:center; margin:5px 0;">🎉 الاحتفال بالطالب المثالي</a>
                     </div>
                 </div>
@@ -5478,6 +5478,86 @@ function showLegendaryCertificates() {
         date: new Date().toLocaleDateString('ar-EG', {year:'numeric',month:'long',day:'numeric'})
     };
     generateCertificatesForStudents(legendaryIndices, settings);
+}
+
+
+/* ==================== شهادات التميز والتحفيز لجميع المستويات ==================== */
+const POINTS_LEVEL_CERTIFICATE_LEVELS = [
+ {name:'تحذير',color:'#64748b',soft:'#f1f5f9',dark:'#334155',message:'نؤمن بقدرتك على تجاوز الصعوبات والعودة إلى طريق التميز'},
+ {name:'مبتدئ',color:'#0ea5e9',soft:'#f0f9ff',dark:'#075985',message:'كل إنجاز عظيم يبدأ بخطوة، واصل التقدم بثقة'},
+ {name:'نشيط',color:'#14b8a6',soft:'#f0fdfa',dark:'#115e59',message:'نشاطك ومشاركتك بداية رائعة نحو إنجازات أكبر'},
+ {name:'متميز',color:'#22c55e',soft:'#f0fdf4',dark:'#166534',message:'تميزك ثمرة اجتهادك، فاستمر في التألق'},
+ {name:'أسطوري',color:'#d4af37',soft:'#fffbea',dark:'#805b00',message:'بلغت مستوى استثنائياً بإصرارك ومثابرتك'},
+ {name:'متألق',color:'#2563eb',soft:'#eff6ff',dark:'#1e40af',message:'تألّقك يضيء طريق النجاح، واصل الإبداع'},
+ {name:'استثنائي',color:'#7c3aed',soft:'#f5f3ff',dark:'#5b21b6',message:'أداؤك الاستثنائي يعكس عزيمة لا تعرف الحدود'},
+ {name:'نجم',color:'#eab308',soft:'#fefce8',dark:'#854d0e',message:'أنت نجم يسطع بالعلم والعمل والاجتهاد'},
+ {name:'جوهري',color:'#0d9488',soft:'#f0fdfa',dark:'#134e4a',message:'قيمة إنجازك في أثره الجميل واستمرار عطائك'},
+ {name:'طموح',color:'#f97316',soft:'#fff7ed',dark:'#9a3412',message:'طموحك يقودك إلى آفاق أوسع من النجاح'},
+ {name:'ملهم',color:'#db2777',soft:'#fdf2f8',dark:'#9d174d',message:'إنجازك مصدر إلهام لمن حولك'},
+ {name:'قيادي',color:'#4f46e5',soft:'#eef2ff',dark:'#312e81',message:'تقود بالقدوة والاجتهاد وروح المسؤولية'},
+ {name:'عبقري',color:'#0891b2',soft:'#ecfeff',dark:'#155e75',message:'تفكيرك المبدع يفتح أبواباً جديدة للمعرفة'},
+ {name:'مبدع',color:'#c026d3',soft:'#fdf4ff',dark:'#86198f',message:'إبداعك يضيف إلى التعلم لوناً جديداً من التميز'},
+ {name:'نخبوي',color:'#475569',soft:'#f8fafc',dark:'#1e293b',message:'وصلت إلى مستوى رفيع بفضل تفوقك ومثابرتك'},
+ {name:'رائد',color:'#16a34a',soft:'#f0fdf4',dark:'#14532d',message:'أنت رائد في الإنجاز، ومثال يحتذى به'},
+ {name:'ذهبي',color:'#ca8a04',soft:'#fefce8',dark:'#713f12',message:'تستحق الذهب بعطائك وإصرارك على القمة'},
+ {name:'ماسي',color:'#38bdf8',soft:'#f0f9ff',dark:'#075985',message:'تألّقك نادر كبريق الماس، فواصل التقدم'},
+ {name:'خارق',color:'#9333ea',soft:'#faf5ff',dark:'#6b21a8',message:'تجاوزت التوقعات وأثبت أن المثابرة تصنع الفرق'},
+ {name:'عظيم',color:'#ea580c',soft:'#fff7ed',dark:'#7c2d12',message:'عظمة إنجازك تظهر في جهدك واستمرارك'},
+ {name:'بطل',color:'#dc2626',soft:'#fef2f2',dark:'#991b1b',message:'أنت بطل بإرادتك وعملك وروحك الإيجابية'},
+ {name:'ملكي',color:'#6d28d9',soft:'#f5f3ff',dark:'#4c1d95',message:'إنجاز ملكي يليق بعزيمتك وتفوقك'},
+ {name:'النخبة العليا',color:'#0f766e',soft:'#f0fdfa',dark:'#134e4a',message:'أصبحت ضمن القمة بجدارة واستحقاق'},
+ {name:'أسطورة بوينتس',color:'#b91c1c',soft:'#fff1f2',dark:'#7f1d1d',message:'إنجازك علامة فارقة في رحلة بوينتس التعليمية'}
+];
+
+function showLegendaryCertificates() {
+ const students=getCurrentStudents()||[];
+ if(!students.length){alert('⚠️ لا يوجد طلاب في هذا الصف.');return;}
+ const levels=POINTS_LEVEL_CERTIFICATE_LEVELS;
+ const modal=document.createElement('div');
+ modal.className='modal'; modal.style.display='flex'; modal.style.zIndex='10050';
+ modal.innerHTML='<div class="modal-content" style="max-width:760px;width:96%;max-height:90vh;overflow:auto;position:relative;padding:22px;border-radius:18px"><button class="modal-close-x" id="pointsLevelCertClose">✕</button><h2 style="text-align:center;margin:4px 0 8px;color:#92400e">🏆 شهادات التميز والتحفيز</h2><p style="text-align:center;color:#64748b;margin:0 0 16px">اختر المستوى لعرض طلابه وإصدار شهاداتهم فقط</p><div id="pointsLevelCertChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px"></div><div id="pointsLevelCertStudents" style="margin-top:16px"></div><div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button id="pointsLevelCertPreview" class="btn btn-primary" disabled>👁️ معاينة الشهادة</button><button id="pointsLevelCertPrint" class="btn btn-success" disabled>🖨️ طباعة شهادات المستوى</button></div></div>';
+ document.body.appendChild(modal);
+ const choices=modal.querySelector('#pointsLevelCertChoices'), list=modal.querySelector('#pointsLevelCertStudents');
+ const preview=modal.querySelector('#pointsLevelCertPreview'), print=modal.querySelector('#pointsLevelCertPrint');
+ let selectedLevel=null, selectedStudents=[];
+ levels.forEach((level,i)=>{
+  const count=students.filter(st=>getLevel(st.points)===level.name).length;
+  const btn=document.createElement('button'); btn.type='button';
+  btn.style.cssText='border:2px solid '+level.color+';background:'+level.soft+';color:'+level.dark+';border-radius:12px;padding:10px 7px;font-weight:800;cursor:pointer;min-height:62px';
+  btn.innerHTML='<span style="display:block">'+escapeHtml(level.name)+'</span><small>'+count+' طالب</small>';
+  btn.addEventListener('click',()=>{
+   selectedLevel=level; selectedStudents=students.map((st,index)=>({st,index})).filter(x=>getLevel(x.st.points)===level.name);
+   choices.querySelectorAll('button').forEach(x=>x.style.outline='none');
+   btn.style.outline='3px solid '+level.color; btn.style.outlineOffset='2px';
+   if(!selectedStudents.length){list.innerHTML='<div style="padding:14px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px">لا يوجد طلاب في مستوى '+escapeHtml(level.name)+' في الصف الحالي.</div>';preview.disabled=true;print.disabled=true;return;}
+   list.innerHTML='<div style="background:'+level.soft+';border-right:5px solid '+level.color+';border-radius:12px;padding:12px"><strong style="color:'+level.dark+'">المستوى: '+escapeHtml(level.name)+'</strong><div style="margin:5px 0 9px">عدد الطلاب: '+selectedStudents.length+'</div>'+selectedStudents.map(x=>'<div style="padding:6px 2px;border-bottom:1px solid #dbe3ec">'+escapeHtml(x.st.name)+' <span style="color:#64748b">— '+escapeHtml(getCertificateGradeLabel(currentClass))+'</span> <span style="float:left;font-weight:700">'+Number(x.st.points||0)+' نقطة</span></div>').join('')+'</div>';
+   preview.disabled=false; print.disabled=false;
+  });
+  choices.appendChild(btn);
+ });
+ function makeCertificateHtml(student,level,index){
+  const p=typeof firebaseProfile!=='undefined'&&firebaseProfile?firebaseProfile:{};
+  const owner=typeof firebaseCurrentUser!=='undefined'&&firebaseCurrentUser&&firebaseCurrentUser.uid===POINTS_PROGRAM_OWNER_UID;
+  const school=String(document.getElementById('brandTenantName')?.textContent||p.schoolName||'اسم المدرسة').trim();
+  const schoolEn=typeof getPointsBrandSchoolEnglishName==='function'?getPointsBrandSchoolEnglishName(school):'';
+  const teacher=String(p.teacherName||p.displayName||p.name||'').trim();
+  const subject=String(p.subjectName||p.subject||p.teacherSubject||'اللغة الإنجليزية').trim();
+  const signature=String(p.teacherSignatureUrl||'').trim();
+  const grade=getCertificateGradeLabel(currentClass);
+  const date=new Date().toLocaleDateString('ar-QA',{year:'numeric',month:'long',day:'numeric'});
+  const certNo='PTS-'+Date.now().toString(36).toUpperCase()+'-'+String(index+1).padStart(3,'0');
+  const esc=v=>escapeHtml(String(v==null?'':v));
+  return '<section class="plc-page" style="--lc:'+level.color+';--ls:'+level.soft+';--ld:'+level.dark+'"><div class="plc-frame"><header class="plc-brand"><div class="plc-ministry">وزارة التربية والتعليم<br>والتعليم العالي</div><div class="plc-school"><b>'+esc(school)+'</b><small>'+esc(schoolEn)+'</small></div><div class="plc-points"><b>POINTS</b><small>بوينتس التعليمية</small></div></header><div class="plc-kicker">شهادة تميز وتحفيز</div><div class="plc-medal">🏆</div><h1>شهادة '+esc(level.name)+'</h1><div class="plc-sub">تقديراً للإنجاز والاجتهاد والتميز</div><p class="plc-intro">تُمنح هذه الشهادة بكل فخر إلى الطالب</p><div class="plc-student">'+esc(student.name)+'</div><div class="plc-grade">الصف: '+esc(grade)+'</div><div class="plc-stats"><span>المستوى<br><b>'+esc(level.name)+'</b></span><span>النقاط<br><b>'+Number(student.points||0)+'</b></span></div><p class="plc-message">'+esc(level.message)+'</p><p class="plc-closing">مع تمنياتنا لك بمزيد من النجاح والتقدم والإنجاز.</p><footer class="plc-signatures"><div><b>معلم '+esc(subject)</b><strong>'+esc(teacher||'اسم المعلم')+'</strong>'+(signature?'<img src="'+esc(signature)+'" alt="توقيع المعلم">':'<span class="plc-signline"></span>')+'<small>توقيع المعلم</small></div><div><b>منسق '+esc(subject)+'</b><strong>&nbsp;</strong><span class="plc-signline"></span><small>التوقيع</small></div><div><b>النائب الأكاديمي</b><strong>&nbsp;</strong><span class="plc-signline"></span><small>التوقيع</small></div></footer><div class="plc-meta"><span>رقم الشهادة: '+esc(certNo)+'</span><span>تاريخ الإصدار: '+esc(date)+'</span></div><div class="plc-site">student.abuhazem.com</div></div></section>';
+ }
+ function openCertificates(printNow){
+  if(!selectedLevel||!selectedStudents.length)return;
+  const html=selectedStudents.map((x,i)=>makeCertificateHtml(x.st,selectedLevel,i)).join('');
+  const w=window.open('','_blank'); if(!w){alert('تعذر فتح نافذة الشهادات. يرجى السماح بالنوافذ المنبثقة ثم المحاولة.');return;}
+  w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادات التميز والتحفيز</title><style>*{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:Tahoma,Arial,sans-serif;color:#243047}.plc-page{width:210mm;height:297mm;padding:8mm;margin:0 auto 10px;page-break-after:always;background:white}.plc-frame{height:100%;border:10px double var(--lc);outline:3px solid var(--ls);outline-offset:-18px;padding:15mm 12mm 10mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:linear-gradient(145deg,var(--ls),#fff 42%,#fff)}.plc-brand{width:100%;display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;align-items:center;padding-bottom:12px;border-bottom:3px solid var(--lc)}.plc-ministry,.plc-points{font-size:12px;font-weight:800;color:var(--ld)}.plc-points b{display:inline-block;background:#facc15;color:#422006;padding:7px 9px;border-radius:6px;font-size:16px}.plc-points small,.plc-school small{display:block;font-size:9px;margin-top:4px}.plc-school{border:2px solid var(--lc);border-radius:10px;padding:9px;color:var(--ld);background:#fff}.plc-school b{font-size:17px;display:block}.plc-kicker{font-weight:800;color:var(--ld);letter-spacing:2px}.plc-medal{font-size:48px}.plc-frame h1{font-size:37px;color:var(--lc);margin:0}.plc-sub{font-size:19px;color:var(--ld);border-block:2px solid var(--lc);padding:8px 25px}.plc-intro{font-size:20px;margin:8px 0}.plc-student{font-size:34px;font-weight:900;color:var(--ld);border-bottom:3px solid var(--lc);padding:5px 30px}.plc-grade{font-size:21px;font-weight:800;color:var(--ld)}.plc-stats{display:flex;gap:20px;width:75%;justify-content:center}.plc-stats span{flex:1;background:var(--ls);border:1px solid var(--lc);border-radius:12px;padding:12px;font-size:16px}.plc-stats b{display:block;font-size:22px;color:var(--ld);margin-top:5px}.plc-message{font-size:21px;font-weight:800;color:var(--ld);line-height:1.8;max-width:85%}.plc-closing{font-size:17px}.plc-signatures{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:2px dashed var(--lc);padding-top:15px}.plc-signatures>div{display:flex;flex-direction:column;align-items:center;gap:6px}.plc-signatures b{font-size:14px;color:var(--ld)}.plc-signatures strong{font-size:15px;min-height:20px}.plc-signatures img{height:35px;max-width:105px;object-fit:contain}.plc-signline{height:35px;width:75%;border-bottom:1px solid #334155}.plc-signatures small{font-size:11px;color:#64748b}.plc-meta{width:100%;display:flex;justify-content:space-between;font-size:12px;color:#475569;border-top:1px solid var(--lc);padding-top:9px}.plc-site{font-size:13px;font-weight:900;color:#b91c1c}@page{size:A4;margin:0}@media print{body{background:#fff}.plc-page{margin:0;width:210mm;height:297mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.plc-frame{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>'+html+'</body></html>');w.document.close();w.onload=()=>{w.focus();if(printNow)setTimeout(()=>w.print(),500);};
+ }
+ preview.onclick=()=>openCertificates(false); print.onclick=()=>openCertificates(true);
+ modal.querySelector('#pointsLevelCertClose').onclick=()=>modal.remove();
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
 }
 
 function showCertificateStudentsModal() {
