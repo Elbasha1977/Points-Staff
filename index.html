@@ -7868,11 +7868,12 @@ function open(){
 function close(){$('liveWorksheetsModal').style.display='none';$('liveWorksheetsModal').setAttribute('aria-hidden','true');}
 
 function assertStaffGrading(){
- if(!firebaseCurrentUser||!firebaseProfile)throw new Error('يجب تسجيل الدخول بحساب المعلم أو المدير أولاً.');
+ if(!firebaseCurrentUser||!firebaseProfile)throw new Error('يجب تسجيل الدخول بحساب المعلم أو مالك البرنامج أولاً.');
  const p=firebaseProfile||{};
  const isApprovedStaff=p.role==='staff'&&p.active===true&&p.approved===true;
- const isApprovedSchoolManager=p.role==='schoolAdmin'&&p.active===true&&p.approved===true;
- if(!isApprovedStaff&&!isApprovedSchoolManager)throw new Error('تصحيح الإجابات متاح لحساب المعلم المعتمد أو مدير المدرسة المعتمد فقط.');
+ // The program owner is the global admin account, not a school-admin account.
+ const isApprovedProgramOwner=p.role==='admin'&&p.active===true&&p.approved===true&&firebaseCurrentUser.uid==='hwPgzTQbdfUJa45G2Wwc79ANNJE2';
+ if(!isApprovedStaff&&!isApprovedProgramOwner)throw new Error('تصحيح الإجابات متاح لحساب المعلم المعتمد أو مالك البرنامج المعتمد فقط.');
  if(!String(p.schoolId||'').trim())throw new Error('ملف الحساب لا يحتوي على schoolId.');
  const entitlement=window.__POINTS_LAST_ENTITLEMENT;
  if(!entitlement||!entitlement.features||entitlement.features.liveWorksheets!==true)throw new Error('ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.');
@@ -7880,7 +7881,7 @@ function assertStaffGrading(){
 }
 function staffAssignedClasses(){
  const p=firebaseProfile||{};
- if(p.role==='schoolAdmin'){
+ if(p.role==='admin'&&firebaseCurrentUser&&firebaseCurrentUser.uid==='hwPgzTQbdfUJa45G2Wwc79ANNJE2'){
   if(typeof getManagerTeacherClasses!=='function')return [];
   return getManagerTeacherClasses().map(x=>String(x||'').trim()).filter(Boolean);
  }
