@@ -134,6 +134,25 @@ body { background: linear-gradient(135deg, #dbeafe, #c7d2fe); padding: 20px; }
 .level-active { background: #3b82f6; color: white; }
 .level-beginner { background: #ef4444; color: white; }
 .level-warning { background: #f97316; color: white; }
+.level-radiant { background: linear-gradient(135deg, #0f766e, #14b8a6); color: white; }
+.level-exceptional { background: linear-gradient(135deg, #0891b2, #22d3ee); color: #083344; }
+.level-star { background: linear-gradient(135deg, #2563eb, #60a5fa); color: white; }
+.level-essential { background: linear-gradient(135deg, #4338ca, #818cf8); color: white; }
+.level-ambitious { background: linear-gradient(135deg, #7c3aed, #a78bfa); color: white; }
+.level-inspiring { background: linear-gradient(135deg, #9333ea, #c084fc); color: white; }
+.level-leader { background: linear-gradient(135deg, #a21caf, #e879f9); color: white; }
+.level-genius { background: linear-gradient(135deg, #be185d, #f472b6); color: white; }
+.level-creative { background: linear-gradient(135deg, #e11d48, #fb7185); color: white; }
+.level-elite { background: linear-gradient(135deg, #b91c1c, #f87171); color: white; }
+.level-pioneer { background: linear-gradient(135deg, #c2410c, #fb923c); color: white; }
+.level-golden { background: linear-gradient(135deg, #a16207, #facc15); color: #422006; }
+.level-diamond { background: linear-gradient(135deg, #0e7490, #67e8f9); color: #083344; }
+.level-super { background: linear-gradient(135deg, #1d4ed8, #38bdf8); color: white; }
+.level-great { background: linear-gradient(135deg, #3730a3, #6366f1); color: white; }
+.level-hero { background: linear-gradient(135deg, #6d28d9, #c084fc); color: white; }
+.level-royal { background: linear-gradient(135deg, #854d0e, #eab308); color: white; }
+.level-grand-elite { background: linear-gradient(135deg, #713f12, #d4af37); color: white; }
+.level-points-legend { background: linear-gradient(135deg, #111827, #d4af37); color: #fff7cc; border: 1px solid #facc15; }
 .surprise-verify-modal { max-width: 460px !important; width: 92%; text-align: center; }
 .surprise-verify-badge { display:inline-block; background:linear-gradient(135deg,#f59e0b,#e91e63); color:white; padding:8px 18px; border-radius:25px; font-weight:bold; margin-bottom:12px; }
 .surprise-verify-btn { background:linear-gradient(135deg,#16a34a,#059669); color:white; border:none; padding:13px 32px; border-radius:28px; font-size:18px; font-weight:bold; cursor:pointer; box-shadow:0 5px 15px rgba(22,163,74,.25); }
@@ -6181,14 +6200,21 @@ function getLevel(points) {
     return 'أسطورة بوينتس';
 }
 function getLevelClass(level) {
-    if (level === 'تحذير') return 'level-warning';
-    if (level === 'مبتدئ') return 'level-beginner';
-    if (level === 'نشيط') return 'level-active';
-    if (level === 'متميز') return 'level-excellent';
-    if (level === 'أسطوري' || level === 'متألق' || level === 'استثنائي' || level === 'نجم' || level === 'جوهري' || level === 'طموح') return 'level-legendary';
-    if (level === 'ملهم' || level === 'قيادي' || level === 'عبقري' || level === 'مبدع' || level === 'نخبوي' || level === 'رائد') return 'level-excellent';
-    if (level === 'ذهبي' || level === 'ماسي' || level === 'خارق' || level === 'عظيم' || level === 'بطل' || level === 'ملكي' || level === 'النخبة العليا' || level === 'أسطورة بوينتس') return 'level-legendary';
-    return 'level-warning';
+    const levelClasses = {
+        'تحذير': 'level-warning', 'مبتدئ': 'level-beginner',
+        'نشيط': 'level-active', 'متميز': 'level-excellent',
+        'أسطوري': 'level-legendary', 'متألق': 'level-radiant',
+        'استثنائي': 'level-exceptional', 'نجم': 'level-star',
+        'جوهري': 'level-essential', 'طموح': 'level-ambitious',
+        'ملهم': 'level-inspiring', 'قيادي': 'level-leader',
+        'عبقري': 'level-genius', 'مبدع': 'level-creative',
+        'نخبوي': 'level-elite', 'رائد': 'level-pioneer',
+        'ذهبي': 'level-golden', 'ماسي': 'level-diamond',
+        'خارق': 'level-super', 'عظيم': 'level-great',
+        'بطل': 'level-hero', 'ملكي': 'level-royal',
+        'النخبة العليا': 'level-grand-elite', 'أسطورة بوينتس': 'level-points-legend'
+    };
+    return levelClasses[level] || 'level-warning';
 }
 
 function updateDashboard() {
