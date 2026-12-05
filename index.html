@@ -7868,16 +7868,23 @@ function open(){
 function close(){$('liveWorksheetsModal').style.display='none';$('liveWorksheetsModal').setAttribute('aria-hidden','true');}
 
 function assertStaffGrading(){
- if(!firebaseCurrentUser||!firebaseProfile)throw new Error('يجب تسجيل الدخول بحساب المعلم أولاً.');
+ if(!firebaseCurrentUser||!firebaseProfile)throw new Error('يجب تسجيل الدخول بحساب المعلم أو المدير أولاً.');
  const p=firebaseProfile||{};
- if(p.role!=='staff'||p.active!==true||p.approved!==true)throw new Error('تصحيح الإجابات متاح لحساب المعلم المعتمد فقط.');
- if(!String(p.schoolId||'').trim())throw new Error('ملف المعلم لا يحتوي على schoolId.');
+ const isApprovedStaff=p.role==='staff'&&p.active===true&&p.approved===true;
+ const isApprovedSchoolManager=p.role==='schoolAdmin'&&p.active===true&&p.approved===true;
+ if(!isApprovedStaff&&!isApprovedSchoolManager)throw new Error('تصحيح الإجابات متاح لحساب المعلم المعتمد أو مدير المدرسة المعتمد فقط.');
+ if(!String(p.schoolId||'').trim())throw new Error('ملف الحساب لا يحتوي على schoolId.');
  const entitlement=window.__POINTS_LAST_ENTITLEMENT;
  if(!entitlement||!entitlement.features||entitlement.features.liveWorksheets!==true)throw new Error('ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.');
  if(!firebase||!firebase.firestore)throw new Error('خدمة Firestore غير متاحة.');
 }
 function staffAssignedClasses(){
- const a=Array.isArray(firebaseProfile&&firebaseProfile.classIds)?firebaseProfile.classIds:[];
+ const p=firebaseProfile||{};
+ if(p.role==='schoolAdmin'){
+  if(typeof getManagerTeacherClasses!=='function')return [];
+  return getManagerTeacherClasses().map(x=>String(x||'').trim()).filter(Boolean);
+ }
+ const a=Array.isArray(p.classIds)?p.classIds:[];
  return a.map(x=>String(x||'').trim()).filter(Boolean);
 }
 function openGrading(){
@@ -7886,8 +7893,8 @@ function openGrading(){
   const p=firebaseProfile||{};
   $('pointsStaffAnswerGrading').style.display='flex';
   $('pointsStaffAnswerGrading').setAttribute('aria-hidden','false');
-  $('psagTeacherScope').textContent='المعلم: '+String(p.displayName||p.name||p.email||firebaseCurrentUser.uid)+' · تظهر أوراقك وإجابات فصولك المسندة إليك فقط';
-  $('psagAnswersList').innerHTML='<p style="text-align:center;color:#64748b">⏳ جارٍ تحميل أوراق العمل الخاصة بحسابك...</p>';
+  $('psagTeacherScope').textContent='المعلم/المدير: '+String(p.displayName||p.name||p.email||firebaseCurrentUser.uid)+' · تظهر أوراقك وإجابات صفوفك المحددة فقط';
+  $('psagAnswersList').innerHTML='<p style="text-align:center;color:#64748b">⏳ جارٍ تحميل أوراق العمل التي أنشأتها بحسابك...</p>';
   loadGradingWorksheets();
  }catch(e){alert(e.message||e);}
 }
