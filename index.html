@@ -7874,7 +7874,7 @@ function assertStaffGrading(){
  // The program owner is the global admin account, not a school-admin account.
  const isApprovedProgramOwner=p.role==='admin'&&p.active===true&&p.approved===true&&firebaseCurrentUser.uid==='hwPgzTQbdfUJa45G2Wwc79ANNJE2';
  if(!isApprovedStaff&&!isApprovedProgramOwner)throw new Error('تصحيح الإجابات متاح لحساب المعلم المعتمد أو مالك البرنامج المعتمد فقط.');
- if(!String(p.schoolId||'').trim())throw new Error('ملف الحساب لا يحتوي على schoolId.');
+ if(!isApprovedProgramOwner&&!String(p.schoolId||'').trim())throw new Error('ملف المعلم لا يحتوي على schoolId.');
  const entitlement=window.__POINTS_LAST_ENTITLEMENT;
  if(!entitlement||!entitlement.features||entitlement.features.liveWorksheets!==true)throw new Error('ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.');
  if(!firebase||!firebase.firestore)throw new Error('خدمة Firestore غير متاحة.');
@@ -7912,7 +7912,7 @@ async function loadGradingWorksheets(keepSelection){
  const select=$('psagWorksheetSelect');
  const previous=keepSelection?select.value:'';
  select.innerHTML='<option value="">⏳ جارٍ تحميل أوراقك...</option>';
- const schoolId=String(firebaseProfile.schoolId).trim();
+ const schoolId=isGlobalFirebaseAdmin()?'global':String(firebaseProfile.schoolId||'').trim();
  const snap=await firebase.firestore().collection('worksheets')
   .where('schoolId','==',schoolId)
   .where('createdBy','==',firebaseCurrentUser.uid)
@@ -7938,7 +7938,7 @@ async function loadGradingAnswers(){
  if(!worksheetId){list.innerHTML='<p style="text-align:center;color:#64748b">اختر ورقة العمل أولاً.</p>';return;}
  list.innerHTML='<p style="text-align:center;color:#64748b">⏳ جارٍ تحميل الإجابات...</p>';
  try{
-  const db=firebase.firestore(),schoolId=String(firebaseProfile.schoolId).trim(),uid=firebaseCurrentUser.uid;
+  const db=firebase.firestore(),schoolId=isGlobalFirebaseAdmin()?'global':String(firebaseProfile.schoolId||'').trim(),uid=firebaseCurrentUser.uid;
   const wSnap=await db.collection('worksheets').doc(worksheetId).get();
   if(!wSnap.exists)throw new Error('ورقة العمل غير موجودة.');
   const wd=wSnap.data()||{};
@@ -8060,7 +8060,8 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
  const answerSnap=await answerRef.get();
  if(!answerSnap.exists)throw new Error('لم يتم العثور على إجابة الطالب.');
  const answer=answerSnap.data()||{};
- const schoolId=String(profile.schoolId||'').trim();
+ const schoolId=isGlobalFirebaseAdmin()?'global':String(profile.schoolId||'').trim();
+ const mirrorTenant=isGlobalFirebaseAdmin()?'main':schoolId;
  const assigned=staffAssignedClasses();
  if(String(answer.schoolId||'')!==schoolId||!assigned.includes(String(answer.studentClass||'').trim()))throw new Error('هذه الإجابة لا تخص المدرسة أو الفصول المسندة إلى حسابك.');
  const worksheetSnap=await db.collection('worksheets').doc(String(answer.worksheetId||'')).get();
@@ -8081,7 +8082,7 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
   const normalized=v=>String(v==null?'':v).trim().replace(/\s+/g,' ');
   const className=normalized(answer.studentClass),studentName=normalized(answer.studentName);
   const awardKey='HW:'+String(answer.worksheetId||'')+':'+className+':'+studentName.toLowerCase();
-  const mirrorRef=db.collection('schoolClasses').doc(schoolId+'__'+className);
+  const mirrorRef=db.collection('schoolClasses').doc(mirrorTenant+'__'+className);
   const credited=await db.runTransaction(async transaction=>{
    const mirrorSnap=await transaction.get(mirrorRef);
    if(!mirrorSnap.exists)throw new Error('لم يتم العثور على سجل الفصل في schoolClasses: '+className);
@@ -8097,7 +8098,7 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
    student.homeworkPointsSubtotal=(Number(student.homeworkPointsSubtotal)||0)+score;
    student.homeworkAwardIds=awarded.concat([answerId,awardKey]);
    student.homeworkPointsLabel='نقاط الإجابة عن الواجب المنزلي';
-   transaction.set(mirrorRef,{schoolId:schoolId,classId:className,classData:classData,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:uid},{merge:true});
+   transaction.set(mirrorRef,{schoolId:mirrorTenant,classId:className,classData:classData,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:uid},{merge:true});
    return true;
   });
   if(credited===false){
