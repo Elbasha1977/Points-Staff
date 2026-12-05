@@ -2034,6 +2034,49 @@
     "خصم ":"Deduct "
   };
 
+  Object.assign(translations, {
+    "🏆 شهادات التميز والتحفيز":"🏆 Excellence and Motivation Certificates",
+    "اختر المستوى لعرض طلابه وإصدار شهاداتهم فقط":"Choose a level to view its students and issue their certificates",
+    "معاينة الشهادة":"Preview Certificate","طباعة شهادات المستوى":"Print Level Certificates",
+    "طالب":"students","طلاب":"students","المستوى: ":"Level: ","عدد الطلاب: ":"Student count: ",
+    "لا يوجد طلاب في مستوى ":"No students at level "," في الصف الحالي.":" in the current class.",
+    "شهادة تميز وتحفيز":"Certificate of Excellence and Motivation","تقديراً للإنجاز والاجتهاد والتميز":"In recognition of achievement, effort, and excellence",
+    "تُمنح هذه الشهادة بكل فخر إلى الطالب":"Proudly presented to the student","الصف: ":"Class: ","المستوى":"Level","النقاط":"Points",
+    "مع تمنياتنا لك بمزيد من النجاح والتقدم والإنجاز.":"Wishing you continued success, progress, and achievement.",
+    "معلم ":"Teacher ","منسق ":"Coordinator ","النائب الأكاديمي":"Academic Vice Principal","التوقيع":"Signature",
+    "توقيع المعلم":"Teacher signature","رقم الشهادة: ":"Certificate No.: ","تاريخ الإصدار: ":"Issue date: ",
+    "امسح الرمز للتحقق من صحة الشهادة":"Scan to verify this certificate",
+    "تحذير":"Warning","مبتدئ":"Beginner","نشيط":"Active","متميز":"Excellent","أسطوري":"Legendary",
+    "متألق":"Brilliant","استثنائي":"Exceptional","نجم":"Star","جوهري":"Essential","طموح":"Ambitious",
+    "ملهم":"Inspiring","قيادي":"Leader","عبقري":"Genius","مبدع":"Creative","نخبوي":"Elite","رائد":"Pioneer",
+    "ذهبي":"Golden","ماسي":"Diamond","خارق":"Super","عظيم":"Great","بطل":"Hero","ملكي":"Royal",
+    "النخبة العليا":"Grand Elite","أسطورة بوينتس":"Points Legend",
+    "نؤمن بقدرتك على تجاوز الصعوبات والعودة إلى طريق التميز":"We believe you can overcome challenges and return to the path of excellence",
+    "كل إنجاز عظيم يبدأ بخطوة، واصل التقدم بثقة":"Every great achievement begins with one step. Keep moving forward with confidence",
+    "نشاطك ومشاركتك بداية رائعة نحو إنجازات أكبر":"Your energy and participation are a wonderful start toward greater achievements",
+    "تميزك ثمرة اجتهادك، فاستمر في التألق":"Your excellence is the fruit of hard work. Keep shining",
+    "بلغت مستوى استثنائياً بإصرارك ومثابرتك":"You have reached an extraordinary level through determination and perseverance",
+    "تألّقك يضيء طريق النجاح، واصل الإبداع":"Your brilliance lights the way to success. Keep creating",
+    "أداؤك الاستثنائي يعكس عزيمة لا تعرف الحدود":"Your exceptional performance reflects limitless determination",
+    "أنت نجم يسطع بالعلم والعمل والاجتهاد":"You are a star shining through learning and effort",
+    "قيمة إنجازك في أثره الجميل واستمرار عطائك":"The value of your achievement lies in its positive impact and continued contribution",
+    "طموحك يقودك إلى آفاق أوسع من النجاح":"Your ambition leads you to wider horizons of success",
+    "إنجازك مصدر إلهام لمن حولك":"Your achievement inspires those around you",
+    "تقود بالقدوة والاجتهاد وروح المسؤولية":"You lead by example, effort, and responsibility",
+    "تفكيرك المبدع يفتح أبواباً جديدة للمعرفة":"Your creative thinking opens new doors to knowledge",
+    "إبداعك يضيف إلى التعلم لوناً جديداً من التميز":"Your creativity brings a new dimension to learning",
+    "وصلت إلى مستوى رفيع بفضل تفوقك ومثابرتك":"You have reached a distinguished level through perseverance",
+    "أنت رائد في الإنجاز، ومثال يحتذى به":"You are a pioneer of achievement and a role model",
+    "تستحق الذهب بعطائك وإصرارك على القمة":"Your dedication and determination deserve a gold distinction",
+    "تألّقك نادر كبريق الماس، فواصل التقدم":"Your rare brilliance shines like a diamond",
+    "تجاوزت التوقعات وأثبت أن المثابرة تصنع الفرق":"You exceeded expectations and proved that perseverance makes a difference",
+    "عظمة إنجازك تظهر في جهدك واستمرارك":"The greatness of your achievement shines through your effort",
+    "أنت بطل بإرادتك وعملك وروحك الإيجابية":"You are a champion through willpower and positive action",
+    "إنجاز ملكي يليق بعزيمتك وتفوقك":"A royal achievement worthy of your determination and excellence",
+    "أصبحت ضمن القمة بجدارة واستحقاق":"You have rightfully joined the highest level",
+    "إنجازك علامة فارقة في رحلة بوينتس التعليمية":"Your achievement is a landmark in your Points learning journey"
+  });
+
   // Additional fixed UI and dynamic strings found in the coverage audit.
 Object.assign(translations, {
   "⏳ جارٍ حفظ الدرجة وإرسال النقاط...": "⏳ Saving the score and sending points...",
