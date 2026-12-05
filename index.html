@@ -6152,8 +6152,44 @@ async function saveParentContactsForClass(contacts) {
     localStorage.setItem('parentContacts', JSON.stringify(parentContacts));
 }
 
-function getLevel(points) { if(points >= 500) return 'أسطوري'; if(points >= 300) return 'متميز'; if(points >= 100) return 'نشيط'; if(points >= 0) return 'مبتدئ'; return 'تحذير'; }
-function getLevelClass(level) { switch(level) { case 'أسطوري': return 'level-legendary'; case 'متميز': return 'level-excellent'; case 'نشيط': return 'level-active'; case 'مبتدئ': return 'level-beginner'; default: return 'level-warning'; } }
+function getLevel(points) {
+    const p = Number(points);
+    if (!Number.isFinite(p)) return 'تحذير';
+    if (p < 0) return 'تحذير';
+    if (p < 100) return 'مبتدئ';
+    if (p < 300) return 'نشيط';
+    if (p < 500) return 'متميز';
+    if (p < 1000) return 'أسطوري';
+    if (p < 1500) return 'متألق';
+    if (p < 2000) return 'استثنائي';
+    if (p < 2500) return 'نجم';
+    if (p < 3000) return 'جوهري';
+    if (p < 3500) return 'طموح';
+    if (p < 4000) return 'ملهم';
+    if (p < 4500) return 'قيادي';
+    if (p < 5000) return 'عبقري';
+    if (p < 5500) return 'مبدع';
+    if (p < 6000) return 'نخبوي';
+    if (p < 6500) return 'رائد';
+    if (p < 7000) return 'ذهبي';
+    if (p < 7500) return 'ماسي';
+    if (p < 8000) return 'خارق';
+    if (p < 8500) return 'عظيم';
+    if (p < 9000) return 'بطل';
+    if (p < 9500) return 'ملكي';
+    if (p < 10000) return 'النخبة العليا';
+    return 'أسطورة بوينتس';
+}
+function getLevelClass(level) {
+    if (level === 'تحذير') return 'level-warning';
+    if (level === 'مبتدئ') return 'level-beginner';
+    if (level === 'نشيط') return 'level-active';
+    if (level === 'متميز') return 'level-excellent';
+    if (level === 'أسطوري' || level === 'متألق' || level === 'استثنائي' || level === 'نجم' || level === 'جوهري' || level === 'طموح') return 'level-legendary';
+    if (level === 'ملهم' || level === 'قيادي' || level === 'عبقري' || level === 'مبدع' || level === 'نخبوي' || level === 'رائد') return 'level-excellent';
+    if (level === 'ذهبي' || level === 'ماسي' || level === 'خارق' || level === 'عظيم' || level === 'بطل' || level === 'ملكي' || level === 'النخبة العليا' || level === 'أسطورة بوينتس') return 'level-legendary';
+    return 'level-warning';
+}
 
 function updateDashboard() {
     const students = getCurrentStudents();
