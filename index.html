@@ -7876,7 +7876,8 @@ function assertStaffGrading(){
  if(!isApprovedStaff&&!isApprovedProgramOwner)throw new Error('تصحيح الإجابات متاح لحساب المعلم المعتمد أو مالك البرنامج المعتمد فقط.');
  if(!isApprovedProgramOwner&&!String(p.schoolId||'').trim())throw new Error('ملف المعلم لا يحتوي على schoolId.');
  const entitlement=window.__POINTS_LAST_ENTITLEMENT;
- if(!entitlement||!entitlement.features||entitlement.features.liveWorksheets!==true)throw new Error('ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.');
+ // The platform owner is exempt from staff subscription feature checks.
+ if(!isApprovedProgramOwner&&(!entitlement||!entitlement.features||entitlement.features.liveWorksheets!==true))throw new Error('ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.');
  if(!firebase||!firebase.firestore)throw new Error('خدمة Firestore غير متاحة.');
 }
 function staffAssignedClasses(){
