@@ -7683,11 +7683,26 @@ window.addEventListener('focus',()=>{if(firebaseAuth&&firebaseAuth.currentUser)a
     <button class="psag-btn psag-light" type="button" onclick="POINTS_LWS.closeGrading()">إغلاق ✕</button>
    </div>
   </div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e2e8f0">
-   <label for="psagWorksheetSelect" style="font-weight:bold;color:#334155">اختر ورقة العمل:</label>
-   <select id="psagWorksheetSelect" onchange="POINTS_LWS.loadGradingAnswers()"><option value="">جارٍ تحميل أوراقك...</option></select>
+  <div id="psagCategoryView" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:22px 8px;overflow:auto">
+   <button type="button" onclick="POINTS_LWS.showGradingCategory('pending')" style="border:2px solid #f59e0b;background:linear-gradient(145deg,#fff7ed,#ffedd5);border-radius:20px;padding:28px 18px;cursor:pointer;min-height:175px;color:#9a3412;box-shadow:0 5px 16px rgba(154,52,18,.10)">
+    <div style="font-size:48px;margin-bottom:12px">📝</div><div style="font-size:21px;font-weight:900">طلاب غير مصححين</div><div style="font-size:13px;margin-top:8px">الإجابات التي لم تُعتمد درجاتها بعد</div>
+   </button>
+   <button type="button" onclick="POINTS_LWS.showGradingCategory('graded')" style="border:2px solid #16a34a;background:linear-gradient(145deg,#f0fdf4,#dcfce7);border-radius:20px;padding:28px 18px;cursor:pointer;min-height:175px;color:#166534;box-shadow:0 5px 16px rgba(22,101,52,.10)">
+    <div style="font-size:48px;margin-bottom:12px">✅</div><div style="font-size:21px;font-weight:900">طلاب تم تصحيحهم</div><div style="font-size:13px;margin-top:8px">الإجابات التي تم حفظ درجاتها بالفعل</div>
+   </button>
+   <button type="button" onclick="POINTS_LWS.showGradingCategory('empty')" style="border:2px solid #ef4444;background:linear-gradient(145deg,#fff1f2,#ffe4e6);border-radius:20px;padding:28px 18px;cursor:pointer;min-height:175px;color:#9f1239;box-shadow:0 5px 16px rgba(159,18,57,.10)">
+    <div style="font-size:48px;margin-bottom:12px">🗑️</div><div style="font-size:21px;font-weight:900">إجابات فارغة</div><div style="font-size:13px;margin-top:8px">مراجعة الإرسالات التي لا تحتوي على إجابات وحذفها</div>
+   </button>
   </div>
-  <div id="psagAnswersList" class="psag-list"><p style="color:#64748b;text-align:center">اختر ورقة العمل لعرض إجابات طلاب فصولك.</p></div>
+  <div id="psagBrowserView" style="display:none;flex:1;min-height:0;flex-direction:column">
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e2e8f0">
+    <button class="psag-btn psag-light" type="button" onclick="POINTS_LWS.backToGradingCategories()">⬅️ رجوع للتصنيفات</button>
+    <strong id="psagCategoryTitle" style="color:#1e3a8a">طلاب غير مصححين</strong>
+    <label for="psagWorksheetSelect" style="font-weight:bold;color:#334155">اختر ورقة العمل:</label>
+    <select id="psagWorksheetSelect" onchange="POINTS_LWS.loadGradingAnswers()"><option value="">جارٍ تحميل أوراقك...</option></select>
+   </div>
+   <div id="psagAnswersList" class="psag-list"><p style="color:#64748b;text-align:center">اختر ورقة العمل لعرض إجابات طلاب فصولك.</p></div>
+  </div>
  </div>
 </div>
 <script>
@@ -7895,10 +7910,43 @@ function openGrading(){
   const p=firebaseProfile||{};
   $('pointsStaffAnswerGrading').style.display='flex';
   $('pointsStaffAnswerGrading').setAttribute('aria-hidden','false');
-  $('psagTeacherScope').textContent='المعلم/المدير: '+String(p.displayName||p.name||p.email||firebaseCurrentUser.uid)+' · تظهر أوراقك وإجابات صفوفك المحددة فقط';
-  $('psagAnswersList').innerHTML='<p style="text-align:center;color:#64748b">⏳ جارٍ تحميل أوراق العمل التي أنشأتها بحسابك...</p>';
+  $('psagTeacherScope').textContent='المعلم/مالك البرنامج: '+String(p.displayName||p.name||p.email||firebaseCurrentUser.uid)+' · تظهر أوراقك وإجابات صفوفك المحددة فقط';
+  backToGradingCategories();
   loadGradingWorksheets();
  }catch(e){alert(e.message||e);}
+}
+let currentGradingCategory='pending';
+function backToGradingCategories(){
+ $('psagCategoryView').style.display='grid';
+ $('psagBrowserView').style.display='none';
+}
+async function showGradingCategory(category){
+ currentGradingCategory=['graded','empty'].includes(category)?category:'pending';
+ $('psagCategoryView').style.display='none';
+ $('psagBrowserView').style.display='flex';
+ $('psagCategoryTitle').textContent=currentGradingCategory==='graded'?'✅ الطلاب الذين تم تصحيحهم':currentGradingCategory==='empty'?'🗑️ الإجابات الفارغة':'📝 الطلاب غير المصححين';
+ $('psagAnswersList').innerHTML='<p style="text-align:center;color:#64748b">اختر ورقة العمل لعرض النتائج.</p>';
+ await loadGradingWorksheets();
+}
+async function deleteEmptyGradingAnswer(answerId,studentName){
+ if(!answerId)return;
+ if(!confirm('هل تريد حذف إرسال الطالب '+studentName+' نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.'))return;
+ try{
+  assertStaffGrading();
+  const db=firebase.firestore(),schoolId=isGlobalFirebaseAdmin()?'global':String(firebaseProfile.schoolId||'').trim();
+  const snap=await db.collection('student_answers').doc(answerId).get();
+  if(!snap.exists)throw new Error('الإرسال غير موجود.');
+  const a=snap.data()||{},assigned=staffAssignedClasses();
+  if(a.schoolId!==schoolId||!assigned.includes(String(a.studentClass||'').trim()))throw new Error('لا تملك صلاحية حذف هذا الإرسال.');
+  const ws=await db.collection('worksheets').doc(String(a.worksheetId||'')).get();
+  if(!ws.exists||ws.data().createdBy!==firebaseCurrentUser.uid||ws.data().schoolId!==schoolId)throw new Error('لا يمكن حذف إرسال لورقة لم تنشئها بنفسك.');
+  const answerMap=a.answers&&typeof a.answers==='object'?a.answers:{};
+  const hasAnyAnswer=Object.values(answerMap).some(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
+  if(hasAnyAnswer||a.pointsCredited===true)throw new Error('هذا الإرسال ليس فارغًا أو سبق احتساب نقاطه.');
+  await db.collection('student_answers').doc(answerId).delete();
+  alert('✅ تم حذف الإرسال الفارغ.');
+  await loadGradingAnswers();
+ }catch(e){alert('تعذر حذف الإرسال: '+(e.message||e));}
 }
 function closeGrading(){
  $('pointsStaffAnswerGrading').style.display='none';
@@ -7950,11 +7998,36 @@ async function loadGradingAnswers(){
    .where('worksheetId','==',worksheetId)
    .where('schoolId','==',schoolId)
    .where('studentClass','in',assigned).get();
-  const docs=answersSnap.docs.filter(d=>{
+  const scopedDocs=answersSnap.docs.filter(d=>{
    const a=d.data()||{};
    return String(a.schoolId||'')===schoolId && assigned.includes(String(a.studentClass||'').trim());
   });
-  if(!docs.length){list.innerHTML='<div class="psag-card" style="text-align:center;color:#64748b">لا توجد إجابات مسجلة لهذه الورقة في الفصول المسندة إلى حسابك.</div>';return;}
+  const isGradedAnswer=a=>!!(a.gradedAt||a.gradedBy||a.gradingMode||a.questionGrades||a.pointsCredited===true||a.creditStatus==='credited');
+  const hasAnyAnswer=a=>{
+   const map=a.answers&&typeof a.answers==='object'?a.answers:(a.responses&&typeof a.responses==='object'?a.responses:{});
+   return Object.values(map).some(v=>v!==null&&v!==undefined&&String(v).trim()!=='');
+  };
+  const docs=scopedDocs.filter(d=>{
+   const a=d.data()||{};
+   if(currentGradingCategory==='graded')return isGradedAnswer(a);
+   if(currentGradingCategory==='empty')return !hasAnyAnswer(a)&&a.pointsCredited!==true;
+   return !isGradedAnswer(a)&&hasAnyAnswer(a);
+  });
+  if(!docs.length){
+   list.innerHTML='<div class="psag-card" style="text-align:center;color:#64748b">'+(currentGradingCategory==='graded'?'لا توجد إجابات تم تصحيحها لهذه الورقة.':currentGradingCategory==='empty'?'✅ لا توجد إرسالات فارغة تحتاج إلى تنظيف.':'🎉 لا توجد إجابات مكتملة غير مصححة لهذه الورقة.')+'</div>';
+   return;
+  }
+  if(currentGradingCategory==='empty'){
+   list.innerHTML='';
+   docs.forEach(doc=>{
+    const a=doc.data()||{},card=document.createElement('section');
+    card.style.cssText='border:1px solid #fecaca;border-radius:12px;padding:15px;margin:0 0 12px;background:#fff7f7;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap';
+    card.innerHTML='<div><b style="color:#9f1239">'+safeGradingText(a.studentName||'طالب')+'</b><div>الصف: '+safeGradingText(a.studentClass||'—')+' | الورقة: '+safeGradingText(a.worksheetTitle||'—')+'</div><small style="color:#64748b">إرسال لا يحتوي على إجابات مكتوبة</small></div><button type="button" class="psag-btn" style="background:#be123c;color:#fff" data-delete-empty>🗑️ حذف الإرسال الفارغ</button>';
+    card.querySelector('[data-delete-empty]').onclick=()=>deleteEmptyGradingAnswer(doc.id,String(a.studentName||'الطالب'));
+    list.appendChild(card);
+   });
+   return;
+  }
   let answerKey={};
   const keySnap=await db.collection('worksheet_answer_keys').doc(worksheetId).get();
   if(keySnap.exists){
@@ -8122,7 +8195,7 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
  }
 }
 
-window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,openGrading,closeGrading,refreshGrading,loadGradingAnswers};
+window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,openGrading,closeGrading,refreshGrading,loadGradingAnswers,showGradingCategory,backToGradingCategories};
 })();
 </script>
 
