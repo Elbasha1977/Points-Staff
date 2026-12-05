@@ -5519,14 +5519,14 @@ function showLegendaryCertificates() {
  document.body.appendChild(modal);
  const choices=modal.querySelector('#pointsLevelCertChoices'), list=modal.querySelector('#pointsLevelCertStudents');
  const preview=modal.querySelector('#pointsLevelCertPreview'), print=modal.querySelector('#pointsLevelCertPrint');
- let selectedLevel=null, selectedStudents=[];
+ let selectedLevel=null, selectedStudents=[], issuedCertificateCache=new Map();
  levels.forEach((level,i)=>{
   const count=students.filter(st=>getLevel(st.points)===level.name).length;
   const btn=document.createElement('button'); btn.type='button';
   btn.style.cssText='border:2px solid '+level.color+';background:'+level.soft+';color:'+level.dark+';border-radius:12px;padding:10px 7px;font-weight:800;cursor:pointer;min-height:62px';
   btn.innerHTML='<span style="display:block">'+escapeHtml(level.name)+'</span><small>'+count+' طالب</small>';
   btn.addEventListener('click',()=>{
-   selectedLevel=level; selectedStudents=students.map((st,index)=>({st,index})).filter(x=>getLevel(x.st.points)===level.name);
+   selectedLevel=level; issuedCertificateCache.clear(); selectedStudents=students.map((st,index)=>({st,index})).filter(x=>getLevel(x.st.points)===level.name);
    choices.querySelectorAll('button').forEach(x=>x.style.outline='none');
    btn.style.outline='3px solid '+level.color; btn.style.outlineOffset='2px';
    if(!selectedStudents.length){list.innerHTML='<div style="padding:14px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px">لا يوجد طلاب في مستوى '+escapeHtml(level.name)+' في الصف الحالي.</div>';preview.disabled=true;print.disabled=true;return;}
@@ -5559,9 +5559,14 @@ function showLegendaryCertificates() {
    const call=firebase.app().functions('us-central1').httpsCallable('issuePointsAwardCertificate');
    const records=[];
    for(const row of selectedStudents){
-    const response=await call({studentName:row.st.name,studentClass:currentClass,levelName:selectedLevel.name,levelNameEn:({'تحذير':'Warning','مبتدئ':'Beginner','نشيط':'Active','متميز':'Excellent','أسطوري':'Legendary','متألق':'Brilliant','استثنائي':'Exceptional','نجم':'Star','جوهري':'Essential','طموح':'Ambitious','ملهم':'Inspiring','قيادي':'Leader','عبقري':'Genius','مبدع':'Creative','نخبوي':'Elite','رائد':'Pioneer','ذهبي':'Golden','ماسي':'Diamond','خارق':'Super','عظيم':'Great','بطل':'Hero','ملكي':'Royal','النخبة العليا':'Grand Elite','أسطورة بوينتس':'Points Legend'})[selectedLevel.name]||selectedLevel.name,points:row.st.points,schoolId:getPointsSchoolId()});
-    if(!response.data||response.data.success!==true||!response.data.certificate)throw new Error('لم يؤكد الخادم تسجيل شهادة '+row.st.name);
-    records.push(response.data.certificate);
+    const cacheKey=[currentClass,selectedLevel.name,row.st.name].join('|');
+    let certificate=issuedCertificateCache.get(cacheKey);
+    if(!certificate){
+     const response=await call({studentName:row.st.name,studentClass:currentClass,levelName:selectedLevel.name,levelNameEn:({'تحذير':'Warning','مبتدئ':'Beginner','نشيط':'Active','متميز':'Excellent','أسطوري':'Legendary','متألق':'Brilliant','استثنائي':'Exceptional','نجم':'Star','جوهري':'Essential','طموح':'Ambitious','ملهم':'Inspiring','قيادي':'Leader','عبقري':'Genius','مبدع':'Creative','نخبوي':'Elite','رائد':'Pioneer','ذهبي':'Golden','ماسي':'Diamond','خارق':'Super','عظيم':'Great','بطل':'Hero','ملكي':'Royal','النخبة العليا':'Grand Elite','أسطورة بوينتس':'Points Legend'})[selectedLevel.name]||selectedLevel.name,points:row.st.points,schoolId:getPointsSchoolId()});
+     if(!response.data||response.data.success!==true||!response.data.certificate)throw new Error('لم يؤكد الخادم تسجيل شهادة '+row.st.name);
+     certificate=response.data.certificate;issuedCertificateCache.set(cacheKey,certificate);
+    }
+    records.push(certificate);
    }
    const html=selectedStudents.map((x,i)=>makeCertificateHtml(x.st,selectedLevel,i,records[i])).join('');
   const w=window.open('','_blank'); if(!w){alert('تعذر فتح نافذة الشهادات. يرجى السماح بالنوافذ المنبثقة ثم المحاولة.');return;}
