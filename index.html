@@ -740,7 +740,55 @@ input,select,textarea{border-radius:10px}
 .developer-about-corner-seal-left{left:0}
 .developer-about-corner-seal-right{right:0}
 .developer-about-bottom-actions .developer-about-action{position:relative;z-index:2}
-@media(max-width:560px){.developer-about-bottom-actions{min-height:70px;padding:10px 62px 0}.developer-about-corner-seal{width:52px;height:52px;border-width:2px}.developer-about-single-footer{font-size:clamp(13px,3.4vw,19px)!important;margin:15px 0 10px!important}}
+/* Compact single-screen developer profile: no internal scrolling */
+.developer-about-modal{padding:8px!important;overflow:hidden!important}
+.developer-about-card{width:min(1120px,98vw)!important;height:min(820px,calc(100dvh - 16px))!important;max-height:calc(100dvh - 16px)!important;overflow:hidden!important;border-radius:30px!important}
+.developer-about-content{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,1.8vh,20px) clamp(18px,3vw,42px)!important}
+.developer-about-emblem{width:38px!important;height:38px!important;font-size:22px!important;margin:0 auto 5px!important}
+.developer-about-kicker{font-size:clamp(10px,1.1vw,13px)!important;letter-spacing:1px!important}
+.developer-about-content h2{font-size:clamp(22px,2.5vw,31px)!important;margin:4px 0 5px!important}
+.developer-about-divider{margin:5px auto 10px!important;font-size:20px!important;gap:10px!important}
+.developer-about-divider span{height:3px!important;width:min(31vw,390px)!important}
+.developer-about-person{gap:15px!important;margin:0 auto 10px!important;flex-wrap:nowrap!important}
+.developer-about-avatar{width:clamp(66px,8.5vh,92px)!important;height:clamp(66px,8.5vh,92px)!important;flex:0 0 auto}
+.developer-about-name{font-size:clamp(22px,2.5vw,32px)!important}
+.developer-about-role{font-size:clamp(13px,1.45vw,18px)!important;margin-top:3px!important}
+.developer-about-message{font-size:clamp(13px,1.35vw,17px)!important;line-height:1.65!important;padding:clamp(10px,1.5vh,16px) clamp(14px,2vw,24px)!important;margin:8px 0 10px!important;border-radius:20px!important}
+.developer-about-contact-panel{padding:clamp(9px,1.5vh,15px) clamp(14px,2vw,24px)!important;border-radius:22px!important}
+.developer-about-contact-row{gap:4px!important;padding:0 0 8px!important}
+.developer-about-contact-label{font-size:clamp(13px,1.45vw,18px)!important}
+.developer-about-contact-row a{font-size:clamp(15px,1.8vw,22px)!important}
+.developer-about-contact-separator{margin:3px 0 8px!important;height:1px!important}
+.developer-about-whatsapp-link{font-size:clamp(12px,1.2vw,15px)!important;padding:8px 16px!important;margin:5px auto 0!important}
+.developer-about-single-footer{font-size:clamp(13px,1.5vw,18px)!important;margin:9px 0 2px!important;line-height:1.4!important}
+.developer-about-bottom-actions{min-height:88px!important;padding:5px 120px 0!important;margin:2px 0 0!important}
+.developer-about-corner-seal{width:84px!important;height:84px!important;border-width:4px!important}
+.developer-about-action{min-width:145px!important;padding:10px 30px!important;font-size:15px!important}
+.developer-about-close{width:34px!important;height:34px!important;font-size:23px!important}
+@media(max-height:760px){
+ .developer-about-emblem{display:none!important}.developer-about-content{padding:7px 24px!important}
+ .developer-about-divider{margin:3px auto 6px!important}.developer-about-person{margin-bottom:6px!important}
+ .developer-about-message{margin:5px 0 7px!important;padding:8px 14px!important;font-size:13px!important;line-height:1.5!important}
+ .developer-about-contact-panel{padding:7px 14px!important}.developer-about-contact-row{padding-bottom:5px!important}
+ .developer-about-single-footer{margin:5px 0 0!important}.developer-about-bottom-actions{min-height:72px!important}
+ .developer-about-corner-seal{width:68px!important;height:68px!important}
+}
+@media(max-width:700px){
+ .developer-about-card{width:98vw!important;border-radius:22px!important}.developer-about-content{padding:9px 13px!important}
+ .developer-about-person{gap:10px!important}.developer-about-avatar{width:62px!important;height:62px!important}
+ .developer-about-role{font-size:12px!important}.developer-about-message{font-size:12px!important;line-height:1.5!important;padding:8px 10px!important}
+ .developer-about-contact-panel{padding:8px 10px!important}.developer-about-contact-label{font-size:12px!important}
+ .developer-about-contact-row a{font-size:14px!important}.developer-about-corner-seal{width:58px!important;height:58px!important}
+ .developer-about-bottom-actions{min-height:62px!important;padding:4px 76px 0!important}
+ .developer-about-action{min-width:110px!important;padding:8px 18px!important}
+}
+@media(max-height:620px){
+ .developer-about-card{height:calc(100dvh - 8px)!important;max-height:calc(100dvh - 8px)!important}
+ .developer-about-content{padding:4px 12px!important}
+ .developer-about-message{font-size:11px!important;line-height:1.35!important;margin:3px 0 5px!important;padding:6px 8px!important}
+ .developer-about-contact-panel{padding:5px 8px!important}.developer-about-bottom-actions{min-height:52px!important}
+ .developer-about-corner-seal{width:48px!important;height:48px!important}
+}
 
 </style>
 
@@ -825,7 +873,7 @@ body{overscroll-behavior-y:auto}
     <div class="header">
         <div class="header-top">
             <div class="developer-corner">
-                <img src="./assets/abdelbaset-atia.jpg" alt="Abdelbaset Atia" class="developer-image" id="developerImage">
+                <img src="/assets/abdelbaset-atia.jpg?v=20261206" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/Elbasha1977/Points-Staff/main/assets/abdelbaset-atia.jpg';" alt="Abdelbaset Atia" class="developer-image" id="developerImage">
                 <div class="developer-name">Abdelbaset Atia</div>
             </div>
             <div class="datetime-rectangle" id="datetimeDisplay">
@@ -1518,7 +1566,7 @@ body{overscroll-behavior-y:auto}
       <h2 id="developerAboutTitle">عن مطوّر المنصة</h2>
       <div class="developer-about-divider"><span></span> ✧ <span></span></div>
       <div class="developer-about-person">
-        <img class="developer-about-avatar" src="./assets/abdelbaset-atia.jpg" alt="عبدالباسط عطية">
+        <img class="developer-about-avatar" src="/assets/abdelbaset-atia.jpg?v=20261206" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/Elbasha1977/Points-Staff/main/assets/abdelbaset-atia.jpg';" alt="عبدالباسط عطية">
         <div><div class="developer-about-name">عبدالباسط عطية</div><div class="developer-about-role">معلم اللغة الإنجليزية ومبرمج منصة بوينتس التعليمية</div></div>
       </div>
       <p class="developer-about-message">انطلاقًا من شغفي بالتعليم وإيماني بدور التقنية في تطويره، صممت وطوّرت منصة بوينتس التعليمية لتكون أداةً مساندة للمعلم، وحافزًا للطالب، ووسيلةً عملية لتعزيز التفاعل الصفي ومتابعة التقدم وتحليل النتائج. أطمح أن تسهم المنصة في بيئة تعليمية أكثر تفاعلًا وتنظيمًا وتميّزًا.</p>
@@ -1536,9 +1584,9 @@ body{overscroll-behavior-y:auto}
       </div>
       <div class="developer-about-footer developer-about-single-footer">مدرسة أحمد بن راشد المريخي الابتدائية للبنين <span>•</span> بوينتس التعليمية</div>
       <div class="developer-about-bottom-actions" aria-label="شعار بوينتس وزر الإغلاق">
-        <img class="developer-about-corner-seal developer-about-corner-seal-left" src="./assets/points-seal.jpg" alt="شعار بوينتس التعليمية">
+        <img class="developer-about-corner-seal developer-about-corner-seal-left" src="/assets/points-seal.jpg?v=20261206" alt="شعار بوينتس التعليمية">
         <button class="developer-about-action" type="button" onclick="closeImageModal()">إغلاق</button>
-        <img class="developer-about-corner-seal developer-about-corner-seal-right" src="./assets/points-seal.jpg" alt="شعار بوينتس التعليمية">
+        <img class="developer-about-corner-seal developer-about-corner-seal-right" src="/assets/points-seal.jpg?v=20261206" alt="شعار بوينتس التعليمية">
       </div>
     </div>
   </div>
@@ -5799,7 +5847,7 @@ function showLegendaryCertificates() {
   const signature=String(p.teacherSignatureUrl||'').trim(),grade=getCertificateGradeLabel(currentClass);
   const date=String(record&&(isEn?record.issuedAtTextEn:record.issuedAtText)||'');
   const code=String(record&&record.verificationCode||'');
-  return '<section class="plc-page" style="--lc:'+level.color+';--ls:'+level.soft+';--ld:'+level.dark+'"><div class="plc-frame"><header class="plc-brand"><div class="plc-ministry"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="Ministry of Education logo"></div><div class="plc-school"><b>'+esc(school)+'</b><small>'+esc(schoolEn)+'</small></div><div class="plc-ministry"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="Ministry of Education logo"></div></header><div class="plc-kicker">'+t('شهادة تميز وتحفيز','Certificate of Excellence and Motivation')+'</div><div class="plc-medal">🏆</div><h1>'+t('شهادة ','Certificate of ')+esc(levelTitle)+'</h1><div class="plc-sub">'+t('تقديراً للإنجاز والاجتهاد والتميز','In recognition of achievement, effort, and excellence')+'</div><p class="plc-intro">'+t('تُمنح هذه الشهادة بكل فخر إلى الطالب','Proudly presented to the student')+'</p><div class="plc-student">'+esc(student.name)+'</div><div class="plc-grade">'+t('الصف: ','Class: ')+esc(grade)+'</div><div class="plc-stats"><span>'+t('المستوى','Level')+'<br><b>'+esc(levelTitle)+'</b></span><span>'+t('النقاط','Points')+'<br><b>'+Number(student.points||0)+'</b></span></div><p class="plc-message">'+esc(message)+'</p><p class="plc-closing">'+t('مع تمنياتنا لك بمزيد من النجاح والتقدم والإنجاز.','Wishing you continued success, progress, and achievement.')+'</p><footer class="plc-signatures"><div><b>'+t('معلم ','Teacher ')+esc(subject)+'</b><strong>'+esc(teacher||t('اسم المعلم','Teacher name'))+'</strong>'+(signature?'<img src="'+esc(signature)+'" alt="Teacher signature">':'<span class="plc-signline"></span>')+'<small>'+t('توقيع المعلم','Teacher signature')+'</small></div><div><b>'+t('منسق ','Coordinator ')+esc(subject)+'</b><strong>&nbsp;</strong><span class="plc-signline"></span><small>'+t('التوقيع','Signature')+'</small></div><div><b>'+t('النائب الأكاديمي','Academic Vice Principal')+'</b><strong>&nbsp;</strong><span class="plc-signline"></span><small>'+t('التوقيع','Signature')+'</small></div></footer><div class="plc-meta"><span>'+t('تاريخ الإصدار: ','Issue date: ')+esc(date)+'</span></div><div class="plc-code-box"><small>'+t('كود التحقق من الشهادة — انسخه للتحقق','Certificate verification code — copy to verify')+'</small><strong class="plc-code" dir="ltr">'+esc(code)+'</strong><button class="plc-copy-code" type="button" data-code="'+esc(code)+'" onclick="navigator.clipboard&amp;&amp;navigator.clipboard.writeText(this.dataset.code)">'+t('نسخ الكود','Copy code')+'</button></div><div class="plc-qr-wrap"><div class="plc-qr" id="plc-qr-'+index+'"></div><small>'+t('امسح الرمز للتحقق من صحة الشهادة','Scan to verify this certificate')+'</small></div><div class="plc-points-badge"><b>POINTS</b><small>'+t('بوينتس التعليمية','Points Educational Platform')+'</small><img class="plc-platform-seal" src="./assets/points-seal.jpg" alt="ختم بوينتس التعليمية"></div><div class="plc-site">student.abuhazem.com</div></div></section>';
+  return '<section class="plc-page" style="--lc:'+level.color+';--ls:'+level.soft+';--ld:'+level.dark+'"><div class="plc-frame"><header class="plc-brand"><div class="plc-ministry"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="Ministry of Education logo"></div><div class="plc-school"><b>'+esc(school)+'</b><small>'+esc(schoolEn)+'</small></div><div class="plc-ministry"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="Ministry of Education logo"></div></header><div class="plc-kicker">'+t('شهادة تميز وتحفيز','Certificate of Excellence and Motivation')+'</div><div class="plc-medal">🏆</div><h1>'+t('شهادة ','Certificate of ')+esc(levelTitle)+'</h1><div class="plc-sub">'+t('تقديراً للإنجاز والاجتهاد والتميز','In recognition of achievement, effort, and excellence')+'</div><p class="plc-intro">'+t('تُمنح هذه الشهادة بكل فخر إلى الطالب','Proudly presented to the student')+'</p><div class="plc-student">'+esc(student.name)+'</div><div class="plc-grade">'+t('الصف: ','Class: ')+esc(grade)+'</div><div class="plc-stats"><span>'+t('المستوى','Level')+'<br><b>'+esc(levelTitle)+'</b></span><span>'+t('النقاط','Points')+'<br><b>'+Number(student.points||0)+'</b></span></div><p class="plc-message">'+esc(message)+'</p><p class="plc-closing">'+t('مع تمنياتنا لك بمزيد من النجاح والتقدم والإنجاز.','Wishing you continued success, progress, and achievement.')+'</p><footer class="plc-signatures"><div><b>'+t('معلم ','Teacher ')+esc(subject)+'</b><strong>'+esc(teacher||t('اسم المعلم','Teacher name'))+'</strong>'+(signature?'<img src="'+esc(signature)+'" alt="Teacher signature">':'<span class="plc-signline"></span>')+'<small>'+t('توقيع المعلم','Teacher signature')+'</small></div><div><b>'+t('منسق ','Coordinator ')+esc(subject)+'</b><strong>&nbsp;</strong><span class="plc-signline"></span><small>'+t('التوقيع','Signature')+'</small></div><div><b>'+t('النائب الأكاديمي','Academic Vice Principal')+'</b><strong>&nbsp;</strong><span class="plc-signline"></span><small>'+t('التوقيع','Signature')+'</small></div></footer><div class="plc-meta"><span>'+t('تاريخ الإصدار: ','Issue date: ')+esc(date)+'</span></div><div class="plc-code-box"><small>'+t('كود التحقق من الشهادة — انسخه للتحقق','Certificate verification code — copy to verify')+'</small><strong class="plc-code" dir="ltr">'+esc(code)+'</strong><button class="plc-copy-code" type="button" data-code="'+esc(code)+'" onclick="navigator.clipboard&amp;&amp;navigator.clipboard.writeText(this.dataset.code)">'+t('نسخ الكود','Copy code')+'</button></div><div class="plc-qr-wrap"><div class="plc-qr" id="plc-qr-'+index+'"></div><small>'+t('امسح الرمز للتحقق من صحة الشهادة','Scan to verify this certificate')+'</small></div><div class="plc-points-badge"><b>POINTS</b><small>'+t('بوينتس التعليمية','Points Educational Platform')+'</small><img class="plc-platform-seal" src="/assets/points-seal.jpg?v=20261206" alt="ختم بوينتس التعليمية"></div><div class="plc-site">student.abuhazem.com</div></div></section>';
  }
  async function openCertificates(printNow){
   if(!selectedLevel||!selectedStudents.length)return;
@@ -6058,11 +6106,11 @@ function generateCertificatesForStudents(studentIndices, settingsOrReason) {
             <div class="educational-icons edu-right"><div class="edu-icon">📚</div><div class="edu-icon">✏️</div><div class="edu-icon">📖</div><div class="edu-icon">🧑‍🎓</div></div><div class="educational-icons edu-left"><div class="edu-icon">✏️</div><div class="edu-icon">📘</div><div class="edu-icon">🧑‍🏫</div><div class="edu-icon">📚</div></div>
             <div class="floating-icons icon1">📚</div><div class="floating-icons icon2">✏️</div><div class="floating-icons icon3">🧑‍🎓</div><div class="floating-icons icon4">📖</div>
             <div class="verse-container"><div class="verse"><span class="verse-text">${val(settings.verse,'﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾')}</span> <span class="verse-reference">${val(settings.verseRef,'(سورة طه، الآية 114)')}</span></div></div>
-            <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>${typeof getPointsBrandSchoolEnglishName === "function" ? getPointsBrandSchoolEnglishName() : "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS"}</small><img class="certificate-platform-seal" src="./assets/points-seal.jpg" alt="ختم بوينتس التعليمية"></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
+            <div class="logo-section"><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div><div class="certificate-school-name"><strong>${val(document.getElementById('brandTenantName')?.textContent?.trim() || 'مدرسة أحمد بن راشد المريخي الابتدائية للبنين')}</strong><small>${typeof getPointsBrandSchoolEnglishName === "function" ? getPointsBrandSchoolEnglishName() : "AHMED BIN RASHID AL-MARIHI PRIMARY SCHOOL FOR BOYS"}</small><img class="certificate-platform-seal" src="/assets/points-seal.jpg?v=20261206" alt="ختم بوينتس التعليمية"></div><div class="certificate-ministry-mark"><img src="https://cdn.brandfetch.io/id2Vb0sm9T/w/395/h/91/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&amp;t=1790318674874" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div></div>
             <div class="header"><h1>${val(settings.title,'شهادة تقدير')}</h1><div style="text-align:center"><span class="subtitle">${val(settings.subtitle,'★ تقديراً وامتناناً ★')}</span></div></div>
             <div class="body-text"><p>${val(settings.intro,'تُمنح هذه الشهادة إلى الطالب')}</p><div class="recipient-name" data-i18n-original="true">${val(student.name)}</div><div class="recipient-grade" style="font-size:20px;font-weight:800;color:${c.text};margin:-1px 0 5px;">${val(getCertificateGradeLabel(settings.grade))}</div><div class="description">${val(settings.description,'نظير جهوده المتميزة وعطائه المستمر')}</div><div class="reason">${val(settings.reason,'التفوق والتميز')}</div><p style="margin-top:18px">${val(settings.closing,'مقدمين له جزيل الشكر والتقدير على ما بذله من إخلاص وتميز، سائلين الله له دوام النجاح والتفوق.')}</p></div>
             <div class="signature-area"><div class="signature"><div class="line"></div><div class="name">${val(settings.teacher,'أ.عبدالباسط عطية')}</div><div class="title">${val(settings.teacherTitle,'معلم اللغة الإنجليزية')}</div>${(firebaseProfile&&firebaseProfile.teacherSignatureUrl)?'<img src="'+val(firebaseProfile.teacherSignatureUrl)+'" alt="توقيع المعلم" style="display:block;max-width:90px;max-height:34px;width:auto;height:auto;object-fit:contain;margin:3px auto 0">':''}</div><div class="signature"><div class="line"></div><div class="name">${val(settings.coordinator,'أ.إسماعيل هارون')}</div><div class="title">${val(settings.coordinatorTitle,'منسق اللغة الإنجليزية')}</div></div><div class="signature"><div class="line"></div><div class="name">${val(settings.vice,'أ.خالد المري')}</div><div class="title">${val(settings.viceTitle,'النائب الأكاديمي')}</div></div></div>
-            <div class="date">التاريخ: <span>${val(settings.date,defaultDate)}</span></div><img src="./assets/points-seal.jpg" alt="ختم بوينتس التعليمية" style="position:absolute;right:18mm;bottom:16mm;width:42px;height:42px;object-fit:contain;z-index:4"><div style="text-align:center;margin-top:12px;font-size:16px;color:${c.border};opacity:.5">✿ ✤ ✿</div>
+            <div class="date">التاريخ: <span>${val(settings.date,defaultDate)}</span></div><img src="/assets/points-seal.jpg?v=20261206" alt="ختم بوينتس التعليمية" style="position:absolute;right:18mm;bottom:16mm;width:42px;height:42px;object-fit:contain;z-index:4"><div style="text-align:center;margin-top:12px;font-size:16px;color:${c.border};opacity:.5">✿ ✤ ✿</div>
         </div></div>`;
     });
 
@@ -8633,7 +8681,7 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
    const header=document.createElement('div');
    header.className='points-school-print-header';
    const mark=()=>'<div class="points-school-print-mark"><img src="'+logo+'" alt="شعار وزارة التربية والتعليم والتعليم العالي القطرية"></div>';
-   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small></small><img class="points-platform-seal" src="./assets/points-seal.jpg" alt="ختم بوينتس التعليمية"></div>'+mark();
+   header.innerHTML=mark()+'<div class="points-school-print-name"><strong></strong><small></small><img class="points-platform-seal" src="/assets/points-seal.jpg?v=20261206" alt="ختم بوينتس التعليمية"></div>'+mark();
    header.querySelector('strong').textContent=school;
    header.querySelector('small').textContent=typeof getPointsBrandSchoolEnglishName==='function'?getPointsBrandSchoolEnglishName(school):'';
    root.insertBefore(header,root.firstChild);
