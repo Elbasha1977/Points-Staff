@@ -2093,7 +2093,7 @@ function exportMessagesLogToPdf() {
    form.innerHTML='<p style="color:#92400e;margin-bottom:10px">اكتب أسماء الطلاب في كل فصل، اسمًا في كل سطر. هذه القوائم تُحفظ كإرسال مستقل ولا تستبدل البيانات الحالية.</p>'+ids.map((id,i)=>'<label style="display:block;font-weight:bold;margin:10px 0 5px">'+esc(id)+'</label><textarea data-class="'+esc(id)+'" rows="5" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>').join('')+'<button id="pointsSubmitAcademicYearRoster" type="button" style="margin-top:12px;padding:10px 16px;border:0;border-radius:9px;background:#047857;color:white;font-weight:bold">إرسال قوائم العام '+esc(activeYear)+'</button><p id="pointsAcademicYearSubmitMessage" role="status" style="margin-top:8px"></p>';
    form.querySelector('button').addEventListener('click',async()=>{
     const submit=form.querySelector('button'),out=form.querySelector('#pointsAcademicYearSubmitMessage');
-    const classes=Array.from(form.querySelectorAll('textarea')).map(t=>({classId:t.dataset.class,students:t.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)}));
+    const classes=Array.from(form.querySelectorAll('textarea')).map(t=>({classId:t.dataset.class,students:t.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}));
     if(classes.some(c=>!c.students.length)){out.textContent='يرجى إدخال أسماء الطلاب في جميع الفصول المسندة إليك.';return;}
     if(!confirm('هل راجعت قوائم جميع فصولك؟ لن تتمكن من إعادة الإرسال للعام نفسه إلا بعد إعادة فتحه من المدير العام.'))return;
     submit.disabled=true;out.textContent='جارٍ حفظ القوائم...';
