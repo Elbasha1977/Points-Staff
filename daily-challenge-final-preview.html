@@ -188,7 +188,7 @@ async function openApp(user){
  ]);
  const dailyEnabled=dailyGate.success===true&&dailyGate.allowed===true;
  const hunterEnabled=hunterGate.success===true&&hunterGate.allowed===true;
- $("questionHunterAdminLink").style.display=hunterEnabled?"inline-block":"none";
+ const questionHunterAdminLink=$("questionHunterAdminLink");if(questionHunterAdminLink)questionHunterAdminLink.style.display=hunterEnabled?"inline-block":"none";
  ["dailyChallengeEditor","dailyChallengeHistory","dailyChallengeWriting"].forEach(id=>{const el=$(id);if(el)el.style.display=dailyEnabled?"":"none";});
  $("refreshBtn").style.display=dailyEnabled?"":"none";
  $("copyStudentLinkBtn").style.display=dailyEnabled?"":"none";
