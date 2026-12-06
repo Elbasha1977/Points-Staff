@@ -2062,51 +2062,7 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '
-<script id="points-academic-year-staff-ui">
-(function(){
- 'use strict';
- function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function install(){
-  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.role!=='staff'||document.getElementById('pointsAcademicYearStaff'))return;
-  const host=document.querySelector('.container')||document.body;
-  const panel=document.createElement('section');panel.id='pointsAcademicYearStaff';
-  panel.style.cssText='margin:16px auto;padding:16px;border:2px solid #d4af37;border-radius:16px;background:#fff;max-width:1100px;box-shadow:0 5px 18px #00000012';
-  panel.innerHTML='<h3 style="color:#17315f;margin-bottom:6px">📚 تحديث العام الدراسي</h3><p id="pointsAcademicYearStaffStatus" style="color:#475569;margin:0 0 12px">جارٍ التحقق من حالة العام الدراسي...</p><button id="pointsOpenAcademicYearRoster" type="button" disabled style="padding:10px 16px;border:0;border-radius:9px;background:#17315f;color:#fff;font-weight:bold;cursor:pointer">تحديث قوائم طلابي</button><div id="pointsAcademicYearRosterForm" style="display:none;margin-top:14px"></div>';
-  host.insertBefore(panel,host.firstChild);
-  const status=panel.querySelector('#pointsAcademicYearStaffStatus'),btn=panel.querySelector('#pointsOpenAcademicYearRoster'),form=panel.querySelector('#pointsAcademicYearRosterForm');
-  let activeYear='';
-  (async()=>{try{
-    const call=firebase.app().functions('us-central1').httpsCallable('getAcademicYearStatus'),r=await call({}),d=r.data||{};
-    activeYear=String(d.yearId||'');
-    if(!activeYear){status.textContent='لم يفعّل المدير العام عامًا دراسيًا جديدًا بعد. سيظل زر التحديث مقفلاً حتى التفعيل.';return;}
-    if(d.completed){status.textContent='تم تحديث قوائمك للعام '+activeYear+'. لا يمكن تكرار التحديث إلا بعد إعادة فتحه من المدير العام.';return;}
-    status.textContent='العام النشط: '+activeYear+'. حدّث قوائم جميع الفصول المسندة إليك مرة واحدة.';
-    const now=new Date(),month=now.getMonth(),day=now.getDate();
-    if(month===8&&day>=1&&day<=14)status.textContent+=' تذكير: يرجى إكمال تحديث القوائم خلال أول أسبوعين من سبتمبر.';
-    btn.disabled=false;
-   }catch(e){status.textContent='تعذر التحقق من العام الدراسي: '+(e.message||e);}})();
-  btn.addEventListener('click',()=>{
-   const ids=Array.isArray(firebaseProfile.classIds)?firebaseProfile.classIds:[];
-   if(!ids.length){status.textContent='لا توجد فصول مسندة إلى حسابك.';return;}
-   form.style.display='block';
-   form.innerHTML='<p style="color:#92400e;margin-bottom:10px">اكتب أسماء الطلاب في كل فصل، اسمًا في كل سطر. هذه القوائم تُحفظ كإرسال مستقل ولا تستبدل البيانات الحالية.</p>'+ids.map((id,i)=>'<label style="display:block;font-weight:bold;margin:10px 0 5px">'+esc(id)+'</label><textarea data-class="'+esc(id)+'" rows="5" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>').join('')+'<button id="pointsSubmitAcademicYearRoster" type="button" style="margin-top:12px;padding:10px 16px;border:0;border-radius:9px;background:#047857;color:white;font-weight:bold">إرسال قوائم العام '+esc(activeYear)+'</button><p id="pointsAcademicYearSubmitMessage" role="status" style="margin-top:8px"></p>';
-   form.querySelector('button').addEventListener('click',async()=>{
-    const submit=form.querySelector('button'),out=form.querySelector('#pointsAcademicYearSubmitMessage');
-    const classes=Array.from(form.querySelectorAll('textarea')).map(t=>({classId:t.dataset.class,students:t.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}));
-    if(classes.some(c=>!c.students.length)){out.textContent='يرجى إدخال أسماء الطلاب في جميع الفصول المسندة إليك.';return;}
-    if(!confirm('هل راجعت قوائم جميع فصولك؟ لن تتمكن من إعادة الإرسال للعام نفسه إلا بعد إعادة فتحه من المدير العام.'))return;
-    submit.disabled=true;out.textContent='جارٍ حفظ القوائم...';
-    try{const call=firebase.app().functions('us-central1').httpsCallable('submitAcademicYearRosters');const r=await call({classRosters:classes});out.textContent=(r.data&&r.data.message)||'تم إرسال القوائم.';out.style.color='#047857';btn.disabled=true;status.textContent='تم إرسال قوائم العام '+activeYear+'.';}
-    catch(e){out.textContent='تعذر الإرسال: '+(e.message||e);out.style.color='#b91c1c';submit.disabled=false;}
-   });
-  });
- }
- const timer=setInterval(()=>{try{install();if(document.getElementById('pointsAcademicYearStaff'))clearInterval(timer);}catch(e){console.warn(e);}},800);
-})();
-</script>
-
-</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
@@ -8446,6 +8402,48 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addIdentity);else addIdentity();
  const observer=new MutationObserver(addIdentity);
  observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script id="points-academic-year-staff-ui">
+(function(){
+ 'use strict';
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function install(){
+  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.role!=='staff'||document.getElementById('pointsAcademicYearStaff'))return;
+  const host=document.querySelector('.container')||document.body;
+  const panel=document.createElement('section');panel.id='pointsAcademicYearStaff';
+  panel.style.cssText='margin:16px auto;padding:16px;border:2px solid #d4af37;border-radius:16px;background:#fff;max-width:1100px;box-shadow:0 5px 18px #00000012';
+  panel.innerHTML='<h3 style="color:#17315f;margin-bottom:6px">📚 تحديث العام الدراسي</h3><p id="pointsAcademicYearStaffStatus" style="color:#475569;margin:0 0 12px">جارٍ التحقق من حالة العام الدراسي...</p><button id="pointsOpenAcademicYearRoster" type="button" disabled style="padding:10px 16px;border:0;border-radius:9px;background:#17315f;color:#fff;font-weight:bold;cursor:pointer">تحديث قوائم طلابي</button><div id="pointsAcademicYearRosterForm" style="display:none;margin-top:14px"></div>';
+  host.insertBefore(panel,host.firstChild);
+  const status=panel.querySelector('#pointsAcademicYearStaffStatus'),btn=panel.querySelector('#pointsOpenAcademicYearRoster'),form=panel.querySelector('#pointsAcademicYearRosterForm');
+  let activeYear='';
+  (async()=>{try{
+    const call=firebase.app().functions('us-central1').httpsCallable('getAcademicYearStatus'),r=await call({}),d=r.data||{};
+    activeYear=String(d.yearId||'');
+    if(!activeYear){status.textContent='لم يفعّل المدير العام عامًا دراسيًا جديدًا بعد. سيظل زر التحديث مقفلاً حتى التفعيل.';return;}
+    if(d.completed){status.textContent='تم تحديث قوائمك للعام '+activeYear+'. لا يمكن تكرار التحديث إلا بعد إعادة فتحه من المدير العام.';return;}
+    status.textContent='العام النشط: '+activeYear+'. حدّث قوائم جميع الفصول المسندة إليك مرة واحدة.';
+    const now=new Date(),month=now.getMonth(),day=now.getDate();
+    if(month===8&&day>=1&&day<=14)status.textContent+=' تذكير: يرجى إكمال تحديث القوائم خلال أول أسبوعين من سبتمبر.';
+    btn.disabled=false;
+   }catch(e){status.textContent='تعذر التحقق من العام الدراسي: '+(e.message||e);}})();
+  btn.addEventListener('click',()=>{
+   const ids=Array.isArray(firebaseProfile.classIds)?firebaseProfile.classIds:[];
+   if(!ids.length){status.textContent='لا توجد فصول مسندة إلى حسابك.';return;}
+   form.style.display='block';
+   form.innerHTML='<p style="color:#92400e;margin-bottom:10px">اكتب أسماء الطلاب في كل فصل، اسمًا في كل سطر. هذه القوائم تُحفظ كإرسال مستقل ولا تستبدل البيانات الحالية.</p>'+ids.map((id,i)=>'<label style="display:block;font-weight:bold;margin:10px 0 5px">'+esc(id)+'</label><textarea data-class="'+esc(id)+'" rows="5" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>').join('')+'<button id="pointsSubmitAcademicYearRoster" type="button" style="margin-top:12px;padding:10px 16px;border:0;border-radius:9px;background:#047857;color:white;font-weight:bold">إرسال قوائم العام '+esc(activeYear)+'</button><p id="pointsAcademicYearSubmitMessage" role="status" style="margin-top:8px"></p>';
+   form.querySelector('button').addEventListener('click',async()=>{
+    const submit=form.querySelector('button'),out=form.querySelector('#pointsAcademicYearSubmitMessage');
+    const classes=Array.from(form.querySelectorAll('textarea')).map(t=>({classId:t.dataset.class,students:t.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}));
+    if(classes.some(c=>!c.students.length)){out.textContent='يرجى إدخال أسماء الطلاب في جميع الفصول المسندة إليك.';return;}
+    if(!confirm('هل راجعت قوائم جميع فصولك؟ لن تتمكن من إعادة الإرسال للعام نفسه إلا بعد إعادة فتحه من المدير العام.'))return;
+    submit.disabled=true;out.textContent='جارٍ حفظ القوائم...';
+    try{const call=firebase.app().functions('us-central1').httpsCallable('submitAcademicYearRosters');const r=await call({classRosters:classes});out.textContent=(r.data&&r.data.message)||'تم إرسال القوائم.';out.style.color='#047857';btn.disabled=true;status.textContent='تم إرسال قوائم العام '+activeYear+'.';}
+    catch(e){out.textContent='تعذر الإرسال: '+(e.message||e);out.style.color='#b91c1c';submit.disabled=false;}
+   });
+  });
+ }
+ const timer=setInterval(()=>{try{install();if(document.getElementById('pointsAcademicYearStaff'))clearInterval(timer);}catch(e){console.warn(e);}},800);
 })();
 </script>
 </body>
