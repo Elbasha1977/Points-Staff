@@ -1611,6 +1611,9 @@ body{overscroll-behavior-y:auto}
 const firebaseConfig={apiKey:"AIzaSyCAeHOVGUpG7WcPcUh0XtBvmTwLGdcBCJE",authDomain:"school-points-qatar.firebaseapp.com",projectId:"school-points-qatar",storageBucket:"school-points-qatar.firebasestorage.app",messagingSenderId:"689880020347",appId:"1:689880020347:web:24305b6f89ac3448acb9de"};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const firebaseAuth=firebase.auth(), firestoreDb=firebase.firestore();
+// Explicit bridge for the isolated authentication bootstrap (separate script scope).
+window.firebaseAuth = firebaseAuth;
+window.firestoreDb = firestoreDb;
 let firebaseCurrentUser=null, firebaseProfile=null, firebaseSyncReady=false;
 const FIRESTORE_DATA_DOC=firestoreDb.collection('schoolData').doc('main');
 const FIRESTORE_PROFILE_COLLECTION=firestoreDb.collection('users');
@@ -8205,6 +8208,9 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
 </script>
 
 <script id="points-auth-bootstrap-20261206">
+// Explicitly bind Firebase Auth from the main application bootstrap.
+const firebaseAuth = window.firebaseAuth || (window.firebase && window.firebase.auth ? window.firebase.auth() : null);
+if (!firebaseAuth) console.error("Firebase Auth bridge unavailable before login bootstrap.");
 // ==================== نظام تسجيل الدخول ====================
 // ==================== نظام تسجيل الدخول ====================
 (function() {
