@@ -7743,8 +7743,24 @@ document.getElementById('loginBtn').onclick = async function() {
         };
     }
     
-    loadUsersData();
+    // Login must always be shown even if optional legacy browser storage is blocked or full.
+    try {
+        loadUsersData();
+    } catch (storageError) {
+        console.warn('Legacy local account cache unavailable; continuing with Firebase sign-in:', storageError);
+        usersData = usersData || {};
+    }
+    // Firebase authentication is mandatory: never expose the dashboard before credentials are entered.
     showLoginScreen();
+    const mandatoryLoginOverlay = document.getElementById('loginOverlay');
+    const protectedDashboard = document.querySelector('.container');
+    if (protectedDashboard) protectedDashboard.style.display = 'none';
+    if (mandatoryLoginOverlay) {
+        mandatoryLoginOverlay.style.display = 'flex';
+        mandatoryLoginOverlay.style.visibility = 'visible';
+        mandatoryLoginOverlay.style.opacity = '1';
+        mandatoryLoginOverlay.style.zIndex = '200000';
+    }
 })();
 
 // ==================== تصدير الدوال للنطاق العام ====================
