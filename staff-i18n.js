@@ -3021,7 +3021,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     document.body.classList.toggle("points-language-en", language === "en");
     if (!document.getElementById("points-language-style")) {
       const style = document.createElement("style"); style.id = "points-language-style";
-      style.textContent = "body.points-language-en #points-language-switch{right:auto!important;left:12px!important}body.points-language-en .modal-content{direction:ltr!important;text-align:left}body.points-language-en .search-box input,body.points-language-en .message-textarea{direction:ltr;text-align:left}body.points-language-en .dropdown-content{right:auto;left:0}body.points-language-en .table th:nth-child(2),body.points-language-en .table td:nth-child(2){text-align:left;padding-left:30px;padding-right:12px}";
+      style.textContent = "body.points-language-en .modal-content{direction:ltr!important;text-align:left}body.points-language-en .search-box input,body.points-language-en .message-textarea{direction:ltr;text-align:left}body.points-language-en .dropdown-content{right:auto;left:0}body.points-language-en .table th:nth-child(2),body.points-language-en .table td:nth-child(2){text-align:left;padding-left:30px;padding-right:12px}";
       document.head.appendChild(style);
     }
     translateAll(document.head);
@@ -3035,7 +3035,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
   function buildSwitch() {
     if (!document.body) return;
     let btn = document.getElementById("points-language-switch");
-    if (!btn) { btn = document.createElement("button"); btn.id = "points-language-switch"; document.body.appendChild(btn); }
+    if (!btn) { btn = document.createElement("button"); btn.id = "points-language-switch"; const host = document.querySelector(".header-buttons > div:nth-child(2)") || document.body; host.insertBefore(btn, host.firstChild); }
     let menu = document.getElementById("points-language-menu");
     if (!menu) {
       menu = document.createElement("div"); menu.id = "points-language-menu"; menu.setAttribute("data-i18n-original", "1"); menu.setAttribute("role", "menu"); menu.hidden = true;
@@ -3044,12 +3044,12 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     }
     if (btn.dataset.languageSwitchReady === "1") return;
     btn.dataset.languageSwitchReady = "1"; btn.type = "button"; btn.setAttribute("aria-haspopup", "menu"); btn.setAttribute("aria-controls", "points-language-menu"); btn.setAttribute("aria-expanded", "false");
-    btn.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;top:14px!important;right:14px!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;border:1px solid #d6b65d!important;border-radius:18px!important;padding:11px 18px!important;background:#172554!important;color:#fff!important;font:700 15px Tahoma,Arial!important;box-shadow:0 5px 18px #142d4e25!important;cursor:pointer!important;min-width:145px!important;width:auto!important;height:auto!important;touch-action:manipulation";
+    btn.style.cssText = "display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;box-sizing:border-box";
     menu.style.cssText = "position:fixed;top:68px;right:14px;z-index:2147483647;min-width:145px;padding:7px;border:1px solid #d6b65d;border-radius:14px;background:#fffdf7;box-shadow:0 10px 28px #142d4e35;direction:rtl";
     if (!document.getElementById("points-language-menu-style")) { const st = document.createElement("style"); st.id = "points-language-menu-style"; st.textContent = "#points-language-menu[hidden]{display:none!important}#points-language-menu:not([hidden]){display:grid!important;gap:6px}#points-language-menu button{width:100%;border:0;border-radius:9px;padding:11px 14px;background:#f1f5f9;color:#172554;font:700 14px Tahoma,Arial;cursor:pointer;text-align:center}#points-language-menu button:hover,#points-language-menu button:focus{background:#f4e7bd;outline:2px solid #d6b65d}"; document.head.appendChild(st); }
     function refreshLabels() { btn.textContent = language === "en" ? "Change Language" : "تغيير اللغة"; const ar = menu.querySelector('[data-lang-choice="ar"]'); const en = menu.querySelector('[data-lang-choice="en"]'); if (ar) ar.textContent = language === "en" ? "العربية" : "العربية ✓"; if (en) en.textContent = language === "en" ? "English ✓" : "English"; }
     function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
-    btn.onclick = function(event) { event.preventDefault(); event.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", menu.hidden ? "false" : "true"); };
+    btn.onclick = function(event) { event.preventDefault(); event.stopPropagation(); const rect = btn.getBoundingClientRect(); menu.style.top = (rect.bottom + 6) + "px"; menu.style.right = Math.max(8, window.innerWidth - rect.right) + "px"; menu.style.left = "auto"; menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", menu.hidden ? "false" : "true"); };
     menu.addEventListener("click", function(event) { const choice = event.target.closest("[data-lang-choice]"); if (!choice) return; event.preventDefault(); event.stopPropagation(); language = choice.getAttribute("data-lang-choice") === "en" ? "en" : "ar"; try { localStorage.setItem("pointsStaffLanguage", language); } catch (_) {} applyDirection(); refreshLabels(); closeMenu(); });
     document.addEventListener("click", function(event) { if (!menu.hidden && !menu.contains(event.target) && event.target !== btn) closeMenu(); });
     document.addEventListener("keydown", function(event) { if (event.key === "Escape" && !menu.hidden) { closeMenu(); btn.focus(); } });
