@@ -8403,14 +8403,17 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
  'use strict';
  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function install(){
-  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.role!=='staff'||document.getElementById('pointsAcademicYearStaff'))return;
+  const role=firebaseProfile&&firebaseProfile.role;
+  const isGeneralAdmin=role==='admin';
+  if(!firebaseCurrentUser||!firebaseProfile||!(role==='staff'||isGeneralAdmin)||document.getElementById('pointsAcademicYearStaff'))return;
   const host=document.querySelector('.container')||document.body;
   const panel=document.createElement('section');panel.id='pointsAcademicYearStaff';
   panel.style.cssText='margin:16px auto;padding:16px;border:2px solid #d4af37;border-radius:16px;background:#fff;max-width:1100px;box-shadow:0 5px 18px #00000012;position:relative;z-index:50;display:block!important;visibility:visible!important';
-  panel.innerHTML='<h3 style="color:#17315f;margin-bottom:6px">📚 تحديث العام الدراسي</h3><p id="pointsAcademicYearStaffStatus" style="color:#475569;margin:0 0 12px">جارٍ التحقق من حالة العام الدراسي...</p><button id="pointsOpenAcademicYearRoster" type="button" disabled style="padding:10px 16px;border:0;border-radius:9px;background:#17315f;color:#fff;font-weight:bold;cursor:pointer">تحديث قوائم طلابي</button><div id="pointsAcademicYearRosterForm" style="display:none;margin-top:14px"></div>';
+  panel.innerHTML='<h3 style="color:#17315f;margin-bottom:6px">📚 '+(isGeneralAdmin?'إدارة العام الدراسي الجديد':'تحديث العام الدراسي')+'</h3><p id="pointsAcademicYearStaffStatus" style="color:#475569;margin:0 0 12px">'+(isGeneralAdmin?'يمكنك متابعة حالة العام الدراسي من هنا. زر الإجراء سيظل غير مفعّل حتى موعد بدء التحديث.':'جارٍ التحقق من حالة العام الدراسي...')+'</p><button id="pointsOpenAcademicYearRoster" type="button" disabled style="padding:10px 16px;border:0;border-radius:9px;background:#64748b;color:#fff;font-weight:bold;cursor:not-allowed">'+(isGeneralAdmin?'تحديث العام الدراسي (غير مفعّل حاليًا)':'تحديث قوائم طلابي')+'</button><div id="pointsAcademicYearRosterForm" style="display:none;margin-top:14px"></div>';
   host.insertBefore(panel,host.firstChild);
   const status=panel.querySelector('#pointsAcademicYearStaffStatus'),btn=panel.querySelector('#pointsOpenAcademicYearRoster'),form=panel.querySelector('#pointsAcademicYearRosterForm');
   let activeYear='';
+  if(isGeneralAdmin){btn.disabled=true;return;}
   (async()=>{try{
     const call=firebase.app().functions('us-central1').httpsCallable('getAcademicYearStatus'),r=await call({}),d=r.data||{};
     activeYear=String(d.yearId||'');
@@ -8437,7 +8440,7 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
    });
   });
  }
- const ensureAcademicYearPanel=()=>{try{if(firebaseCurrentUser&&firebaseProfile&&firebaseProfile.role==='staff'&&!document.getElementById('pointsAcademicYearStaff'))install();}catch(e){console.warn('Academic year panel retry failed:',e);}};
+ const ensureAcademicYearPanel=()=>{try{if(firebaseCurrentUser&&firebaseProfile&&(firebaseProfile.role==='staff'||firebaseProfile.role==='admin')&&!document.getElementById('pointsAcademicYearStaff'))install();}catch(e){console.warn('Academic year panel retry failed:',e);}};
  const timer=setInterval(()=>{ensureAcademicYearPanel();if(document.getElementById('pointsAcademicYearStaff'))clearInterval(timer);},800);
  const observer=new MutationObserver(ensureAcademicYearPanel);
  observer.observe(document.documentElement,{childList:true,subtree:true});
