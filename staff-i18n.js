@@ -4,6 +4,18 @@
   window.__POINTS_STAFF_I18N__ = true;
 
   const translations = {
+    "بصمة إبداع • رؤية تعليمية":"A Creative Touch • An Educational Vision",
+    "عن مطوّر المنصة":"About the Platform Developer",
+    "عبدالباسط عطية":"Abdelbaset Atia",
+    "معلم اللغة الإنجليزية ومبرمج منصة بوينتس التعليمية":"English Teacher and Developer of the Points Educational Platform",
+    "انطلاقًا من شغفي بالتعليم وإيماني بدور التقنية في تطويره، صممت وطوّرت منصة بوينتس التعليمية لتكون أداةً مساندة للمعلم، وحافزًا للطالب، ووسيلةً عملية لتعزيز التفاعل الصفي ومتابعة التقدم وتحليل النتائج. أطمح أن تسهم المنصة في بيئة تعليمية أكثر تفاعلًا وتنظيمًا وتميّزًا.":"Driven by my passion for education and my belief in the role of technology in its development, I designed and developed the Points Educational Platform to support teachers, motivate students, and provide practical tools for classroom engagement, progress monitoring, and results analysis. I hope it contributes to a more interactive, organized, and inspiring learning environment.",
+    "البريد الإلكتروني الرسمي":"Official Email Address",
+    "رقم الهاتف":"Phone Number",
+    "تواصل عبر واتساب على الرقم نفسه":"Contact me on WhatsApp at the same number",
+    "بوينتس التعليمية":"Points Educational Platform",
+    "نرتقي بالتعليم بالإبداع":"Advancing Education Through Creativity",
+    "مدرسة أحمد بن راشد المريخي الابتدائية للبنين":"Ahmed Bin Rashid Al-Marrihi Primary School for Boys",
+    "شعار بوينتس التعليمية":"Points Educational Platform Logo",
     "إدارة العام الدراسي الجديد":"Academic Year Management",
     "تحديث العام الدراسي":"Academic Year Update",
     "تحديث العام الدراسي (غير مفعّل حاليًا)":"Academic Year Update (Currently Disabled)",
