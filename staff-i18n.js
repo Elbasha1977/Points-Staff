@@ -27,7 +27,7 @@
     "تم إرسال القوائم.":"The student lists have been submitted.",
     "تم إرسال قوائم العام ":"Student lists submitted for academic year ",
     "تعذر التحقق من العام الدراسي: ":"Could not verify the academic year: ",
-    "تعذر الإرسال: ":"Submission failed: ";
+    "تعذر الإرسال: ":"Submission failed: ",
     "توقيعي الإلكتروني":"My Electronic Signature",
     "ارفع صورة توقيعك مرة واحدة. سيُحفظ التوقيع في ملف حسابك المرخص ويُستخدم تلقائياً في تقاريرك.":"Upload your signature image once. It will be saved to your licensed account profile and automatically used in your reports.",
     "لم يتم رفع توقيع لهذا الحساب بعد":"No signature has been uploaded for this account yet",
