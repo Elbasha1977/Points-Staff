@@ -882,7 +882,7 @@ body{overscroll-behavior-y:auto}
     <div class="header">
         <div class="header-top">
             <div class="developer-corner">
-                <img src="/assets/abdelbaset-atia.jpg?v=20261206" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/Elbasha1977/Points-Staff/main/assets/abdelbaset-atia.jpg';" alt="Abdelbaset Atia" class="developer-image" id="developerImage">
+                <img src="./assets/abdelbaset-atia.jpg?v=20261206" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/Elbasha1977/Points-Staff/main/assets/abdelbaset-atia.jpg';" alt="Abdelbaset Atia" class="developer-image" id="developerImage">
                 <div class="developer-name">Abdelbaset Atia</div>
             </div>
             <div class="datetime-rectangle" id="datetimeDisplay">
@@ -1575,7 +1575,7 @@ body{overscroll-behavior-y:auto}
       <h2 id="developerAboutTitle">عن مطوّر المنصة</h2>
       <div class="developer-about-divider"><span></span> ✧ <span></span></div>
       <div class="developer-about-person">
-        <img class="developer-about-avatar" src="/assets/abdelbaset-atia.jpg?v=20261206" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/Elbasha1977/Points-Staff/main/assets/abdelbaset-atia.jpg';" alt="عبدالباسط عطية">
+        <img class="developer-about-avatar" src="./assets/abdelbaset-atia.jpg?v=20261206" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/Elbasha1977/Points-Staff/main/assets/abdelbaset-atia.jpg';" alt="عبدالباسط عطية">
         <div><div class="developer-about-name">عبدالباسط عطية</div><div class="developer-about-role">معلم اللغة الإنجليزية ومبرمج منصة بوينتس التعليمية</div></div>
       </div>
       <p class="developer-about-message">انطلاقًا من شغفي بالتعليم وإيماني بدور التقنية في تطويره، صممت وطوّرت منصة بوينتس التعليمية لتكون أداةً مساندة للمعلم، وحافزًا للطالب، ووسيلةً عملية لتعزيز التفاعل الصفي ومتابعة التقدم وتحليل النتائج. أطمح أن تسهم المنصة في بيئة تعليمية أكثر تفاعلًا وتنظيمًا وتميّزًا.</p>
@@ -1593,9 +1593,9 @@ body{overscroll-behavior-y:auto}
       </div>
       <div class="developer-about-footer developer-about-single-footer">مدرسة أحمد بن راشد المريخي الابتدائية للبنين <span>•</span> بوينتس التعليمية</div>
       <div class="developer-about-bottom-actions" aria-label="شعار بوينتس وزر الإغلاق">
-        <img class="developer-about-corner-seal developer-about-corner-seal-left" src="/assets/points-seal.jpg?v=20261206" alt="شعار بوينتس التعليمية">
+        <img class="developer-about-corner-seal developer-about-corner-seal-left" src="./assets/points-seal.jpg?v=20261206" alt="شعار بوينتس التعليمية">
         <button class="developer-about-action" type="button" onclick="closeImageModal()">إغلاق</button>
-        <img class="developer-about-corner-seal developer-about-corner-seal-right" src="/assets/points-seal.jpg?v=20261206" alt="شعار بوينتس التعليمية">
+        <img class="developer-about-corner-seal developer-about-corner-seal-right" src="./assets/points-seal.jpg?v=20261206" alt="شعار بوينتس التعليمية">
       </div>
     </div>
   </div>
@@ -2365,7 +2365,29 @@ function exportMessagesLogToPdf() {
     html += '</tbody></table></div>';
     
     const printWindow = window.open('', '_blank');
-    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '</body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '
+<style id="points-mobile-finish-20261206">
+@media(max-width:1099px){.header-buttons .ga-launch-row-inline{display:flex!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;flex:0 0 100%!important;margin:8px 0 2px!important}.header-buttons #points-grade-analysis-launch{display:flex!important;width:100%!important;min-width:0!important;min-height:68px!important;padding:15px 14px!important;white-space:normal!important;text-align:center!important;font-size:clamp(16px,4vw,20px)!important;border-radius:16px!important;box-sizing:border-box!important}}
+@media(min-width:1100px){.header-buttons .ga-launch-row-inline{display:flex!important;width:100%!important}.header-buttons #points-grade-analysis-launch{width:100%!important;min-width:0!important;white-space:normal!important}}
+.developer-about-card{background:radial-gradient(circle at 50% 0%,#294b70 0%,#122b4b 48%,#09182d 100%)!important;border:2px solid #e1bd58!important;box-shadow:0 0 0 4px rgba(225,189,88,.12),0 24px 80px rgba(0,0,0,.55)!important}
+.developer-about-content.developer-about-exact{gap:0!important}
+.developer-about-kicker{color:#ffd66e!important;font-size:clamp(15px,2.1vw,22px)!important;font-weight:950!important;text-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+.developer-about-content h2{color:#ff4b5c!important;font-size:clamp(30px,4.5vw,46px)!important;font-weight:1000!important;text-shadow:0 2px 12px rgba(255,45,65,.22)!important;line-height:1.25!important}
+.developer-about-name{color:#ffe08a!important;font-size:clamp(25px,3.3vw,36px)!important;font-weight:1000!important}
+.developer-about-role{color:#fff!important;font-size:clamp(16px,2vw,21px)!important;font-weight:900!important;line-height:1.6!important}
+.developer-about-message{color:#fff!important;font-size:clamp(16px,1.8vw,20px)!important;font-weight:800!important;line-height:1.9!important;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.055))!important;border:1px solid rgba(255,220,135,.35)!important;box-shadow:0 8px 24px rgba(0,0,0,.14)!important}
+.developer-about-contact-panel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:15px!important;border:1px solid rgba(230,196,108,.7)!important;background:rgba(4,16,32,.32)!important}
+.developer-about-contact-row{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:12px 9px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:rgba(255,255,255,.075)!important}
+.developer-about-contact-label{font-size:clamp(14px,1.7vw,18px)!important;color:#ffd66e!important;font-weight:950!important;text-align:center!important}
+.developer-about-contact-row a{display:inline-block!important;width:auto!important;max-width:100%!important;padding:7px 10px!important;border-radius:10px!important;background:rgba(255,255,255,.09)!important;color:#fff!important;font-size:clamp(14px,1.6vw,18px)!important;font-weight:950!important;overflow-wrap:anywhere!important;text-align:center!important}
+.developer-about-contact-separator{display:none!important}
+.developer-about-whatsapp-link{grid-column:1/-1!important;width:fit-content!important;max-width:100%!important;margin:0 auto!important;padding:11px 22px!important;font-size:clamp(14px,1.7vw,18px)!important;box-shadow:0 6px 18px rgba(22,163,74,.22)!important}
+.developer-about-single-footer{color:#ffe08a!important;font-size:clamp(14px,1.8vw,19px)!important;font-weight:950!important}
+.developer-about-avatar{object-position:center 30%!important;border:4px solid #ffd66e!important;box-shadow:0 0 0 5px rgba(255,214,110,.16),0 8px 24px rgba(0,0,0,.28)!important}
+@media(max-width:700px){.developer-about-modal{padding:7px!important}.developer-about-card{width:96vw!important;height:auto!important;max-height:94dvh!important;overflow-y:auto!important;border-radius:22px!important}.developer-about-content.developer-about-exact{height:auto!important;min-height:100%!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;padding:24px 13px 16px!important}.developer-about-emblem{display:grid!important;width:38px!important;height:38px!important;font-size:26px!important;margin:0 auto 6px!important}.developer-about-kicker{font-size:15px!important}.developer-about-content h2{font-size:30px!important;margin:7px 0 9px!important}.developer-about-divider{margin:8px auto 13px!important}.developer-about-person{gap:12px!important;margin:0 auto 12px!important;flex-wrap:nowrap!important}.developer-about-avatar{width:76px!important;height:76px!important;flex:0 0 76px!important}.developer-about-name{font-size:25px!important}.developer-about-role{font-size:15px!important;line-height:1.55!important}.developer-about-message{font-size:15px!important;line-height:1.8!important;padding:13px 12px!important;margin:9px 0 12px!important}.developer-about-contact-panel{grid-template-columns:1fr!important;gap:8px!important;padding:10px!important}.developer-about-contact-row{padding:10px 8px!important;gap:5px!important}.developer-about-contact-label{font-size:15px!important}.developer-about-contact-row a{font-size:15px!important;max-width:100%!important}.developer-about-whatsapp-link{width:100%!important;text-align:center!important;font-size:14px!important}.developer-about-single-footer{font-size:14px!important;line-height:1.65!important;margin:12px 0 5px!important}.developer-about-bottom-actions{min-height:66px!important;padding:4px 66px 0!important}.developer-about-corner-seal{width:54px!important;height:54px!important}.developer-about-action{min-width:105px!important;padding:9px 18px!important;font-size:15px!important}}
+</style>
+
+</body></html>');
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 500);
 }
@@ -6468,9 +6490,7 @@ document.getElementById('selectedClassDisplay').innerHTML = '📚 الصف ال�
 updateCurrentClassDisplayText();
 
     initMonthlyData();
-    const devImg = document.getElementById('developerImage');
-    const savedImg = localStorage.getItem('developerImage');
-    if (savedImg && devImg) devImg.src = savedImg;
+    // Keep the verified project portrait as the single source of truth.
 }
 
 function saveAllData() {
@@ -6872,9 +6892,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(updateDateTimeDisplay, 1000);
     updateDateTimeDisplay();
     
-    const devImg = document.getElementById('developerImage');
-    const savedImg = localStorage.getItem('developerImage');
-    if(savedImg && devImg) devImg.src = savedImg;
+    // Do not replace the verified portrait with stale browser-local image data.
     
     document.getElementById('selectClassDropdown').onclick = function() { showSelectClassModal(); };
     document.getElementById('addClassDropdown').onclick = function() { showAddClassModal(); };
