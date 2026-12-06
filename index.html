@@ -2082,6 +2082,8 @@ function exportMessagesLogToPdf() {
     if(!activeYear){status.textContent='لم يفعّل المدير العام عامًا دراسيًا جديدًا بعد. سيظل زر التحديث مقفلاً حتى التفعيل.';return;}
     if(d.completed){status.textContent='تم تحديث قوائمك للعام '+activeYear+'. لا يمكن تكرار التحديث إلا بعد إعادة فتحه من المدير العام.';return;}
     status.textContent='العام النشط: '+activeYear+'. حدّث قوائم جميع الفصول المسندة إليك مرة واحدة.';
+    const now=new Date(),month=now.getMonth(),day=now.getDate();
+    if(month===8&&day>=1&&day<=14)status.textContent+=' تذكير: يرجى إكمال تحديث القوائم خلال أول أسبوعين من سبتمبر.';
     btn.disabled=false;
    }catch(e){status.textContent='تعذر التحقق من العام الدراسي: '+(e.message||e);}})();
   btn.addEventListener('click',()=>{
