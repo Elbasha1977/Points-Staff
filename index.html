@@ -8208,12 +8208,13 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
 </script>
 
 <script id="points-auth-bootstrap-20261206">
-// Explicitly bind Firebase Auth from the main application bootstrap.
-const firebaseAuth = window.firebaseAuth || (window.firebase && window.firebase.auth ? window.firebase.auth() : null);
-if (!firebaseAuth) console.error("Firebase Auth bridge unavailable before login bootstrap.");
+// Explicitly bridge Firebase Auth without redeclaring the main script's global const.
+window.__POINTS_FIREBASE_AUTH__ = window.firebaseAuth || (window.firebase && window.firebase.auth ? window.firebase.auth() : null);
 // ==================== نظام تسجيل الدخول ====================
 // ==================== نظام تسجيل الدخول ====================
 (function() {
+    const firebaseAuth = window.__POINTS_FIREBASE_AUTH__ || window.firebaseAuth;
+    if (!firebaseAuth) console.error("Firebase Auth bridge unavailable inside login bootstrap.");
     const USERS_STORAGE_KEY = 'school_users_data_complete';
     const PENDING_KEY = 'school_pending_requests_complete';
     const LEGACY_ADMIN_CODE = 'Anhs7293@';
