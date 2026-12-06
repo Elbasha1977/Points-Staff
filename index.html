@@ -691,6 +691,8 @@ input,select,textarea{border-radius:10px}
 .developer-about-role{margin-top:7px;color:#a9d8ff;font-size:15px;font-weight:800}
 .developer-about-message{max-width:540px;margin:22px auto;padding:17px 19px;border:1px solid rgba(154,195,231,.25);border-radius:17px;background:rgba(255,255,255,.055);color:#e4edf8;font-size:15px;line-height:2.05}
 .developer-about-contact{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.developer-about-whatsapp{grid-column:1/-1;max-width:100%;border-color:rgba(111,205,164,.55)}
+.developer-about-whatsapp .developer-about-contact-icon{background:linear-gradient(145deg,#b9f0d3,#42a978);color:#103b2a}
 .developer-about-contact-item{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 12px;border-radius:15px;border:1px solid rgba(226,193,110,.42);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(86,151,209,.09));color:#fff;text-decoration:none;box-shadow:0 5px 18px rgba(0,0,0,.12);transition:transform .2s,border-color .2s}
 .developer-about-contact-item:hover{transform:translateY(-2px);border-color:#f0d27f}
 .developer-about-contact-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#f6e5aa,#c69a3c);color:#102846;font-size:20px;font-weight:900}
@@ -1482,6 +1484,11 @@ body{overscroll-behavior-y:auto}
       <div class="developer-about-name">عبدالباسط عطية</div>
       <div class="developer-about-role">معلم اللغة الإنجليزية ومبرمج منصة بوينتس التعليمية</div>
       <p class="developer-about-message">طُوّرت منصة بوينتس التعليمية انطلاقًا من خبرة ميدانية في التعليم وشغف بتوظيف التقنية لخدمة المعلم والطالب. تجمع المنصة بين التحفيز الصفي، ومتابعة تعلم الطلاب، وتحليل النتائج؛ بهدف بناء بيئة تعليمية أكثر تفاعلًا وتنظيمًا وتميّزًا.</p>
+      <div class="developer-about-contact">
+        <a href="mailto:a.atia1201@education.qa" class="developer-about-contact-item"><span class="developer-about-contact-icon">✉</span><span><small>البريد الإلكتروني الرسمي</small><strong dir="ltr">a.atia1201@education.qa</strong></span></a>
+        <a href="tel:+97433217162" class="developer-about-contact-item"><span class="developer-about-contact-icon">☎</span><span><small>رقم الهاتف</small><strong dir="ltr">+974 33217162</strong></span></a>
+        <a href="https://wa.me/97433217162" target="_blank" rel="noopener noreferrer" class="developer-about-contact-item developer-about-whatsapp"><span class="developer-about-contact-icon">◉</span><span><small>واتساب</small><strong dir="ltr">+974 33217162</strong></span></a>
+      </div>
       <div class="developer-about-footer">مدرسة أحمد بن راشد المريخي الابتدائية للبنين <span>•</span> بوينتس التعليمية</div>
       <div class="developer-about-footer">مدرسة أحمد بن راشد المريخي الابتدائية للبنين <span>•</span> بوينتس التعليمية</div>
       <button class="developer-about-action" type="button" onclick="closeImageModal()">إغلاق</button>
