@@ -51,9 +51,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div style="font-size:38px">🔥</div>
   <h1>إدارة تحدي اليوم</h1>
   <div class="sub">جهّز سؤالًا يوميًا لطلابك، وحدد وقت المشاركة ومكافأة الإجابة الصحيحة</div>
-  <a id="questionHunterAdminLink" href="question-hunter.html" style="display:inline-block;margin-top:14px;padding:12px 20px;background:linear-gradient(135deg,#0284c7,#0f766e);color:white;border-radius:12px;text-decoration:none;font-weight:bold">🎯 فتح إدارة لعبة صائد الأسئلة</a>
-  <a id="goldenQuestionAdminLink" href="golden-question.html" style="display:inline-block;margin-top:10px;padding:12px 20px;background:linear-gradient(135deg,#a16207,#facc15);color:#422006;border-radius:12px;text-decoration:none;font-weight:bold">👑 إدارة Golden Question — السؤال الذهبي</a>
-  <a href="homework-certificate-verify.html" style="display:inline-block;margin-top:10px;padding:12px 20px;background:linear-gradient(135deg,#7c3aed,#db2777);color:white;border-radius:12px;text-decoration:none;font-weight:bold">🔎 التحقق من شهادة الواجبات المنزلية</a>
+  <details id="thinkAndWinMenu" style="display:inline-block;position:relative;margin-top:14px;text-align:right">
+   <summary style="list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:13px 24px;background:linear-gradient(135deg,#102f55,#164e78);color:#fff;border:2px solid #d5a52a;border-radius:14px;font-weight:900;font-size:17px;box-shadow:0 5px 14px rgba(15,23,42,.16)">
+    🎮 فكّر واربح <span aria-hidden="true" style="font-size:12px">▼</span>
+   </summary>
+   <nav aria-label="قائمة فكّر واربح" style="position:absolute;z-index:1000;top:calc(100% + 8px);right:0;min-width:270px;display:flex;flex-direction:column;gap:7px;padding:10px;background:#fff;border:1px solid #dbe4ef;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,.2)">
+    <a href="#appView" style="display:block;padding:12px 14px;background:#fff7ed;color:#9a3412;border-radius:10px;text-decoration:none;font-weight:800" onclick="this.parentElement.parentElement.open=false">🔥 سؤال التحدي اليومي</a>
+    <a id="goldenQuestionAdminLink" href="golden-question.html" style="display:block;padding:12px 14px;background:#fef3c7;color:#854d0e;border-radius:10px;text-decoration:none;font-weight:800" onclick="this.parentElement.parentElement.open=false">👑 السؤال الذهبي — Golden Question</a>
+    <a id="questionHunterAdminLink" href="question-hunter.html" style="display:block;padding:12px 14px;background:#e0f2fe;color:#075985;border-radius:10px;text-decoration:none;font-weight:800" onclick="this.parentElement.parentElement.open=false">🎯 لعبة صائد الأسئلة — Question Hunter</a>
+   </nav>
+  </details>
  </div>
  <section class="card" id="loginView">
   <h2>تسجيل الدخول</h2>
