@@ -8030,6 +8030,12 @@ async function save(){
  try{
   const uid=firebaseCurrentUser.uid,schoolId=schoolScope(),profile=firebaseProfile||{};
   const licenseId=String(profile.licenseId||profile.customerId||'').trim();
+  let academicYearId='';
+  try{
+   const yearCall=firebase.app().functions('us-central1').httpsCallable('getAcademicYearStatus');
+   const yearResult=await yearCall({});
+   if(yearResult.data&&yearResult.data.active)academicYearId=String(yearResult.data.yearId||'').trim();
+  }catch(yearError){console.warn('Academic year tag unavailable; saving worksheet with legacy compatibility.',yearError);}
   const fileName=Date.now()+'_'+imageFile.name.replace(/[^\w.\-ء-ي]/g,'_');
   const storagePath='worksheets/'+uid+'/'+fileName;
   const upload=await firebase.storage().ref(storagePath).put(imageFile);
@@ -8038,7 +8044,7 @@ async function save(){
   const batch=firebase.firestore().batch();
   const image=$('pointsLwsImage');
   const fieldsToSave=fields.map(f=>({...f,wPct:image.clientWidth?(f.w/image.clientWidth)*100:0,hPct:image.clientHeight?(f.h/image.clientHeight)*100:0}));
-  batch.set(ref,{title,imageUrl,fields:fieldsToSave,editorImageWidth:image.clientWidth||0,editorImageHeight:image.clientHeight||0,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:uid,schoolId,...(licenseId?{licenseId}:{}),active:true,releaseVersion:1,timingEnabled:timed,...(timed?{opensAt:firebase.firestore.Timestamp.fromDate(opensAt),closesAt:firebase.firestore.Timestamp.fromDate(closesAt),durationMinutes:duration}:{})});
+  batch.set(ref,{title,imageUrl,fields:fieldsToSave,editorImageWidth:image.clientWidth||0,editorImageHeight:image.clientHeight||0,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:uid,schoolId,...(licenseId?{licenseId}:{}),...(academicYearId?{academicYearId}:{}),active:true,releaseVersion:1,timingEnabled:timed,...(timed?{opensAt:firebase.firestore.Timestamp.fromDate(opensAt),closesAt:firebase.firestore.Timestamp.fromDate(closesAt),durationMinutes:duration}:{})});
   batch.set(firebase.firestore().collection('worksheet_answer_keys').doc(ref.id),{worksheetId:ref.id,schoolId,...(licenseId?{licenseId}:{}),answerKey,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:uid});
   await batch.commit();
   alert('تم حفظ ورقة العمل ونشرها. مفتاح الإجابة محفوظ في مستند منفصل.');
