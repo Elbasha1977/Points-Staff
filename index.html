@@ -6536,11 +6536,19 @@ async function loadHomeworkResults(){
  }
  body.innerHTML='<tr><td colspan="6" style="padding:15px;text-align:center">جارٍ تحميل النتائج...</td></tr>';
  try{
-  let q=firestoreDb.collection('homework_results');
-  const school=(firebaseProfile&&firebaseProfile.schoolId)||'global';
-  q=q.where('schoolId','==',school).where('studentClass','==',cls);
-  const snap=await q.get();
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const school=String((firebaseProfile&&firebaseProfile.schoolId)||'global').trim();
+  // المدير العام قد تكون بيانات ملفه الشخصي global بينما الخادم الموحد
+  // يسجل اعتماد النقاط تحت main؛ اقرأ النطاقين التاريخيين مع إزالة التكرار.
+  const schoolIds=(school==='main'||school==='global')?['main','global']:[school];
+  const snaps=await Promise.all(schoolIds.map(id=>
+   firestoreDb.collection('homework_results')
+    .where('schoolId','==',id)
+    .where('studentClass','==',cls)
+    .get()
+  ));
+  const uniqueDocs=new Map();
+  snaps.forEach(snap=>snap.docs.forEach(d=>uniqueDocs.set(d.id,d)));
+  const rows=Array.from(uniqueDocs.values()).map(d=>({id:d.id,...d.data()}));
   rows.sort((a,b)=>((b.awardedAt&&b.awardedAt.toMillis)?b.awardedAt.toMillis():0)-((a.awardedAt&&a.awardedAt.toMillis)?a.awardedAt.toMillis():0));
   stats.textContent='إجمالي الطلاب الذين أضيفت نقاطهم فعليًا في '+escapeHomeworkResult(cls)+': '+rows.length;
   if(!rows.length){
