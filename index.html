@@ -615,6 +615,66 @@ input,select,textarea{border-radius:10px}
  .header-top h1{font-size:22px!important}
 }
 
+
+/* POINTS STAFF — refined visual hierarchy, unified palette and responsive navigation */
+:root{--pts-navy:#172f50;--pts-blue:#315b83;--pts-blue-soft:#eaf1f8;--pts-gold:#c9a23a;--pts-ink:#243247;--pts-muted:#66758a}
+#firebaseSyncStatus{width:min(100%,1080px)!important;max-width:1080px!important;min-height:54px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px!important;padding:12px 18px!important;border:1px solid #d5e3ef;border-radius:14px!important;background:linear-gradient(90deg,#edf5fb,#e4eff8)!important;color:#17486d!important;font-size:clamp(17px,1.8vw,22px)!important;font-weight:900!important;letter-spacing:.2px;box-shadow:0 4px 14px #173b5b0b}
+.points-school-identity{margin:0 auto 9px!important;max-width:1080px!important}
+.points-license-strip{margin:0 auto 10px!important;padding:10px 14px!important;gap:8px 20px!important;background:#fff!important;border:1px solid #d8e1eb!important;color:#34465c!important;font-size:clamp(12px,1.15vw,14px)!important;font-weight:900!important}
+.points-license-strip span{font-weight:900!important}
+.points-license-strip strong{color:#8a5b08!important;font-weight:900!important}
+.points-brand-author{margin:0 auto 12px!important;color:#52657c!important;font-weight:800!important}
+#pointsAcademicYearStaff{margin:0 auto 14px!important;max-width:1080px!important;border:1px solid #d7c48e!important;border-top:4px solid var(--pts-gold)!important;border-radius:16px!important;background:linear-gradient(135deg,#fff,#fbfaf6)!important;box-shadow:0 6px 20px #142d4e0b!important;padding:15px 20px!important}
+#pointsAcademicYearStaff h3{color:var(--pts-navy)!important;font-size:clamp(17px,1.7vw,21px)!important;font-weight:900!important}
+#pointsAcademicYearStaff p{line-height:1.8!important}
+#pointsAcademicYearStaff button{background:#647b91!important;border-radius:10px!important;font-weight:900!important}
+.header{margin-top:0!important}
+.header-buttons .dropdown:nth-child(n) .dropdown-btn{background:linear-gradient(135deg,#25496d,#183653)!important;color:#fff!important;border:1px solid #d4bd7d!important;box-shadow:0 3px 9px #142d4e18!important}
+.header-buttons .dropdown:nth-child(n) .dropdown-btn:hover{background:linear-gradient(135deg,#315e87,#21496e)!important}
+.header-buttons .dropdown-content a:hover{background:#edf3f8!important;color:#173b5b!important}
+.header-buttons .row2>a,.header-buttons .row2>button{background:linear-gradient(135deg,#315e7d,#21435f)!important;color:#fff!important;border:1px solid #d4bd7d!important}
+.header-buttons .row2>a:hover,.header-buttons .row2>button:hover{background:linear-gradient(135deg,#3e6d8d,#2b5473)!important}
+.header-buttons .current-class-display{background:#f7f2e5!important;border:1px solid #dfc982!important;color:#5d4b20!important}
+.developer-corner .developer-image{border:3px solid #c9a23a!important;filter:none!important;image-rendering:auto;object-fit:cover;object-position:center}
+.developer-corner .developer-name{background:none!important;-webkit-text-fill-color:#315b83!important;color:#315b83!important}
+@media(min-width:1100px){
+ #firebaseSyncStatus{margin-bottom:12px!important}
+ .points-school-identity,.points-license-strip,.points-brand-author,#pointsAcademicYearStaff{width:100%!important}
+ .header-buttons .dropdown:nth-child(n) .dropdown-btn{min-height:43px}
+}
+@media(max-width:1099px){
+ #firebaseSyncStatus{width:100%!important;margin-bottom:10px!important}
+ .points-school-identity{margin-bottom:8px!important}
+ .points-license-strip{margin-bottom:8px!important;line-height:1.65}
+ #pointsAcademicYearStaff{margin-bottom:12px!important;padding:13px!important}
+ .header-buttons{gap:10px!important}
+ .header-buttons .row1,.header-buttons .row2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:9px!important;margin:0!important}
+ .header-buttons .row1 .dropdown,.header-buttons .row2 .dropdown{width:100%!important;min-width:0!important}
+ .header-buttons .row1 .dropdown:last-child:nth-child(odd){grid-column:1/-1}
+ .header-buttons .row1 .dropdown-btn,.header-buttons .row2 .dropdown-btn{width:100%!important;min-height:48px!important;justify-content:center!important;text-align:center!important;white-space:normal!important;line-height:1.4!important}
+ .header-buttons .row2>a,.header-buttons .row2>button{width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:10px 8px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+ .header-buttons>div:nth-child(2){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+ .header-buttons>div:nth-child(2) .btn{min-width:0!important;width:100%!important;min-height:48px!important;margin:0!important}
+ .developer-corner{margin:0 auto 8px!important}
+}
+@media(max-width:600px){
+ body{padding:10px!important}
+ .points-school-identity{grid-template-columns:52px minmax(0,1fr) 52px!important;padding:8px 6px!important;gap:5px!important}
+ .points-ministry-mark{width:48px!important;height:48px!important}
+ .points-ministry-mark img{height:48px!important;width:208px!important}
+ .points-school-name{padding:7px 4px!important}
+ .points-school-name strong{font-size:clamp(12px,3.4vw,16px)!important}
+ .points-school-name small{font-size:clamp(8px,2.4vw,11px)!important}
+ .points-license-strip{font-size:11px!important;gap:5px 10px!important}
+ #pointsAcademicYearStaff h3{text-align:center}
+ .header{padding:14px 10px!important}
+ .header-buttons{padding:10px!important}
+ .header-buttons .row1,.header-buttons .row2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .header-buttons .dropdown-btn{font-size:12px!important;padding:10px 6px!important}
+ .header-buttons .row1 .dropdown:last-child:nth-child(odd){grid-column:1/-1}
+ .header-buttons .row2>a,.header-buttons .row2>button{font-size:12px!important}
+}
+
 </style>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -8494,7 +8554,8 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
   const panel=document.createElement('section');panel.id='pointsAcademicYearStaff';
   panel.style.cssText='margin:16px auto;padding:16px;border:2px solid #d4af37;border-radius:16px;background:#fff;max-width:1100px;box-shadow:0 5px 18px #00000012;position:relative;z-index:50;display:block!important;visibility:visible!important';
   panel.innerHTML='<h3 style="color:#17315f;margin-bottom:6px">📚 '+(isGeneralAdmin?'إدارة العام الدراسي الجديد':'تحديث العام الدراسي')+'</h3><p id="pointsAcademicYearStaffStatus" style="color:#475569;margin:0 0 12px">'+(isGeneralAdmin?'يمكنك متابعة حالة العام الدراسي من هنا. زر الإجراء سيظل غير مفعّل حتى موعد بدء التحديث.':'جارٍ التحقق من حالة العام الدراسي...')+'</p><button id="pointsOpenAcademicYearRoster" type="button" disabled style="padding:10px 16px;border:0;border-radius:9px;background:#64748b;color:#fff;font-weight:bold;cursor:not-allowed">'+(isGeneralAdmin?'تحديث العام الدراسي (غير مفعّل حاليًا)':'تحديث قوائم طلابي')+'</button><div id="pointsAcademicYearRosterForm" style="display:none;margin-top:14px"></div>';
-  host.insertBefore(panel,host.firstChild);
+  const mainHeader=host.querySelector('.header');
+  if(mainHeader)host.insertBefore(panel,mainHeader);else host.appendChild(panel);
   const status=panel.querySelector('#pointsAcademicYearStaffStatus'),btn=panel.querySelector('#pointsOpenAcademicYearRoster'),form=panel.querySelector('#pointsAcademicYearRosterForm');
   let activeYear='';
   if(isGeneralAdmin){btn.disabled=true;return;}
