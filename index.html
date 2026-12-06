@@ -8314,7 +8314,6 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
  if(!answerSnap.exists)throw new Error('لم يتم العثور على إجابة الطالب.');
  const answer=answerSnap.data()||{};
  const schoolId=isGlobalFirebaseAdmin()?'global':String(profile.schoolId||'').trim();
- const mirrorTenant=isGlobalFirebaseAdmin()?'main':schoolId;
  const assigned=staffAssignedClasses();
  if(String(answer.schoolId||'')!==schoolId||!assigned.includes(String(answer.studentClass||'').trim()))throw new Error('هذه الإجابة لا تخص المدرسة أو الفصول المسندة إلى حسابك.');
  const worksheetSnap=await db.collection('worksheets').doc(String(answer.worksheetId||'')).get();
@@ -8326,45 +8325,23 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
  if(!confirm('مراجعة الدرجة قبل الإرسال\\n\\nالدرجة التلقائية: '+automaticScore+' / '+maxScore+'\\nالدرجة بعد التعديل: '+score+' / '+maxScore+'\\n\\nهل تريد اعتماد الدرجة وإرسال '+score+' نقطة إلى برنامج النقاط؟'))return;
  button.disabled=true;button.textContent='⏳ جارٍ حفظ الدرجة وإرسال النقاط...';
  try{
+  // Save the reviewed grade first. The secure callable reads this score and
+  // performs the points award + homework_results write atomically on the server.
   await answerRef.update({
    correctFields:correctFields,score:score,maxScore:maxScore,
    gradingMode:score===automaticScore?'automatic':'manual_adjusted',
    scoreAdjustedByTeacher:score!==automaticScore,questionGrades:questionGrades,
    gradedAt:firebase.firestore.FieldValue.serverTimestamp(),gradedBy:uid
   });
-  const normalized=v=>String(v==null?'':v).trim().replace(/\s+/g,' ');
-  const className=normalized(answer.studentClass),studentName=normalized(answer.studentName);
-  const awardKey='HW:'+String(answer.worksheetId||'')+':'+className+':'+studentName.toLowerCase();
-  const mirrorRef=db.collection('schoolClasses').doc(mirrorTenant+'__'+className);
-  const credited=await db.runTransaction(async transaction=>{
-   const mirrorSnap=await transaction.get(mirrorRef);
-   if(!mirrorSnap.exists)throw new Error('لم يتم العثور على سجل الفصل في schoolClasses: '+className);
-   const mirror=mirrorSnap.data()||{};
-   if(mirror.schoolId!==schoolId||mirror.classId!==className)throw new Error('بيانات الفصل لا تطابق المدرسة أو اسم الفصل.');
-   const classData=mirror.classData||{};
-   if(!Array.isArray(classData.students))throw new Error('قائمة طلاب الفصل غير موجودة في سجل الفصل.');
-   const student=classData.students.find(item=>normalized(item.name)===studentName);
-   if(!student)throw new Error('لم يتم العثور على الطالب في برنامج النقاط: '+studentName+' - '+className);
-   const awarded=Array.isArray(student.homeworkAwardIds)?student.homeworkAwardIds:[];
-   if(awarded.includes(answerId)||awarded.includes(awardKey))return false;
-   student.points=(Number(student.points)||0)+score;
-   student.homeworkPointsSubtotal=(Number(student.homeworkPointsSubtotal)||0)+score;
-   student.homeworkAwardIds=awarded.concat([answerId,awardKey]);
-   student.homeworkPointsLabel='نقاط الإجابة عن الواجب المنزلي';
-   transaction.set(mirrorRef,{schoolId:mirrorTenant,classId:className,classData:classData,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:uid},{merge:true});
-   return true;
-  });
-  if(credited===false){
+  const awardCall=firebase.app().functions('us-central1').httpsCallable('awardHomeworkPointsSecure');
+  const awardResponse=await awardCall({answerId:answerId,score:score});
+  const award=awardResponse.data||{};
+  if(award.credited!==true){
    await answerRef.update({pointsCredited:false,creditStatus:'duplicate',duplicateSubmission:true});
-   alert('تم حفظ الدرجة، لكن سبق احتساب نقاط هذا الواجب لهذا الطالب؛ لم تُضف نقاط مرة أخرى.');
+   alert('تم حفظ الدرجة، لكن سبق احتساب نقاط هذه الإجابة؛ لم تُضف نقاط مرة أخرى.');
    button.disabled=true;button.textContent='⚠️ سبق احتساب هذا الواجب';return;
   }
   await answerRef.update({pointsCredited:true,creditStatus:'credited'});
-  await db.collection('homework_results').doc(answerId).set({
-   schoolId:schoolId,worksheetId:answer.worksheetId||'',worksheetTitle:answer.worksheetTitle||worksheet.title||'',
-   studentName:answer.studentName||'',studentClass:answer.studentClass||'',score:score,maxScore:maxScore,
-   awardedAt:firebase.firestore.FieldValue.serverTimestamp(),status:'credited'
-  },{merge:true});
   alert('✅ تم اعتماد الدرجة '+score+' من '+maxScore+' وإرسال النقاط إلى رصيد الطالب بنجاح.');
   button.disabled=true;button.textContent='✅ تم الاعتماد وإرسال النقاط';
  }catch(e){
