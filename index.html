@@ -844,10 +844,80 @@ body{overscroll-behavior-y:auto}
   #points-grade-analysis-launch { display:flex!important; width:100%!important; max-width:100%!important; min-width:0!important; box-sizing:border-box!important; }
 }
 </style>
+<style id="points-sidebar-final-layout">
+/* Sidebar layout refinement: inline language control, even spacing, and right-edge scrollbars. */
+@media (min-width:1100px) {
+  .header-buttons {
+    direction:ltr!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    gap:8px!important;
+    scrollbar-gutter:stable;
+  }
+  .header-buttons > div:first-child,
+  .header-buttons > div:nth-child(2),
+  .header-buttons .dropdown,
+  .header-buttons .developer-direct-btn { direction:rtl!important; }
+  .header-buttons .row1,
+  .header-buttons .row2 { display:contents!important; }
+  .header-buttons > div:nth-child(2) {
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    gap:8px!important;
+    margin:0!important;
+  }
+  #points-language-switch {
+    position:static!important;
+    inset:auto!important;
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:48px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+    padding:11px 12px!important;
+    border:1px solid #991b1b!important;
+    border-radius:11px!important;
+    background:linear-gradient(135deg,#ef4444,#b91c1c)!important;
+    color:#fff!important;
+    font:800 15px Tahoma,Arial!important;
+    box-shadow:0 3px 9px #991b1b25!important;
+    cursor:pointer!important;
+  }
+  #points-language-menu { direction:rtl!important; }
+}
+@media (max-width:1099px) {
+  .header-buttons { overflow-x:hidden!important; }
+  .header-buttons .dropdown { direction:rtl!important; }
+  #points-language-switch {
+    position:static!important;
+    inset:auto!important;
+    display:flex!important;
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:48px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+    padding:11px 12px!important;
+    border:1px solid #991b1b!important;
+    border-radius:11px!important;
+    background:linear-gradient(135deg,#ef4444,#b91c1c)!important;
+    color:#fff!important;
+    font:800 14px Tahoma,Arial!important;
+    box-shadow:0 3px 9px #991b1b25!important;
+    cursor:pointer!important;
+  }
+}
+</style>
 </head>
 <body>
-<button id="points-language-switch" type="button" aria-label="تغيير اللغة" aria-haspopup="menu" aria-controls="points-language-menu">تغيير اللغة</button>
-
 <div class="container">
 <div id="pointsEntitlementNotice" style="display:none;max-width:900px;margin:8px auto;padding:10px 14px;border-radius:12px;background:#fff7ed;color:#9a3412;text-align:center;font-weight:bold;"></div>
 <div id="pointsLicenseBlocker" style="display:none;position:fixed;inset:0;z-index:200000;background:rgba(8,20,45,.94);align-items:center;justify-content:center;padding:20px;">
@@ -903,6 +973,7 @@ body{overscroll-behavior-y:auto}
             </div>
 
             <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
+                <button id="points-language-switch" type="button" aria-label="تغيير اللغة" aria-haspopup="menu" aria-controls="points-language-menu">تغيير اللغة</button>
                 <button id="lwsLaunchBtn" data-feature="liveWorksheets" class="btn" type="button"
                     onclick="POINTS_LWS.open()" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);min-width:220px;padding:13px 22px;font-size:16px;">
                     📝 Live Worksheets
@@ -989,6 +1060,14 @@ body{overscroll-behavior-y:auto}
                     </div>
                 </div>
 
+                <div class="dropdown" data-feature="dailyChallenge">
+                    <button class="dropdown-btn">🎮 فكّر واربح <span>▼</span></button>
+                    <div class="dropdown-content">
+                        <a href="daily-challenge.html">🔥 سؤال التحدي — Challenge Question</a>
+                        <a href="golden-question.html">👑 السؤال الذهبي — Golden Question</a>
+                        <a href="question-hunter.html">🎯 لعبة صائد الأسئلة — Question Hunter</a>
+                    </div>
+                </div>
                 <div class="dropdown">
                     <button class="dropdown-btn">⚙️ عن البرنامج <span>▼</span></button>
                     <div class="dropdown-content">
@@ -1001,14 +1080,6 @@ body{overscroll-behavior-y:auto}
                     </div>
                 </div>
 
-                <div class="dropdown" data-feature="dailyChallenge">
-                    <button class="dropdown-btn">🎮 فكّر واربح <span>▼</span></button>
-                    <div class="dropdown-content">
-                        <a href="daily-challenge.html">🔥 سؤال التحدي — Challenge Question</a>
-                        <a href="golden-question.html">👑 السؤال الذهبي — Golden Question</a>
-                        <a href="question-hunter.html">🎯 لعبة صائد الأسئلة — Question Hunter</a>
-                    </div>
-                </div>
                 <button class="developer-direct-btn" id="aboutBtnDirect">👨‍💻 عن المطور</button>
             </div>
         </div>
