@@ -732,6 +732,16 @@ input,select,textarea{border-radius:10px}
 .developer-image{border-color:#d9b553!important;box-shadow:0 0 0 3px rgba(217,181,83,.18),0 4px 15px rgba(0,0,0,.2)!important}
 @media(max-width:560px){.developer-about-card{width:96vw!important;max-height:92vh!important;border-radius:28px!important}.developer-about-content.developer-about-exact{padding:25px 16px 20px!important}.developer-about-divider span{width:25vw!important}.developer-about-person{gap:12px}.developer-about-avatar{width:68px;height:68px}.developer-about-message{padding:18px 15px!important;line-height:1.75!important}.developer-about-contact-panel{padding:17px!important}.developer-about-whatsapp-link{width:100%;text-align:center}}
 
+
+/* Developer card: one school/platform line and balanced twin Points seals */
+.developer-about-single-footer{margin:20px 0 16px!important;text-align:center!important;line-height:1.7!important}
+.developer-about-bottom-actions{position:relative;display:flex;align-items:center;justify-content:center;min-height:82px;margin:8px 0 0;padding:12px 92px 0}
+.developer-about-corner-seal{position:absolute;bottom:0;width:68px;height:68px;object-fit:contain;border-radius:50%;background:#fff;border:3px solid #e6c46c;box-shadow:0 0 0 4px rgba(230,196,108,.13),0 5px 18px rgba(0,0,0,.28)}
+.developer-about-corner-seal-left{left:0}
+.developer-about-corner-seal-right{right:0}
+.developer-about-bottom-actions .developer-about-action{position:relative;z-index:2}
+@media(max-width:560px){.developer-about-bottom-actions{min-height:70px;padding:10px 62px 0}.developer-about-corner-seal{width:52px;height:52px;border-width:2px}.developer-about-single-footer{font-size:clamp(13px,3.4vw,19px)!important;margin:15px 0 10px!important}}
+
 </style>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1524,9 +1534,12 @@ body{overscroll-behavior-y:auto}
         </div>
         <a href="https://wa.me/97433217162" target="_blank" rel="noopener noreferrer" class="developer-about-whatsapp-link">◉ تواصل عبر واتساب على الرقم نفسه</a>
       </div>
-      <div class="developer-about-footer">بوينتس التعليمية <span>•</span> نرتقي بالتعليم بالإبداع</div>
-      <div class="developer-about-school">مدرسة أحمد بن راشد المريخي الابتدائية للبنين</div>
-      <button class="developer-about-action" type="button" onclick="closeImageModal()">إغلاق</button>
+      <div class="developer-about-footer developer-about-single-footer">مدرسة أحمد بن راشد المريخي الابتدائية للبنين <span>•</span> بوينتس التعليمية</div>
+      <div class="developer-about-bottom-actions" aria-label="شعار بوينتس وزر الإغلاق">
+        <img class="developer-about-corner-seal developer-about-corner-seal-left" src="./assets/points-seal.jpg" alt="شعار بوينتس التعليمية">
+        <button class="developer-about-action" type="button" onclick="closeImageModal()">إغلاق</button>
+        <img class="developer-about-corner-seal developer-about-corner-seal-right" src="./assets/points-seal.jpg" alt="شعار بوينتس التعليمية">
+      </div>
     </div>
   </div>
 </div>
