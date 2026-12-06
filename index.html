@@ -835,6 +835,15 @@ body{overscroll-behavior-y:auto}
 </style>
 
 <script src="./staff-i18n.js?v=20261206-staff-language-v2" defer></script>
+
+<style id="points-mobile-full-width-actions">
+@media (max-width: 600px) {
+  .header-buttons > div:has(> #lwsAnswersLaunchBtn) { display:flex!important; flex-wrap:wrap!important; width:100%!important; }
+  #lwsAnswersLaunchBtn { flex:0 0 100%!important; width:100%!important; max-width:100%!important; min-width:0!important; box-sizing:border-box!important; }
+  #points-grade-analysis-launch-row, .ga-launch-row-inline { display:flex!important; flex:0 0 100%!important; width:100%!important; max-width:100%!important; box-sizing:border-box!important; margin:10px 0 4px!important; }
+  #points-grade-analysis-launch { display:flex!important; width:100%!important; max-width:100%!important; min-width:0!important; box-sizing:border-box!important; }
+}
+</style>
 </head>
 <body>
 <button id="points-language-switch" type="button" aria-label="Switch interface language" style="display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;top:12px!important;right:12px!important;z-index:2147483647!important;padding:10px 16px!important;border:0!important;border-radius:24px!important;background:#172554!important;color:#fff!important;font:700 14px Tahoma,Arial!important;box-shadow:0 3px 12px #0003!important;cursor:pointer!important;touch-action:manipulation" onclick="if(window.PointsStaffI18n){window.PointsStaffI18n.setLanguage(window.PointsStaffI18n.getLanguage()==='ar'?'en':'ar')}">English</button>
@@ -4464,7 +4473,7 @@ function verifySurpriseEligibility(studentName) {
         saveCurrentStudents(students);
     }
 
-    const eligible = verification.rewardCount >= 10 && finalPoints >= 2000;
+    const eligible = verification.rewardCount >= 10 && finalPoints >= 10000;
     let resultHtml = '';
     if (eligible) {
         resultHtml = '<div class="surprise-result-success">🎉 تهانينا للطالب ' + escapeHtml(studentName) + '!<br>تم التأكد من استيفاء الشروط وتأهلك للجائزة 🏆</div>';
@@ -4505,7 +4514,7 @@ function verifySurpriseEligibility(studentName) {
     renderStudents();
     if (eligible) {
         setTimeout(() => {
-            const eligibleStudents = getCurrentStudents().filter(s => !isStudentDisconnected(s.name) && s.points >= 2000 && getSurpriseRewardCount(s.name) >= 10).sort((a,b) => b.points - a.points);
+            const eligibleStudents = getCurrentStudents().filter(s => !isStudentDisconnected(s.name) && s.points >= 10000 && getSurpriseRewardCount(s.name) >= 10).sort((a,b) => b.points - a.points);
             const rank = Math.max(0, eligibleStudents.findIndex(s => s.name === studentName));
             if (rank < 3) showSurpriseCongratulation(student, null, rank);
             else { createConfetti(); playCelebrationSound(); }
@@ -4515,7 +4524,7 @@ function verifySurpriseEligibility(studentName) {
 
 function showEligibilityVerifyModal(student) {
     const rewardCount = getSurpriseRewardCount(student.name);
-    if (student.points < 2000 || rewardCount < 10) return;
+    if (student.points < 10000 || rewardCount < 10) return;
     const modalDiv = document.createElement('div');
     modalDiv.className = 'modal';
     modalDiv.style.display = 'flex';
@@ -4527,7 +4536,7 @@ function showEligibilityVerifyModal(student) {
         '<h2 style="color:#4338ca;">🎁 الطالب مستوفٍ للشروط</h2>' +
         '<div style="background:#f8fafc;border-radius:16px;padding:16px;text-align:right;margin:15px 0;">' +
         '<div><strong>👨‍🎓 الطالب:</strong> ' + escapeHtml(student.name) + '</div>' +
-        '<div><strong>⭐ النقاط:</strong> ' + student.points + ' / 2000</div>' +
+        '<div><strong>⭐ النقاط:</strong> ' + student.points + ' / 10000</div>' +
         '<div><strong>🏅 الجوائز المشتراة:</strong> ' + rewardCount + ' / 10</div>' +
         '</div>' +
         '<p style="color:#666;margin:10px 0 18px;">اضغط Verify لفحص الإنذارات والمخالفات والرسائل السلبية والتقصير في المتابعة اليومية.</p>' +
@@ -4545,7 +4554,7 @@ function showAutoSurprise() {
     if(students.length === 0) { alert('⚠️ لا يوجد طلاب'); return; }
 
     const eligible = students.filter(student =>
-        student.points >= 2000 && getSurpriseRewardCount(student.name) >= 10
+        student.points >= 10000 && getSurpriseRewardCount(student.name) >= 10
     );
 
     if (eligible.length === 0) {
@@ -4559,7 +4568,7 @@ function showAutoSurprise() {
             '<h2 style="color:white;">🎁 صندوق المفاجآت</h2>' +
             '<div style="background:white;color:#333;border-radius:18px;padding:18px;margin-top:15px;">' +
             '<div style="font-weight:bold;font-size:18px;margin-bottom:10px;">شروط التأهل</div>' +
-            '<div>⭐ 2000 نقطة على الأقل</div><div>🏅 شراء 10 جوائز على الأقل</div>' +
+            '<div>⭐ 10000 نقطة على الأقل</div><div>🏅 شراء 10 جوائز على الأقل</div>' +
             '<div style="margin-top:12px;color:#e74c3c;font-weight:bold;">لا يوجد طالب مستوفٍ للشروط حالياً.</div>' +
             '</div><button class="close-modal confirm-btn" onclick="this.closest(\'.modal\').remove();">إغلاق</button></div>';
         document.body.appendChild(modalDiv);
@@ -6649,7 +6658,7 @@ function promptEligibleSurpriseVerification() {
     const students = getCurrentStudents();
     for (const student of students) {
         const rewardCount = getSurpriseRewardCount(student.name);
-        if (student.points >= 2000 && rewardCount >= 10) {
+        if (student.points >= 10000 && rewardCount >= 10) {
             const signature = student.name + '|' + student.points + '|' + rewardCount;
             if (surpriseVerifyPrompted[signature]) continue;
             surpriseVerifyPrompted[signature] = true;
@@ -8046,7 +8055,7 @@ setInterval(async()=>{
 window.addEventListener('focus',()=>{if(firebaseAuth&&firebaseAuth.currentUser)applyCommercialMenuLocks(true);});
 </script>
 
-<script src="./grade-analysis-launch.js?v=20261122-grade-analysis-staff-diagnostic-v20" defer></script>
+<script src="./grade-analysis-launch.js?v=20261206-mobile-full-width-v21" defer></script>
 
 
 
