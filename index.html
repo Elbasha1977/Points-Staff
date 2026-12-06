@@ -675,6 +675,35 @@ input,select,textarea{border-radius:10px}
  .header-buttons .row2>a,.header-buttons .row2>button{font-size:12px!important}
 }
 
+
+/* Premium About the Developer presentation */
+.developer-about-modal{z-index:99999!important;align-items:center!important;justify-content:center!important;padding:18px!important;background:rgba(5,14,32,.82)!important;backdrop-filter:blur(11px)!important;-webkit-backdrop-filter:blur(11px)!important}
+.developer-about-card{position:relative;isolation:isolate;overflow:hidden;width:min(680px,96vw);max-height:min(88vh,850px);overflow-y:auto;border-radius:28px;border:1px solid rgba(226,190,92,.9);background:radial-gradient(ellipse at 50% -15%,rgba(79,153,218,.32),transparent 48%),linear-gradient(145deg,#102846 0%,#09172c 58%,#142f51 100%);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 0 28px rgba(215,174,70,.32),0 24px 90px rgba(0,0,0,.55);color:#f8f5e9}
+.developer-about-content{position:relative;z-index:2;text-align:center;padding:clamp(25px,5vw,44px) clamp(18px,5vw,48px) 26px}
+.developer-about-close{position:absolute;z-index:5;top:13px;left:15px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(232,201,119,.6);background:rgba(255,255,255,.09);color:#f8df9a;font-size:27px;line-height:1;cursor:pointer}
+.developer-about-emblem{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 12px;border-radius:50%;border:1px solid #e7c66e;background:linear-gradient(145deg,#f8e7ae,#c89b36 55%,#fff0b8);color:#102846;font-size:35px;box-shadow:0 0 24px rgba(232,195,99,.55),0 0 0 7px rgba(222,183,88,.08)}
+.developer-about-kicker{color:#e8c875;font-size:12px;font-weight:900;letter-spacing:2px}
+.developer-about-content h2{margin:10px 0 9px;color:#fff;font-size:clamp(25px,4vw,34px);font-weight:950;text-shadow:0 0 18px rgba(99,177,255,.45)}
+.developer-about-divider{display:flex;align-items:center;justify-content:center;gap:12px;color:#f1d17e;margin:13px auto 20px}
+.developer-about-divider span{width:75px;height:1px;background:linear-gradient(90deg,transparent,#d9b65e)}
+.developer-about-divider span:last-child{transform:rotate(180deg)}
+.developer-about-name{color:#f3d681;font-size:clamp(21px,3.5vw,29px);font-weight:950;text-shadow:0 0 15px rgba(230,190,83,.3)}
+.developer-about-role{margin-top:7px;color:#a9d8ff;font-size:15px;font-weight:800}
+.developer-about-message{max-width:540px;margin:22px auto;padding:17px 19px;border:1px solid rgba(154,195,231,.25);border-radius:17px;background:rgba(255,255,255,.055);color:#e4edf8;font-size:15px;line-height:2.05}
+.developer-about-contact{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.developer-about-contact-item{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 12px;border-radius:15px;border:1px solid rgba(226,193,110,.42);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(86,151,209,.09));color:#fff;text-decoration:none;box-shadow:0 5px 18px rgba(0,0,0,.12);transition:transform .2s,border-color .2s}
+.developer-about-contact-item:hover{transform:translateY(-2px);border-color:#f0d27f}
+.developer-about-contact-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#f6e5aa,#c69a3c);color:#102846;font-size:20px;font-weight:900}
+.developer-about-contact-item small{display:block;text-align:right;color:#d7e4f2;font-size:11px;font-weight:700;margin-bottom:4px}
+.developer-about-contact-item strong{display:block;text-align:left;color:#f4d987;font-size:clamp(10px,1.7vw,13px);overflow-wrap:anywhere}
+.developer-about-footer{margin:19px 0 15px;color:#b8cce0;font-size:13px;font-weight:800}
+.developer-about-footer span{color:#e8c875;padding:0 6px}
+.developer-about-action{min-width:135px;padding:11px 28px;border:1px solid #f3d985;border-radius:30px;background:linear-gradient(120deg,#f3dc9a,#c99a35 55%,#f8e9b9);color:#102846;font-size:15px;font-weight:950;box-shadow:0 0 20px rgba(228,187,83,.3);cursor:pointer}
+.developer-about-orbit{position:absolute;z-index:1;pointer-events:none;border:1px solid rgba(223,187,99,.12);border-radius:50%}
+.developer-about-orbit-one{width:390px;height:390px;top:-260px;right:-180px;box-shadow:0 0 50px rgba(74,160,228,.08)}
+.developer-about-orbit-two{width:320px;height:320px;bottom:-245px;left:-150px;box-shadow:0 0 50px rgba(223,187,99,.08)}
+@media(max-width:560px){.developer-about-modal{padding:10px!important}.developer-about-card{width:100%;max-height:90vh;border-radius:22px}.developer-about-content{padding:30px 16px 20px}.developer-about-contact{grid-template-columns:1fr}.developer-about-contact-item{padding:11px}.developer-about-message{font-size:14px;line-height:1.9;padding:14px}.developer-about-close{top:9px;left:9px}}
+
 </style>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1440,7 +1469,28 @@ body{overscroll-behavior-y:auto}
 
 <div id="prizeModal" class="modal"><div class="modal-content" style="position: relative;"><button class="modal-close-x" onclick="closePrizeModal(); event.stopPropagation();">✕</button><h2>🎁 صندوق المفاجآت</h2><div id="modalMessage"></div><button class="close-modal" id="closePrizeModalBtn">إغلاق</button></div></div>
 
-<div id="imageModal" class="modal"><div class="modal-content image-modal"><img id="aboutImage" src=""><button class="close-modal" id="closeImageModalBtn">إغلاق</button></div></div>
+<div id="imageModal" class="modal developer-about-modal" role="dialog" aria-modal="true" aria-labelledby="developerAboutTitle">
+  <div class="developer-about-card">
+    <button class="developer-about-close" type="button" onclick="closeImageModal()" aria-label="إغلاق">×</button>
+    <div class="developer-about-orbit developer-about-orbit-one"></div>
+    <div class="developer-about-orbit developer-about-orbit-two"></div>
+    <div class="developer-about-content">
+      <div class="developer-about-emblem">✦</div>
+      <div class="developer-about-kicker">بصمة إبداع • رؤية تعليمية</div>
+      <h2 id="developerAboutTitle">عن مطوّر المنصة</h2>
+      <div class="developer-about-divider"><span></span> ✧ <span></span></div>
+      <div class="developer-about-name">عثمان عيسى زيد السويدان</div>
+      <div class="developer-about-role">مبرمج ومطوّر منصة بوينتس التعليمية</div>
+      <p class="developer-about-message">خلف كل فكرة ناجحة شغفٌ بالتطوير، وإيمانٌ بأن التقنية حين توظَّف لخدمة التعليم تصنع أثرًا يتجاوز حدود الشاشة. صُممت هذه المنصة لتكون رفيقًا للمعلم، وحافزًا للطالب، وأداةً تدعم بيئة تعليمية أكثر تفاعلًا وتميّزًا.</p>
+      <div class="developer-about-contact">
+        <a href="mailto:o.al-suwaidan1208@education.qa" class="developer-about-contact-item"><span class="developer-about-contact-icon">✉</span><span><small>البريد الإلكتروني الرسمي</small><strong dir="ltr">o.al-suwaidan1208@education.qa</strong></span></a>
+        <a href="tel:+97450711122" class="developer-about-contact-item"><span class="developer-about-contact-icon">☎</span><span><small>رقم الهاتف</small><strong dir="ltr">+974 50711122</strong></span></a>
+      </div>
+      <div class="developer-about-footer">بوينتس التعليمية <span>•</span> نرتقي بالتعليم بالإبداع</div>
+      <button class="developer-about-action" type="button" onclick="closeImageModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
 
 <div id="comprehensiveReportSelectModal" class="modal"><div class="modal-content" style="position: relative;"><button class="modal-close-x" onclick="closeComprehensiveSelectModal(); event.stopPropagation();">✕</button><h2>📊 تقرير شامل عن الطالب</h2><div class="select-group"><label>👨‍🎓 الطالب:</label><div class="search-box"><input type="text" id="comprehensiveStudentSearch" placeholder="🔍 ابحث..."><button class="clear-search" id="clearComprehensiveSearch">✕</button></div><select id="comprehensiveStudentSelect"><option value="">-- اختر --</option></select></div><div style="display: flex; justify-content: center; gap: 15px; margin-top: 20px;"><button class="close-modal confirm-btn" id="generateComprehensiveReportBtn">📊 إنشاء</button><button class="close-modal cancel-btn" id="cancelComprehensiveSelectBtn">إلغاء</button></div></div></div>
 
@@ -5555,7 +5605,7 @@ function fullSystemReset() {
     }
 }
 
-function showAboutDeveloper() { document.getElementById('aboutImage').src='https://i.postimg.cc/26qZkZ9g/my-Motto.png'; document.getElementById('imageModal').style.display='flex'; }
+function showAboutDeveloper() { const modal=document.getElementById('imageModal'); if(modal) modal.style.display='flex'; }
 function closeImageModal() { document.getElementById('imageModal').style.display='none'; }
 function closePrizeModal() { document.getElementById('prizeModal').style.display='none'; }
 
