@@ -49,11 +49,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="wrap">
  <div class="header">
   <div style="font-size:38px">🔥</div>
-  <h1>إدارة تحدي اليوم</h1>
+  <h1>سؤال التحدي <span style="font-size:.58em;color:#64748b;display:block;margin-top:5px">Challenge Question</span></h1>
   <div class="sub">جهّز سؤالًا يوميًا لطلابك، وحدد وقت المشاركة ومكافأة الإجابة الصحيحة</div>
-  <a id="questionHunterAdminLink" href="question-hunter.html" style="display:inline-block;margin-top:14px;padding:12px 20px;background:linear-gradient(135deg,#0284c7,#0f766e);color:white;border-radius:12px;text-decoration:none;font-weight:bold">🎯 فتح إدارة لعبة صائد الأسئلة</a>
-  <a id="goldenQuestionAdminLink" href="golden-question.html" style="display:inline-block;margin-top:10px;padding:12px 20px;background:linear-gradient(135deg,#a16207,#facc15);color:#422006;border-radius:12px;text-decoration:none;font-weight:bold">👑 إدارة Golden Question — السؤال الذهبي</a>
-  <a href="homework-certificate-verify.html" style="display:inline-block;margin-top:10px;padding:12px 20px;background:linear-gradient(135deg,#7c3aed,#db2777);color:white;border-radius:12px;text-decoration:none;font-weight:bold">🔎 التحقق من شهادة الواجبات المنزلية</a>
  </div>
  <section class="card" id="loginView">
   <h2>تسجيل الدخول</h2>
@@ -191,7 +188,7 @@ async function openApp(user){
  ]);
  const dailyEnabled=dailyGate.success===true&&dailyGate.allowed===true;
  const hunterEnabled=hunterGate.success===true&&hunterGate.allowed===true;
- $("questionHunterAdminLink").style.display=hunterEnabled?"inline-block":"none";
+ const questionHunterAdminLink=$("questionHunterAdminLink");if(questionHunterAdminLink)questionHunterAdminLink.style.display=hunterEnabled?"inline-block":"none";
  ["dailyChallengeEditor","dailyChallengeHistory","dailyChallengeWriting"].forEach(id=>{const el=$(id);if(el)el.style.display=dailyEnabled?"":"none";});
  $("refreshBtn").style.display=dailyEnabled?"":"none";
  $("copyStudentLinkBtn").style.display=dailyEnabled?"":"none";
