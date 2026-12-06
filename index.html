@@ -1611,9 +1611,6 @@ body{overscroll-behavior-y:auto}
 const firebaseConfig={apiKey:"AIzaSyCAeHOVGUpG7WcPcUh0XtBvmTwLGdcBCJE",authDomain:"school-points-qatar.firebaseapp.com",projectId:"school-points-qatar",storageBucket:"school-points-qatar.firebasestorage.app",messagingSenderId:"689880020347",appId:"1:689880020347:web:24305b6f89ac3448acb9de"};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const firebaseAuth=firebase.auth(), firestoreDb=firebase.firestore();
-// Explicit bridge for the isolated authentication bootstrap (separate script scope).
-window.firebaseAuth = firebaseAuth;
-window.firestoreDb = firestoreDb;
 let firebaseCurrentUser=null, firebaseProfile=null, firebaseSyncReady=false;
 const FIRESTORE_DATA_DOC=firestoreDb.collection('schoolData').doc('main');
 const FIRESTORE_PROFILE_COLLECTION=firestoreDb.collection('users');
@@ -7183,7 +7180,588 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 });
 
-// Authentication bootstrap moved to an isolated script at end of document.
+// ==================== نظام تسجيل الدخول ====================
+// ==================== نظام تسجيل الدخول ====================
+(function() {
+    const USERS_STORAGE_KEY = 'school_users_data_complete';
+    const PENDING_KEY = 'school_pending_requests_complete';
+    const LEGACY_ADMIN_CODE = 'Anhs7293@';
+    const ADMIN_EMAIL = 'a.atia1201@education.qa';
+    let usersData = {};
+    
+    function loadUsersData() {
+        const saved = localStorage.getItem(USERS_STORAGE_KEY);
+        if (saved) { try { usersData = JSON.parse(saved); } catch(e) { usersData = {}; } }
+        if (!usersData[ADMIN_EMAIL]) { 
+            usersData[ADMIN_EMAIL] = { password: LEGACY_ADMIN_CODE, approved: true, isAdmin: true, name: 'المدير', registeredAt: new Date().toISOString() }; 
+            saveUsersData(); 
+        }
+    }
+    
+    function saveUsersData() { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersData)); }
+    
+    function addPendingRequest(email) { 
+        let pending = localStorage.getItem(PENDING_KEY); 
+        let requests = pending ? JSON.parse(pending) : []; 
+        if (requests.indexOf(email) === -1) { 
+            requests.push(email); 
+            localStorage.setItem(PENDING_KEY, JSON.stringify(requests)); 
+        } 
+    }
+    
+    function getPendingRequests() { 
+        const pending = localStorage.getItem(PENDING_KEY); 
+        return pending ? JSON.parse(pending) : []; 
+    }
+    
+    function approveRequest(email) { 
+        if (usersData[email]) { usersData[email].approved = true; saveUsersData(); } 
+        let pending = getPendingRequests(); 
+        pending = pending.filter(function(e) { return e !== email; }); 
+        localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); 
+        return true; 
+    }
+    
+    function rejectRequest(email) { 
+        let pending = getPendingRequests(); 
+        pending = pending.filter(function(e) { return e !== email; }); 
+        localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); 
+    }
+    
+    function deleteUser(email) { 
+        if (usersData[email] && usersData[email].isAdmin) { alert('❌ لا يمكن حذف المدير'); return false; } 
+        delete usersData[email]; 
+        saveUsersData(); 
+        return true; 
+    }
+    
+    function isValidEmail(email) { return !!(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())); }
+    function verifyPassword(email, password) { return usersData[email] && usersData[email].password === password; }
+    function isApproved(email) { return usersData[email] && usersData[email].approved === true; }
+    
+    function registerNewUser(email, password, name) {
+        if (usersData[email]) return false;
+        usersData[email] = { password: password, approved: false, name: name || email.split('@')[0], registeredAt: new Date().toISOString() };
+        saveUsersData(); 
+        addPendingRequest(email); 
+        return true;
+    }
+    
+    function changePassword(email, newPassword) { 
+        if (usersData[email]) { usersData[email].password = newPassword; saveUsersData(); return true; } 
+        return false; 
+    }
+    
+    function showLoginScreen() {
+        const container = document.querySelector('.container');
+        if (container) container.style.display = 'none';
+        const oldOverlay = document.getElementById('loginOverlay');
+        if(oldOverlay) oldOverlay.remove();
+        
+        const overlay = document.createElement('div');
+        overlay.className = 'login-overlay';
+        overlay.id = 'loginOverlay';
+        overlay.innerHTML = 
+            '<div class="login-card">' +
+                '<h2>📚 نظام النقاط والتحفيز المدرسي</h2>' +
+                '<p style="color:#666; margin-bottom:20px;">تسجيل الدخول إلى النظام</p>' +
+                '<input type="email" id="loginEmail" placeholder="البريد الإلكتروني" dir="ltr">' +
+                '<input type="password" id="loginPassword" placeholder="كلمة المرور" autofocus>' +
+                '<button id="loginBtn">🔐 دخول</button>' +
+                '<button id="showRegisterBtn" type="button" style="background:#0d9488;margin-top:8px;">📝 تسجيل موظف جديد</button>' +
+                '<div id="registerPanel" style="display:none;text-align:right;margin-top:12px;border:1px solid #ddd;border-radius:12px;padding:12px;">' +
+                  '<input type="password" id="registerPasswordConfirm" placeholder="تأكيد كلمة المرور">' +
+                  '<label style="display:block;margin:8px 0;font-weight:bold;">اسم المشترك (المعلم)</label>' +
+                  '<input type="text" id="registerTeacherName" placeholder="اكتب اسم المعلم أو المشترك" required style="width:100%;padding:12px;margin:4px 0 6px;box-sizing:border-box;">' +
+                  '<label style="display:block;margin:8px 0;font-weight:bold;">🔑 كود الاشتراك</label>' +
+                  '<input type="text" id="registerInviteCode" placeholder="أدخل كود الاشتراك المرسل من إدارة النظام" required autocomplete="off" style="width:100%;padding:12px;margin:4px 0 6px;box-sizing:border-box;text-align:center;direction:ltr;font-weight:bold;letter-spacing:1px;">' +
+                  '<button id="verifyRegisterCodeBtn" type="button" style="background:#0f766e;margin:4px 0 10px;padding:10px;">التحقق من كود الاشتراك وجلب المدرسة والشُعب</button>' +
+                  '<div id="registerSchoolInfo" style="font-size:13px;margin:4px 0 10px;padding:8px;border-radius:8px;background:#f1f5f9;color:#334155;">أدخل كود الاشتراك ثم اضغط التحقق لعرض كتالوج المدرسة.</div>' +
+                  '<label style="display:block;margin:8px 0;font-weight:bold;">المادة الدراسية</label>' +
+                  '<select id="registerSubject" style="width:100%;padding:10px;">' +
+                    '<option value="">-- اختر المادة --</option><option>اللغة الإنجليزية</option><option>اللغة العربية</option><option>الرياضيات</option><option>العلوم</option><option>التربية الإسلامية</option><option>الدراسات الاجتماعية</option><option>الحوسبة وتكنولوجيا المعلومات</option><option>التربية البدنية</option><option>الفنون</option>' +
+                  '</select>' +
+                  '<label style="display:block;margin:8px 0;font-weight:bold;">الفصول المطلوبة</label>' +
+                  '<div id="registerClasses" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"><div style="color:#64748b;padding:10px;">سيظهر هنا كتالوج الصفوف بعد التحقق من كود الاشتراك.</div></div>' +
+                  '<button id="submitRegisterBtn" type="button" style="background:#2563eb;margin-top:10px;">إرسال طلب التسجيل</button>' +
+                  '<div id="registerMessage" style="font-size:13px;margin-top:8px;"></div>' +
+                '</div>' +
+                '<div id="loginMessage" class="error"></div>' +
+                '<div class="admin-panel">' +
+                    '<a href="#" id="forgotLink">🔑 نسيت كلمة المرور؟</a>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(overlay);
+        document.getElementById('showRegisterBtn').onclick=function(){
+          const panel=document.getElementById('registerPanel');
+          panel.style.display=panel.style.display==='none'?'block':'none';
+        };
+        document.getElementById('verifyRegisterCodeBtn').onclick=async function(){
+          const code=document.getElementById('registerInviteCode').value.trim();
+          const info=document.getElementById('registerSchoolInfo'),classesBox=document.getElementById('registerClasses'),button=this;
+          if(!code){info.textContent='أدخل كود الاشتراك أولاً.';return;}
+          button.disabled=true;info.textContent='جارٍ التحقق من الكود...';classesBox.innerHTML='';
+          try{
+            const call=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('getRegistrationSchoolInfo');
+            const response=await call({inviteCode:code}),data=response&&response.data?response.data:{};
+            const catalog=Array.isArray(data.classCatalog)?data.classCatalog:[];
+            info.style.background='#ecfdf5';info.style.color='#166534';info.textContent=(data.customerType==='individual'?'الحساب: ':'المدرسة: ')+(data.schoolName||data.customerName||'—')+' · '+(data.country||'')+' · '+(data.customerType==='individual'?'اشتراك فردي':'اشتراك مدرسة');
+            if(!catalog.length){classesBox.innerHTML='<div style="color:#b91c1c;padding:10px;">لا يوجد كتالوج صفوف مرتبط بهذا الكود. يرجى التواصل مع إدارة النظام لتجهيز الصفوف والشُعب.</div>';return;}
+            classesBox.innerHTML=catalog.map((classId,i)=>'<label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"><input type="checkbox" value="'+String(classId).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'" style="width:18px;height:18px;"><span>'+String(classId).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span></label>').join('');
+          }catch(e){
+            console.error('getRegistrationSchoolInfo failed', {code:e&&e.code,message:e&&e.message,details:e&&e.details});
+            info.style.background='#fef2f2';info.style.color='#991b1b';
+            const errorCode=(e&&e.code)?String(e.code):'unknown';
+            const errorMessage=(e&&e.message)?String(e.message):String(e||'حدث خطأ غير معروف');
+            info.textContent='تعذر التحقق ('+errorCode+'): '+errorMessage;
+            classesBox.innerHTML='';
+          }
+          finally{button.disabled=false;}
+        };
+        document.getElementById('registerInviteCode').addEventListener('change',()=>{document.getElementById('registerSchoolInfo').textContent='تم تغيير الكود. اضغط زر التحقق مرة أخرى.';document.getElementById('registerClasses').innerHTML='';});
+        document.getElementById('submitRegisterBtn').onclick=async function(){
+          const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+          const password=document.getElementById('loginPassword').value;
+          const confirmPassword=document.getElementById('registerPasswordConfirm').value;
+          const teacherName=document.getElementById('registerTeacherName').value.trim();
+          const inviteCode=document.getElementById('registerInviteCode').value.trim();
+          const subject=document.getElementById('registerSubject').value;
+          const classes=Array.from(document.querySelectorAll('#registerClasses input:checked')).map(x=>x.value);
+          const msg=document.getElementById('registerMessage');
+          if(!email||!isValidEmail(email)){msg.textContent='أدخل بريدًا إلكترونيًا صحيحًا';return;}
+          if(!password||password.length<6){msg.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل';return;}
+          if(password!==confirmPassword){msg.textContent='كلمتا المرور غير متطابقتين';return;}
+          if(!teacherName){msg.textContent='أدخل اسم المشترك';return;}
+          if(!inviteCode){msg.textContent='أدخل كود الاشتراك';return;}
+          if(!subject){msg.textContent='اختر المادة الدراسية';return;}
+          if(classes.length===0){msg.textContent='اختر فصلًا واحدًا على الأقل';return;}
+          msg.textContent='⏳ جارٍ إنشاء الحساب والتحقق من كود الاشتراك...';
+          const submitButton=document.getElementById('submitRegisterBtn');submitButton.disabled=true;
+          try{
+            const cred=await firebaseAuth.createUserWithEmailAndPassword(email,password);
+            try{
+              const submitCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('submitStaffRegistration');
+              const response=await submitCall({inviteCode:inviteCode,teacherName:teacherName,subject:subject,requestedClassIds:classes});
+              const result=response&&response.data?response.data:{};
+              if(result.success!==true)throw new Error(result.message||'لم يؤكد الخادم إرسال طلب التسجيل.');
+              await firebaseAuth.signOut();
+              msg.style.color='#15803d';
+              msg.textContent=result.message||'✅ تم إرسال طلبك بنجاح إلى المدير العام. لن تتمكن من الدخول قبل الموافقة.';
+            }catch(callError){
+              try{await cred.user.delete();}catch(cleanupError){console.warn('Could not remove unsubmitted Auth account',cleanupError);}
+              throw callError;
+            }
+          }catch(err){
+            console.error('Commercial staff registration failed',err);
+            msg.style.color='#b91c1c';
+            const code=err.code||'';
+            msg.textContent=code==='auth/email-already-in-use'?'هذا البريد مسجل بالفعل.':('❌ تعذر التسجيل: '+(err.message||err));
+          }finally{submitButton.disabled=false;}
+        };
+
+        
+        /* ==================== التوقيع الإلكتروني الشخصي للمعلم ==================== */
+function initTeacherSignatureFeature(){
+ if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true)return;
+ if(document.getElementById('teacherSignatureOpenBtn'))return;
+ const btn=document.createElement('button');
+ btn.id='teacherSignatureOpenBtn';btn.type='button';btn.textContent='✍️ توقيعي الإلكتروني';
+ btn.style.cssText='position:fixed;z-index:9000;bottom:18px;left:16px;border:0;border-radius:999px;padding:12px 17px;background:linear-gradient(135deg,#173b67,#2563eb);color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer;max-width:calc(100vw - 32px)';
+ document.body.appendChild(btn);
+ const modal=document.createElement('div');modal.id='teacherSignatureModal';
+ modal.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.68);padding:14px;align-items:center;justify-content:center;box-sizing:border-box';
+ modal.innerHTML=[
+ '<section style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.3);direction:rtl;color:#172033">',
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0;color:#173b67;font-size:22px">✍️ توقيعي الإلكتروني</h2><button type="button" id="teacherSignatureClose" aria-label="إغلاق" style="border:0;background:#eef2f7;border-radius:50%;width:38px;height:38px;font-size:22px">×</button></div>',
+ '<p style="line-height:1.8;color:#475569;margin:10px 0">ارفع صورة توقيعك مرة واحدة. سيُحفظ التوقيع في ملف حسابك المرخص ويُستخدم تلقائياً في تقاريرك.</p>',
+ '<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:15px;padding:14px;text-align:center"><div id="teacherSignaturePreviewWrap" style="min-height:100px;display:flex;align-items:center;justify-content:center"><span id="teacherSignatureEmpty" style="color:#64748b">لم يتم رفع توقيع لهذا الحساب بعد</span><img id="teacherSignaturePreview" alt="معاينة التوقيع" style="display:none;max-width:100%;max-height:150px;object-fit:contain"></div><div id="teacherSignatureFileName" style="font-size:12px;color:#64748b;margin-top:8px"></div></div>',
+ '<label for="teacherSignatureFile" style="display:block;margin:15px 0 7px;font-weight:800">اختر صورة التوقيع (PNG أو JPG)</label>',
+ '<input id="teacherSignatureFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff">',
+ '<small style="display:block;color:#64748b;line-height:1.7;margin-top:7px">الحد الأقصى 2 ميجابايت. يُفضّل PNG بخلفية شفافة، وصورة واضحة للتوقيع فقط.</small>',
+ '<div id="teacherSignatureStatus" role="status" style="display:none;margin-top:12px;padding:10px;border-radius:10px;line-height:1.6;overflow-wrap:anywhere"></div>',
+ '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><button id="teacherSignatureSave" type="button" style="flex:1;min-width:130px;border:0;border-radius:11px;padding:12px;background:#166534;color:#fff;font-weight:800">حفظ التوقيع</button><button id="teacherSignatureDelete" type="button" style="border:1px solid #fecaca;border-radius:11px;padding:12px;background:#fff1f2;color:#b91c1c;font-weight:800">حذف التوقيع</button></div>',
+ '<p style="font-size:12px;color:#64748b;line-height:1.7;margin:12px 0 0">خصوصية: يُحفظ الملف داخل مجلد خاص بمعرّف حسابك، ولا يُستخدم كتوقيع لحساب آخر.</p></section>'
+ ].join('');
+ document.body.appendChild(modal);
+ if(!document.getElementById('teacherSignatureLanguageStyle')){const langStyle=document.createElement('style');langStyle.id='teacherSignatureLanguageStyle';langStyle.textContent='body.points-language-en #teacherSignatureModal section{direction:ltr!important;text-align:left!important}body.points-language-en #teacherSignatureModal #teacherSignaturePreviewWrap{text-align:center}body.points-language-en #teacherSignatureModal #teacherSignatureFileName{text-align:left}';document.head.appendChild(langStyle);}
+ const fileInput=modal.querySelector('#teacherSignatureFile'),preview=modal.querySelector('#teacherSignaturePreview'),empty=modal.querySelector('#teacherSignatureEmpty'),status=modal.querySelector('#teacherSignatureStatus'),save=modal.querySelector('#teacherSignatureSave'),del=modal.querySelector('#teacherSignatureDelete');
+ const showStatus=(message,ok)=>{status.style.display='block';status.style.background=ok?'#dcfce7':'#fff1f2';status.style.color=ok?'#166534':'#991b1b';status.textContent=message;};
+ const showPreview=(url,name)=>{if(url){preview.src=url;preview.style.display='block';empty.style.display='none';}else{preview.removeAttribute('src');preview.style.display='none';empty.style.display='block';}modal.querySelector('#teacherSignatureFileName').textContent=name||'';};
+ const loadSaved=()=>{const url=String(firebaseProfile.teacherSignatureUrl||'').trim();showPreview(url,url?'التوقيع المحفوظ في حسابك':'');del.disabled=!url;del.style.opacity=url?'1':'.5';};
+ btn.addEventListener('click',()=>{loadSaved();fileInput.value='';status.style.display='none';modal.style.display='flex';});
+ modal.querySelector('#teacherSignatureClose').addEventListener('click',()=>modal.style.display='none');
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
+ fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  if(!['image/png','image/jpeg'].includes(file.type)){fileInput.value='';showStatus('الرجاء اختيار صورة PNG أو JPG فقط.',false);return;}
+  if(file.size>2*1024*1024){fileInput.value='';showStatus('حجم الصورة أكبر من 2 ميجابايت. اختر صورة أصغر.',false);return;}
+  const reader=new FileReader();reader.onload=()=>showPreview(String(reader.result||''),file.name);reader.onerror=()=>showStatus('تعذرت معاينة الصورة. حاول اختيارها مرة أخرى.',false);reader.readAsDataURL(file);
+ });
+ save.addEventListener('click',async()=>{
+  const file=fileInput.files&&fileInput.files[0];if(!file){showStatus('اختر صورة التوقيع أولاً.',false);return;}
+  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true){showStatus('انتهت جلسة الدخول. سجّل الدخول مجدداً.',false);return;}
+  save.disabled=true;del.disabled=true;save.textContent='جارٍ رفع التوقيع...';
+  try{
+   const uid=firebaseCurrentUser.uid,ext=file.type==='image/png'?'png':'jpg',storagePath='teacher-signatures/'+uid+'/signature.'+ext,oldPath=String(firebaseProfile.teacherSignaturePath||'');
+   const uploaded=await firebase.storage().ref(storagePath).put(file,{contentType:file.type,customMetadata:{ownerUid:uid,purpose:'teacher-electronic-signature'}});
+   const downloadUrl=await uploaded.ref.getDownloadURL();
+   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:downloadUrl,teacherSignaturePath:storagePath,teacherSignatureContentType:file.type,teacherSignatureUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   firebaseProfile.teacherSignatureUrl=downloadUrl;firebaseProfile.teacherSignaturePath=storagePath;firebaseProfile.teacherSignatureContentType=file.type;
+   if(oldPath&&oldPath!==storagePath&&oldPath.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(oldPath).delete();}catch(cleanupError){console.warn('Old signature cleanup skipped:',cleanupError);}}
+   showPreview(downloadUrl,'تم حفظ توقيعك بنجاح');fileInput.value='';showStatus('تم رفع التوقيع وحفظه في حسابك بنجاح. سيظهر في تقاريرك الجديدة.',true);
+  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
+ });
+ if(firebaseProfile.role==='staff'&&!firebaseProfile.teacherSignatureUrl){
+  setTimeout(()=>{if(document.getElementById('teacherSignatureModal')&&document.body.contains(btn))btn.click();},900);
+ }
+ del.addEventListener('click',async()=>{
+  if(!firebaseCurrentUser||!firebaseProfile||!firebaseProfile.teacherSignatureUrl){showStatus('لا يوجد توقيع محفوظ لحذفه.',false);return;}
+  if(!confirm('هل تريد حذف توقيعك الإلكتروني من حسابك؟'))return;
+  del.disabled=true;save.disabled=true;
+  try{
+   const uid=firebaseCurrentUser.uid,path=String(firebaseProfile.teacherSignaturePath||'');
+   if(path&&path.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(path).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}
+   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:firebase.firestore.FieldValue.delete(),teacherSignaturePath:firebase.firestore.FieldValue.delete(),teacherSignatureContentType:firebase.firestore.FieldValue.delete(),teacherSignatureUpdatedAt:firebase.firestore.FieldValue.delete()});
+   delete firebaseProfile.teacherSignatureUrl;delete firebaseProfile.teacherSignaturePath;delete firebaseProfile.teacherSignatureContentType;delete firebaseProfile.teacherSignatureUpdatedAt;
+   showPreview('','');showStatus('تم حذف التوقيع من حسابك.',true);
+  }catch(error){console.error('Teacher signature delete failed:',error);showStatus('تعذر حذف التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;}
+ });
+}
+
+
+document.getElementById('loginBtn').onclick = async function() {
+ const email=document.getElementById('loginEmail').value.trim().toLowerCase(), password=document.getElementById('loginPassword').value, msgDiv=document.getElementById('loginMessage');
+ if(!email){msgDiv.innerText='❌ الرجاء إدخال البريد';return;} if(!isValidEmail(email)){msgDiv.innerText='❌ أدخل بريدًا إلكترونيًا صحيحًا';return;}
+ msgDiv.innerText='⏳ جاري التحقق من حسابك...';msgDiv.style.color='#f59e0b';
+ try{
+  const cred=await firebaseAuth.signInWithEmailAndPassword(email,password);firebaseCurrentUser=cred.user;
+  const ps=await FIRESTORE_PROFILE_COLLECTION.doc(firebaseCurrentUser.uid).get();
+  if(!ps.exists){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ لا يوجد ملف صلاحيات لهذا الحساب في قاعدة البيانات';return;}
+  firebaseProfile=ps.data();
+  updatePointsBrandTenantName();
+  if(firebaseProfile.active!==true||firebaseProfile.approved!==true){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='⏳ الحساب غير مفعل من مدير الموقع';return;}
+  // Heavy localStorage parsing and dashboard setup are deliberately deferred until
+  // Firebase has authenticated and approved this account.
+  initializePointsStaffLocalDataAfterLogin();
+  msgDiv.innerText='⏳ تم التحقق من الحساب. جارٍ التحقق من ترخيص نسخة الموظفين...';
+  await verifyPointsStaffLicense();
+  if(firebaseProfile.role==='admin'){
+    if(!await loadFirebaseData()){await firebaseAuth.signOut();firebaseCurrentUser=null;return;}
+  } else if(firebaseProfile.role==='schoolAdmin'){
+    if(!isSchoolManager()){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ حساب مدير المدرسة غير مكتمل أو لا يحتوي على schoolId.';return;}
+    if(!await loadFirebaseData()){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;return;}
+  } else if(firebaseProfile.role==='staff'){
+    const permitted=Array.isArray(firebaseProfile.classIds)?firebaseProfile.classIds:[];
+    if(permitted.length===0){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='⏳ حساب الموظف معتمد، لكن لم تُسند إليه فصول بعد. راجع المدير.';return;}
+    const scoped={};
+    const staffSchoolId=typeof firebaseProfile.schoolId==='string'?firebaseProfile.schoolId.trim():'';
+    if(!staffSchoolId){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ حساب المعلم لا يحتوي على رمز المدرسة (schoolId). راجع مدير المدرسة لتحديث ملف الصلاحيات.';return;}
+    for(const classId of permitted){
+      const mirrorId=staffSchoolId+'__'+classId;
+      const classSnap=await firestoreDb.collection('schoolClasses').doc(mirrorId).get();
+      if(classSnap.exists){
+        const mirror=classSnap.data();
+        if(mirror.schoolId===staffSchoolId && mirror.classId===classId && mirror.classData!==undefined)scoped[classId]=mirror.classData;
+      }
+    }
+    if(Object.keys(scoped).length===0){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ لم نعثر على بيانات الفصول التابعة لمدرستك. افتح حساب مدير المدرسة، وتأكد من مزامنة بيانات المدرسة ثم راجع schoolId وإسناد classIds لحساب المعلم.';return;}
+    allClassesData=scoped;
+    currentClass=permitted.find(id=>Object.prototype.hasOwnProperty.call(scoped,id))||Object.keys(scoped)[0];
+    localStorage.setItem('allClassesData',JSON.stringify(allClassesData));
+    // Staff accounts load only their assigned class mirrors above; mark the scoped
+    // Firebase session ready so saveFirebaseData() can persist changes to those mirrors.
+    firebaseSyncReady=true;
+    const staffSyncStatus=document.getElementById('firebaseSyncStatus');
+    if(staffSyncStatus)staffSyncStatus.textContent='☁️ تم تحميل الفصول المصرح بها';
+  } else {
+    await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ نوع الحساب غير معروف.';return;
+  }
+  try {
+   const pointsLoaded=await loadServerPointsForCurrentClass();
+   try { await loadServerWarningsForCurrentClass(); } catch(warningLoadError) { console.warn('Secure warnings sidecar not loaded:',warningLoadError); }
+   try { await loadClassFeatureDatasetsForCurrentClass(); } catch(datasetLoadError) { console.warn('Class feature datasets not loaded:',datasetLoadError); }
+   if(pointsLoaded&&typeof renderStudents==='function')renderStudents();
+  }catch(pointsLoadError){
+   POINTS_SECURE_POINTS_LOAD_ERROR = String(pointsLoadError && pointsLoadError.message || pointsLoadError || 'تعذر تحميل النقاط');
+   console.warn('Secure points sidecar not loaded:',pointsLoadError);
+   const pointsStatus=document.getElementById('firebaseSyncStatus');
+   if(pointsStatus)pointsStatus.textContent='⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR;
+  }
+  await applyCommercialMenuLocks();
+  initTeacherSignatureFeature();
+  updatePointsBrandTenantName();
+  msgDiv.innerText='✅ تم تسجيل الدخول';msgDiv.style.color='#22c55e';
+  setTimeout(()=>{overlay.remove();if(container)container.style.display='block';if(typeof renderStudents==='function')renderStudents();if(typeof updateDateTimeDisplay==='function')updateDateTimeDisplay();updatePointsBrandTenantName();const b=document.getElementById('firebaseSyncStatus');if(b){if(isSchoolManager()&&firebaseSyncReady)b.textContent='☁️ تم الاتصال ببيانات المدرسة';else if(isGlobalFirebaseAdmin()&&firebaseSyncReady)b.textContent='☁️ Connected';else if(firebaseProfile&&firebaseProfile.role==='staff')b.textContent=POINTS_SECURE_POINTS_LOAD_ERROR?('⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR):'☁️ تم تحميل الفصول المصرح بها ومزامنة سجل النقاط';else b.textContent='⚠️ تسجيل الدخول لا يعني اكتمال المزامنة';}/* شاشة الترحيب تظهر قبل تسجيل الدخول فقط؛ لا تُعرض مرة أخرى بعد نجاح الدخول. */},400);
+ }catch(e){console.error(e);msgDiv.innerText='❌ تعذر تسجيل الدخول: '+(e.message||e);msgDiv.style.color='#dc2626';}
+};
+
+        document.getElementById('forgotLink').onclick = function(e) {
+            e.preventDefault();
+            const email = prompt('📧 بريدك الإلكتروني:');
+            if (email && usersData[email]) { 
+                const newPassword = prompt('🔑 كلمة المرور الجديدة:'); 
+                if (newPassword && newPassword.length >= 3) { 
+                    changePassword(email, newPassword); 
+                    alert('✅ تم التغيير'); 
+                } 
+            } else if (email) {
+                alert('❌ البريد غير موجود');
+            }
+        };
+    }
+    
+    function showRegistrationScreen(email, currentOverlay) {
+        currentOverlay.innerHTML = 
+            '<div class="login-card">' +
+                '<h2>📝 تسجيل حساب جديد</h2>' +
+                '<p style="background:#f0fdf4; padding:10px; border-radius:15px; margin-bottom:15px; direction:ltr;">📧 ' + email + '</p>' +
+                '<input type="text" id="regName" placeholder="الاسم (اختياري)">' +
+                '<input type="password" id="regPassword" placeholder="كلمة المرور *">' +
+                '<input type="password" id="regConfirmPassword" placeholder="تأكيد كلمة المرور *">' +
+                '<button id="registerBtn">📝 تسجيل وطلب تفعيل</button>' +
+                '<div id="regMessage" class="error"></div>' +
+                '<div style="margin-top:15px;"><a href="#" id="backToLoginBtn">🔙 العودة</a></div>' +
+            '</div>';
+        
+        document.getElementById('registerBtn').onclick = function() {
+            const name = document.getElementById('regName').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const msgDiv = document.getElementById('regMessage');
+            if (!password) { msgDiv.innerText = '❌ أدخل كلمة المرور'; return; }
+            if (password.length < 3) { msgDiv.innerText = '❌ 3 أحرف على الأقل'; return; }
+            if (password !== confirmPassword) { msgDiv.innerText = '❌ غير متطابقتين'; return; }
+            if (registerNewUser(email, password, name)) { 
+                msgDiv.innerText = '✅ تم التسجيل!'; 
+                msgDiv.style.color = '#22c55e'; 
+                setTimeout(function() { location.reload(); }, 3000); 
+            } else {
+                msgDiv.innerText = '❌ خطأ';
+            }
+        };
+        
+        document.getElementById('backToLoginBtn').onclick = function(e) { e.preventDefault(); location.reload(); };
+    }
+    
+    function showAdminPanel() {
+        const password = prompt('🔐 كلمة مرور المدير:');
+        if (password !== LEGACY_ADMIN_CODE) { alert('❌ خطأ'); return; }
+        
+        const pending = getPendingRequests();
+        const users = Object.entries(usersData);
+        const approvedUsers = users.filter(function(entry) { return entry[1].approved === true; });
+        const unapprovedUsers = users.filter(function(entry) { return entry[1].approved !== true && !entry[1].isAdmin; });
+        
+        let pendingHtml = '';
+        if (pending.length === 0) {
+            pendingHtml = '<p style="color:green;">✅ لا توجد طلبات</p>';
+        } else {
+            pending.forEach(function(email) {
+                pendingHtml += '<div style="background:#f1f5f9; padding:15px; margin:10px 0; border-radius:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">';
+                pendingHtml += '<span>📧 ' + email + '</span>';
+                pendingHtml += '<div>';
+                pendingHtml += '<button class="approve-btn" data-email="' + email + '" style="background:#22c55e; color:white; border:none; padding:8px 15px; border-radius:20px; cursor:pointer; margin-left:5px;">✅ قبول</button>';
+                pendingHtml += '<button class="reject-btn" data-email="' + email + '" style="background:#ef4444; color:white; border:none; padding:8px 15px; border-radius:20px; cursor:pointer;">❌ رفض</button>';
+                pendingHtml += '</div></div>';
+            });
+        }
+        
+        let approvedHtml = '';
+        if (approvedUsers.length === 0) {
+            approvedHtml = '<div>لا يوجد مستخدمون</div>';
+        } else {
+            approvedUsers.forEach(function(entry) {
+                const email = entry[0];
+                const data = entry[1];
+                approvedHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #ddd;">';
+                approvedHtml += '<div>';
+                approvedHtml += '<span>📧 ' + email + '</span>';
+                if (data.isAdmin) {
+                    approvedHtml += '<span style="background:#4338ca; color:white; padding:2px 8px; border-radius:10px; margin-right:10px; font-size:11px;">مدير</span>';
+                }
+                approvedHtml += '</div>';
+                if (!data.isAdmin) {
+                    approvedHtml += '<button class="delete-user-btn" data-email="' + email + '" style="background:#ef4444; color:white; border:none; padding:5px 12px; border-radius:15px; cursor:pointer;">🗑️</button>';
+                }
+                approvedHtml += '</div>';
+            });
+        }
+        
+        let unapprovedHtml = '';
+        if (unapprovedUsers.length === 0) {
+            unapprovedHtml = '<div>لا يوجد</div>';
+        } else {
+            unapprovedUsers.forEach(function(entry) {
+                const email = entry[0];
+                unapprovedHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #ddd;">';
+                unapprovedHtml += '<span>📧 ' + email + '</span>';
+                unapprovedHtml += '<button class="approve-from-unapproved" data-email="' + email + '" style="background:#22c55e; color:white; border:none; padding:5px 12px; border-radius:15px; cursor:pointer;">✅ تفعيل</button>';
+                unapprovedHtml += '</div>';
+            });
+        }
+        
+        let html = '';
+        html += '<div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10001; display:flex; justify-content:center; align-items:center;">';
+        html += '<div style="background:white; border-radius:30px; padding:30px; max-width:800px; width:90%; max-height:92vh; overflow-y:auto; direction:rtl; position:relative;">';
+        html += '<button onclick="document.getElementById(\'tempAdminPanel\').remove();" style="position:absolute; top:15px; left:15px; background:#dc2626; color:white; border:none; width:40px; height:40px; border-radius:50%; font-size:20px; font-weight:bold; cursor:pointer; line-height:1;">✕</button>';
+        html += '<h2 style="color:#4338ca; text-align:center;">👨‍💼 لوحة المدير</h2>';
+        html += '<div style="background:#e0e7ff; padding:15px; border-radius:15px; margin-bottom:20px; text-align:center;">';
+        html += '<p>📧 ' + ADMIN_EMAIL + '</p>';
+        html += '<p style="font-size:12px; color:#666;">🔐 تم التحقق من حساب المدير عبر Firebase Authentication</p>';
+        html += '</div>';
+        html += '<h3>⏳ طلبات معلقة (' + pending.length + ')</h3>';
+        html += pendingHtml;
+        html += '<h3 style="margin-top:20px;">✅ المستخدمون (' + approvedUsers.length + ')</h3>';
+        html += '<div style="background:#f0fdf4; padding:15px; border-radius:15px; max-height:250px; overflow-y:auto;">';
+        html += approvedHtml;
+        html += '</div>';
+        html += '<h3 style="margin-top:20px;">📋 غير مصرح (' + unapprovedUsers.length + ')</h3>';
+        html += '<div style="background:#fef3c7; padding:15px; border-radius:15px; max-height:200px; overflow-y:auto;">';
+        html += unapprovedHtml;
+        html += '</div>';
+        html += '<button id="logoutAdminBtn" style="background:#e91e63; color:white; border:none; padding:12px 25px; border-radius:25px; margin-top:20px; width:100%; cursor:pointer;">🚪 خروج</button>';
+        html += '<button id="closeAdminBtn" style="background:#4338ca; color:white; border:none; padding:12px 25px; border-radius:25px; margin-top:10px; width:100%; cursor:pointer;">إغلاق</button>';
+        html += '</div></div>';
+        
+        const adminDiv = document.createElement('div');
+        adminDiv.id = 'tempAdminPanel';
+        adminDiv.style.cssText='position:fixed;inset:clamp(4px,1.5vh,14px);z-index:99999;max-height:calc(100dvh - 2*clamp(4px,1.5vh,14px));overflow-y:auto;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(145deg,#ffffff,#f8fafc);border:1px solid #cbd5e1;border-radius:20px;padding:clamp(8px,1.5vw,18px);box-shadow:0 20px 60px rgba(15,23,42,.25);';
+        adminDiv.innerHTML = html;
+        document.body.appendChild(adminDiv);
+
+        // Firebase staff approval dashboard: grouped by country then school, single and bulk approval
+        (async function loadStaffRequestsPanel(){
+          const anchor=adminDiv.querySelector('h3');
+          const section=document.createElement('section');
+          section.id='staffApprovalDashboard';
+          section.style.cssText='background:linear-gradient(135deg,#f8fafc,#eef2ff);border:1px solid #cbd5e1;border-radius:18px;padding:14px;margin:12px 0;max-height:60vh;overflow:auto;box-sizing:border-box;color:#0f172a;';
+          section.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;"><div><h2 style="margin:0;color:#172554;font-size:20px;">👥 إدارة طلبات الموظفين</h2><small style="color:#64748b;">مجمعة حسب الدولة ثم المدرسة</small></div><span id="staffPendingCount" style="background:#dbeafe;color:#1d4ed8;padding:7px 12px;border-radius:999px;font-weight:bold;">تحميل…</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;"><button id="approveAllStaff" style="background:#15803d;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:bold;">اعتماد كل الطلبات المعلقة</button><button id="refreshStaffRequests" style="background:#1d4ed8;color:white;border:0;border-radius:10px;padding:10px 14px;">🔄 تحديث</button></div><div id="staffGroupedList">⏳ جارٍ تحميل الطلبات...</div>';
+          anchor.parentNode.insertBefore(section,anchor);
+          const list=section.querySelector('#staffGroupedList'), count=section.querySelector('#staffPendingCount');
+          async function approveOne(doc, card, selectedClassIds){
+            const r=doc.data();
+            const requested=Array.isArray(r.requestedClassIds)?r.requestedClassIds:[];
+            const approvedClasses=Array.isArray(selectedClassIds)?selectedClassIds.filter(id=>requested.includes(id)):requested;
+            if(!approvedClasses.length)throw new Error('يجب تحديد صف واحد على الأقل من الصفوف المطلوبة.');
+            const approveCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('approveStaffRegistration');
+            const response=await approveCall({requestId:r.uid||doc.id,approvedClassIds:approvedClasses});
+            const result=response&&response.data?response.data:{};
+            if(result.success!==true||!result.licenseId)throw new Error(result.message||'لم يؤكد الخادم اعتماد الموظف وحجز المقعد.');
+            if(card)card.innerHTML='<div style="color:#15803d;font-weight:bold;padding:10px;">✅ تم الاعتماد وحجز مقعد للموظف: '+(r.email||'')+' · الصفوف: '+approvedClasses.join('، ')+'</div>';
+          }
+          async function rejectOne(doc, card){
+            const rejectCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('rejectStaffRegistration');
+            await rejectCall({requestId:doc.id});
+            if(card)card.innerHTML='<div style="color:#b91c1c;padding:10px;">❌ تم رفض الطلب</div>';
+          }
+          async function render(){
+            try{
+              if(!firebaseCurrentUser || firebaseCurrentUser.uid!=='hwPgzTQbdfUJa45G2Wwc79ANNJE2') throw new Error('جلسة المدير في Firebase Auth غير متحققة. سجل دخول المدير بحساب Firebase الصحيح.');
+              const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();
+              count.textContent='الطلبات المعلقة: '+snap.size;
+              if(snap.empty){list.innerHTML='<div style="background:white;border-radius:12px;padding:16px;color:#15803d;">✅ لا توجد طلبات معلقة حاليًا.</div>';section.querySelector('#approveAllStaff').disabled=true;return;}
+              section.querySelector('#approveAllStaff').disabled=false;
+              const records=snap.docs, groups={};
+              records.forEach(doc=>{const r=doc.data(), country=r.country||'دولة غير محددة', school=r.schoolName||'مدرسة غير محددة';groups[country]=groups[country]||{};groups[country][school]=groups[country][school]||[];groups[country][school].push(doc);});
+              list.innerHTML='';
+              Object.keys(groups).sort().forEach(country=>{
+                const countryBox=document.createElement('div');countryBox.style.cssText='background:#e0e7ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px;margin:10px 0;';
+                countryBox.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;color:#312e81;">🌍 '+country+' <span style="font-size:12px;">('+Object.values(groups[country]).reduce((n,a)=>n+a.length,0)+')</span></h3><button class="approveCountry" style="background:#4338ca;color:white;border:0;border-radius:9px;padding:8px 10px;">اعتماد طلبات الدولة</button></div>';
+                countryBox.querySelector('.approveCountry').onclick=async()=>{const countryDocs=Object.values(groups[country]).flat();if(!confirm('اعتماد جميع طلبات '+country+' ('+countryDocs.length+')؟'))return;try{for(const d of countryDocs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد طلبات الدولة: '+(e.code||e.message));}};
+                Object.keys(groups[country]).sort().forEach(school=>{
+                  const docs=groups[country][school], schoolBox=document.createElement('div');schoolBox.style.cssText='background:white;border:1px solid #dbeafe;border-radius:12px;padding:10px;margin:9px 0;';
+                  const head=document.createElement('div');head.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;';
+                  head.innerHTML='<strong style="color:#0f172a;">🏫 '+school+' <span style="color:#64748b;">('+docs.length+')</span></strong><button class="approveSchool" style="background:#0f766e;color:white;border:0;border-radius:9px;padding:8px 10px;">اعتماد طلبات المدرسة</button>';
+                  head.querySelector('button').onclick=async()=>{if(!confirm('اعتماد جميع طلبات '+school+' ('+docs.length+')؟'))return;try{for(const d of docs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد المجموعة: '+(e.code||e.message));}};
+                  schoolBox.appendChild(head);
+                  docs.forEach(doc=>{
+                    const r=doc.data(), card=document.createElement('div');card.style.cssText='border-top:1px solid #e2e8f0;padding:10px 2px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;';
+                    const info=document.createElement('div');info.style.cssText='min-width:180px;flex:1;overflow-wrap:anywhere;';
+                    info.innerHTML='<b>📧 '+(r.email||'—')+'</b><div style="color:#475569;font-size:13px;">📚 '+(r.subject||'—')+' · الشعب: '+(Array.isArray(r.requestedClassIds)?r.requestedClassIds.join('، '):'—')+'</div>';
+                    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;align-items:center;';                    actions.innerHTML='<button style="background:#16a34a;color:white;border:0;border-radius:8px;padding:7px 10px;">اعتماد</button><button style="background:#dc2626;color:white;border:0;border-radius:8px;padding:7px 10px;">رفض</button>';
+                    actions.children[0].onclick=async()=>{const requested=Array.isArray(r.requestedClassIds)?r.requestedClassIds:[];if(!requested.length){alert('هذا الطلب لا يحتوي على صفوف مطلوبة.');return;}const chosen=prompt('حدد الصفوف التي ستُعتمد لهذا الموظف فقط، مفصولة بفاصلة.\nالصفوف المطلوبة: '+requested.join('، ')+'\nاتركها كما هي لاعتماد جميع الصفوف المطلوبة.',requested.join(', '));if(chosen===null)return;const selected=chosen.split(',').map(x=>x.trim()).filter(Boolean);if(selected.some(id=>!requested.includes(id))){alert('تم إدخال صف غير موجود ضمن طلب الموظف.');return;}if(!confirm('اعتماد '+r.email+' للصفوف: '+selected.join('، ')+'؟'))return;try{await approveOne(doc,card,selected);}catch(e){alert('تعذر الاعتماد: '+(e.code||e.message));}};
+                    actions.children[1].onclick=async()=>{if(!confirm('رفض '+r.email+'؟'))return;try{await rejectOne(doc,card);}catch(e){alert('تعذر الرفض: '+(e.code||e.message));}};
+                    card.append(info,actions);schoolBox.appendChild(card);
+                  });
+                  countryBox.appendChild(schoolBox);
+                });
+                list.appendChild(countryBox);
+              });
+            }catch(err){console.error('staff requests dashboard',err);list.innerHTML='<div style="background:#fff1f2;color:#9f1239;border-radius:12px;padding:12px;overflow-wrap:anywhere;"><b>تعذر تحميل الطلبات.</b><br>'+String(err.code||'')+'<br>'+String(err.message||err)+'</div>';count.textContent='تعذر التحميل';}
+          }
+          section.querySelector('#refreshStaffRequests').onclick=render;
+          section.querySelector('#approveAllStaff').onclick=async()=>{const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();if(!snap.size)return;if(!confirm('اعتماد جميع الطلبات المعلقة وعددها '+snap.size+'؟'))return;try{for(const doc of snap.docs)await approveOne(doc,null);await render();}catch(e){alert('توقف الاعتماد الجماعي: '+(e.code||e.message));}};
+          await render();
+        })();
+
+        document.querySelectorAll('.approve-btn').forEach(function(btn) {
+            btn.onclick = function() {
+                approveRequest(btn.getAttribute('data-email'));
+                alert('✅ تم التفعيل');
+                adminDiv.remove();
+                showAdminPanel();
+            };
+        });
+        document.querySelectorAll('.reject-btn').forEach(function(btn) {
+            btn.onclick = function() {
+                rejectRequest(btn.getAttribute('data-email'));
+                alert('❌ تم الرفض');
+                adminDiv.remove();
+                showAdminPanel();
+            };
+        });
+        document.querySelectorAll('.approve-from-unapproved').forEach(function(btn) {
+            btn.onclick = function() {
+                const email = btn.getAttribute('data-email');
+                if (usersData[email]) {
+                    usersData[email].approved = true;
+                    saveUsersData();
+                    alert('✅ تم التفعيل');
+                    adminDiv.remove();
+                    showAdminPanel();
+                }
+            };
+        });
+        document.querySelectorAll('.delete-user-btn').forEach(function(btn) {
+            btn.onclick = function() {
+                const email = btn.getAttribute('data-email');
+                if (confirm('⚠️ حذف ' + email + '؟')) {
+                    deleteUser(email);
+                    alert('✅ تم الحذف');
+                    adminDiv.remove();
+                    showAdminPanel();
+                }
+            };
+        });
+        document.getElementById('logoutAdminBtn').onclick = function() {
+            if (confirm('خروج؟')) location.reload();
+        };
+        document.getElementById('closeAdminBtn').onclick = function() {
+            adminDiv.remove();
+        };
+    }
+    
+    // Login must always be shown even if optional legacy browser storage is blocked or full.
+    try {
+        loadUsersData();
+    } catch (storageError) {
+        console.warn('Legacy local account cache unavailable; continuing with Firebase sign-in:', storageError);
+        usersData = usersData || {};
+    }
+    // Firebase authentication is mandatory: never expose the dashboard before credentials are entered.
+    showLoginScreen();
+    const mandatoryLoginOverlay = document.getElementById('loginOverlay');
+    const protectedDashboard = document.querySelector('.container');
+    if (protectedDashboard) protectedDashboard.style.display = 'none';
+    if (mandatoryLoginOverlay) {
+        mandatoryLoginOverlay.style.display = 'flex';
+        mandatoryLoginOverlay.style.visibility = 'visible';
+        mandatoryLoginOverlay.style.opacity = '1';
+        mandatoryLoginOverlay.style.zIndex = '200000';
+    }
+})();
 
 // ==================== تصدير الدوال للنطاق العام ====================
 window.showStudentReport = showStudentReport;
@@ -8207,593 +8785,6 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
 })();
 </script>
 
-<script id="points-auth-bootstrap-20261206">
-// Explicitly bridge Firebase Auth without redeclaring the main script's global const.
-window.__POINTS_FIREBASE_AUTH__ = window.firebaseAuth || (window.firebase && window.firebase.auth ? window.firebase.auth() : null);
-// ==================== نظام تسجيل الدخول ====================
-// ==================== نظام تسجيل الدخول ====================
-(function() {
-    const firebaseAuth = window.__POINTS_FIREBASE_AUTH__ || window.firebaseAuth;
-    if (!firebaseAuth) console.error("Firebase Auth bridge unavailable inside login bootstrap.");
-    const USERS_STORAGE_KEY = 'school_users_data_complete';
-    const PENDING_KEY = 'school_pending_requests_complete';
-    const LEGACY_ADMIN_CODE = 'Anhs7293@';
-    const ADMIN_EMAIL = 'a.atia1201@education.qa';
-    let usersData = {};
-    
-    function loadUsersData() {
-        const saved = localStorage.getItem(USERS_STORAGE_KEY);
-        if (saved) { try { usersData = JSON.parse(saved); } catch(e) { usersData = {}; } }
-        if (!usersData[ADMIN_EMAIL]) { 
-            usersData[ADMIN_EMAIL] = { password: LEGACY_ADMIN_CODE, approved: true, isAdmin: true, name: 'المدير', registeredAt: new Date().toISOString() }; 
-            saveUsersData(); 
-        }
-    }
-    
-    function saveUsersData() { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersData)); }
-    
-    function addPendingRequest(email) { 
-        let pending = localStorage.getItem(PENDING_KEY); 
-        let requests = pending ? JSON.parse(pending) : []; 
-        if (requests.indexOf(email) === -1) { 
-            requests.push(email); 
-            localStorage.setItem(PENDING_KEY, JSON.stringify(requests)); 
-        } 
-    }
-    
-    function getPendingRequests() { 
-        const pending = localStorage.getItem(PENDING_KEY); 
-        return pending ? JSON.parse(pending) : []; 
-    }
-    
-    function approveRequest(email) { 
-        if (usersData[email]) { usersData[email].approved = true; saveUsersData(); } 
-        let pending = getPendingRequests(); 
-        pending = pending.filter(function(e) { return e !== email; }); 
-        localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); 
-        return true; 
-    }
-    
-    function rejectRequest(email) { 
-        let pending = getPendingRequests(); 
-        pending = pending.filter(function(e) { return e !== email; }); 
-        localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); 
-    }
-    
-    function deleteUser(email) { 
-        if (usersData[email] && usersData[email].isAdmin) { alert('❌ لا يمكن حذف المدير'); return false; } 
-        delete usersData[email]; 
-        saveUsersData(); 
-        return true; 
-    }
-    
-    function isValidEmail(email) { return !!(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())); }
-    function verifyPassword(email, password) { return usersData[email] && usersData[email].password === password; }
-    function isApproved(email) { return usersData[email] && usersData[email].approved === true; }
-    
-    function registerNewUser(email, password, name) {
-        if (usersData[email]) return false;
-        usersData[email] = { password: password, approved: false, name: name || email.split('@')[0], registeredAt: new Date().toISOString() };
-        saveUsersData(); 
-        addPendingRequest(email); 
-        return true;
-    }
-    
-    function changePassword(email, newPassword) { 
-        if (usersData[email]) { usersData[email].password = newPassword; saveUsersData(); return true; } 
-        return false; 
-    }
-    
-    function showLoginScreen() {
-        const container = document.querySelector('.container');
-        if (container) container.style.display = 'none';
-        const oldOverlay = document.getElementById('loginOverlay');
-        if(oldOverlay) oldOverlay.remove();
-        
-        const overlay = document.createElement('div');
-        overlay.className = 'login-overlay';
-        overlay.id = 'loginOverlay';
-        overlay.innerHTML = 
-            '<div class="login-card">' +
-                '<h2>📚 نظام النقاط والتحفيز المدرسي</h2>' +
-                '<p style="color:#666; margin-bottom:20px;">تسجيل الدخول إلى النظام</p>' +
-                '<input type="email" id="loginEmail" placeholder="البريد الإلكتروني" dir="ltr">' +
-                '<input type="password" id="loginPassword" placeholder="كلمة المرور" autofocus>' +
-                '<button id="loginBtn">🔐 دخول</button>' +
-                '<button id="showRegisterBtn" type="button" style="background:#0d9488;margin-top:8px;">📝 تسجيل موظف جديد</button>' +
-                '<div id="registerPanel" style="display:none;text-align:right;margin-top:12px;border:1px solid #ddd;border-radius:12px;padding:12px;">' +
-                  '<input type="password" id="registerPasswordConfirm" placeholder="تأكيد كلمة المرور">' +
-                  '<label style="display:block;margin:8px 0;font-weight:bold;">اسم المشترك (المعلم)</label>' +
-                  '<input type="text" id="registerTeacherName" placeholder="اكتب اسم المعلم أو المشترك" required style="width:100%;padding:12px;margin:4px 0 6px;box-sizing:border-box;">' +
-                  '<label style="display:block;margin:8px 0;font-weight:bold;">🔑 كود الاشتراك</label>' +
-                  '<input type="text" id="registerInviteCode" placeholder="أدخل كود الاشتراك المرسل من إدارة النظام" required autocomplete="off" style="width:100%;padding:12px;margin:4px 0 6px;box-sizing:border-box;text-align:center;direction:ltr;font-weight:bold;letter-spacing:1px;">' +
-                  '<button id="verifyRegisterCodeBtn" type="button" style="background:#0f766e;margin:4px 0 10px;padding:10px;">التحقق من كود الاشتراك وجلب المدرسة والشُعب</button>' +
-                  '<div id="registerSchoolInfo" style="font-size:13px;margin:4px 0 10px;padding:8px;border-radius:8px;background:#f1f5f9;color:#334155;">أدخل كود الاشتراك ثم اضغط التحقق لعرض كتالوج المدرسة.</div>' +
-                  '<label style="display:block;margin:8px 0;font-weight:bold;">المادة الدراسية</label>' +
-                  '<select id="registerSubject" style="width:100%;padding:10px;">' +
-                    '<option value="">-- اختر المادة --</option><option>اللغة الإنجليزية</option><option>اللغة العربية</option><option>الرياضيات</option><option>العلوم</option><option>التربية الإسلامية</option><option>الدراسات الاجتماعية</option><option>الحوسبة وتكنولوجيا المعلومات</option><option>التربية البدنية</option><option>الفنون</option>' +
-                  '</select>' +
-                  '<label style="display:block;margin:8px 0;font-weight:bold;">الفصول المطلوبة</label>' +
-                  '<div id="registerClasses" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"><div style="color:#64748b;padding:10px;">سيظهر هنا كتالوج الصفوف بعد التحقق من كود الاشتراك.</div></div>' +
-                  '<button id="submitRegisterBtn" type="button" style="background:#2563eb;margin-top:10px;">إرسال طلب التسجيل</button>' +
-                  '<div id="registerMessage" style="font-size:13px;margin-top:8px;"></div>' +
-                '</div>' +
-                '<div id="loginMessage" class="error"></div>' +
-                '<div class="admin-panel">' +
-                    '<a href="#" id="forgotLink">🔑 نسيت كلمة المرور؟</a>' +
-                '</div>' +
-            '</div>';
-        document.body.appendChild(overlay);
-        document.getElementById('showRegisterBtn').onclick=function(){
-          const panel=document.getElementById('registerPanel');
-          panel.style.display=panel.style.display==='none'?'block':'none';
-        };
-        document.getElementById('verifyRegisterCodeBtn').onclick=async function(){
-          const code=document.getElementById('registerInviteCode').value.trim();
-          const info=document.getElementById('registerSchoolInfo'),classesBox=document.getElementById('registerClasses'),button=this;
-          if(!code){info.textContent='أدخل كود الاشتراك أولاً.';return;}
-          button.disabled=true;info.textContent='جارٍ التحقق من الكود...';classesBox.innerHTML='';
-          try{
-            const call=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('getRegistrationSchoolInfo');
-            const response=await call({inviteCode:code}),data=response&&response.data?response.data:{};
-            const catalog=Array.isArray(data.classCatalog)?data.classCatalog:[];
-            info.style.background='#ecfdf5';info.style.color='#166534';info.textContent=(data.customerType==='individual'?'الحساب: ':'المدرسة: ')+(data.schoolName||data.customerName||'—')+' · '+(data.country||'')+' · '+(data.customerType==='individual'?'اشتراك فردي':'اشتراك مدرسة');
-            if(!catalog.length){classesBox.innerHTML='<div style="color:#b91c1c;padding:10px;">لا يوجد كتالوج صفوف مرتبط بهذا الكود. يرجى التواصل مع إدارة النظام لتجهيز الصفوف والشُعب.</div>';return;}
-            classesBox.innerHTML=catalog.map((classId,i)=>'<label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"><input type="checkbox" value="'+String(classId).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'" style="width:18px;height:18px;"><span>'+String(classId).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span></label>').join('');
-          }catch(e){
-            console.error('getRegistrationSchoolInfo failed', {code:e&&e.code,message:e&&e.message,details:e&&e.details});
-            info.style.background='#fef2f2';info.style.color='#991b1b';
-            const errorCode=(e&&e.code)?String(e.code):'unknown';
-            const errorMessage=(e&&e.message)?String(e.message):String(e||'حدث خطأ غير معروف');
-            info.textContent='تعذر التحقق ('+errorCode+'): '+errorMessage;
-            classesBox.innerHTML='';
-          }
-          finally{button.disabled=false;}
-        };
-        document.getElementById('registerInviteCode').addEventListener('change',()=>{document.getElementById('registerSchoolInfo').textContent='تم تغيير الكود. اضغط زر التحقق مرة أخرى.';document.getElementById('registerClasses').innerHTML='';});
-        document.getElementById('submitRegisterBtn').onclick=async function(){
-          const email=document.getElementById('loginEmail').value.trim().toLowerCase();
-          const password=document.getElementById('loginPassword').value;
-          const confirmPassword=document.getElementById('registerPasswordConfirm').value;
-          const teacherName=document.getElementById('registerTeacherName').value.trim();
-          const inviteCode=document.getElementById('registerInviteCode').value.trim();
-          const subject=document.getElementById('registerSubject').value;
-          const classes=Array.from(document.querySelectorAll('#registerClasses input:checked')).map(x=>x.value);
-          const msg=document.getElementById('registerMessage');
-          if(!email||!isValidEmail(email)){msg.textContent='أدخل بريدًا إلكترونيًا صحيحًا';return;}
-          if(!password||password.length<6){msg.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل';return;}
-          if(password!==confirmPassword){msg.textContent='كلمتا المرور غير متطابقتين';return;}
-          if(!teacherName){msg.textContent='أدخل اسم المشترك';return;}
-          if(!inviteCode){msg.textContent='أدخل كود الاشتراك';return;}
-          if(!subject){msg.textContent='اختر المادة الدراسية';return;}
-          if(classes.length===0){msg.textContent='اختر فصلًا واحدًا على الأقل';return;}
-          msg.textContent='⏳ جارٍ إنشاء الحساب والتحقق من كود الاشتراك...';
-          const submitButton=document.getElementById('submitRegisterBtn');submitButton.disabled=true;
-          try{
-            const cred=await firebaseAuth.createUserWithEmailAndPassword(email,password);
-            try{
-              const submitCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('submitStaffRegistration');
-              const response=await submitCall({inviteCode:inviteCode,teacherName:teacherName,subject:subject,requestedClassIds:classes});
-              const result=response&&response.data?response.data:{};
-              if(result.success!==true)throw new Error(result.message||'لم يؤكد الخادم إرسال طلب التسجيل.');
-              await firebaseAuth.signOut();
-              msg.style.color='#15803d';
-              msg.textContent=result.message||'✅ تم إرسال طلبك بنجاح إلى المدير العام. لن تتمكن من الدخول قبل الموافقة.';
-            }catch(callError){
-              try{await cred.user.delete();}catch(cleanupError){console.warn('Could not remove unsubmitted Auth account',cleanupError);}
-              throw callError;
-            }
-          }catch(err){
-            console.error('Commercial staff registration failed',err);
-            msg.style.color='#b91c1c';
-            const code=err.code||'';
-            msg.textContent=code==='auth/email-already-in-use'?'هذا البريد مسجل بالفعل.':('❌ تعذر التسجيل: '+(err.message||err));
-          }finally{submitButton.disabled=false;}
-        };
 
-        
-        /* ==================== التوقيع الإلكتروني الشخصي للمعلم ==================== */
-function initTeacherSignatureFeature(){
- if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true)return;
- if(document.getElementById('teacherSignatureOpenBtn'))return;
- const btn=document.createElement('button');
- btn.id='teacherSignatureOpenBtn';btn.type='button';btn.textContent='✍️ توقيعي الإلكتروني';
- btn.style.cssText='position:fixed;z-index:9000;bottom:18px;left:16px;border:0;border-radius:999px;padding:12px 17px;background:linear-gradient(135deg,#173b67,#2563eb);color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer;max-width:calc(100vw - 32px)';
- document.body.appendChild(btn);
- const modal=document.createElement('div');modal.id='teacherSignatureModal';
- modal.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.68);padding:14px;align-items:center;justify-content:center;box-sizing:border-box';
- modal.innerHTML=[
- '<section style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.3);direction:rtl;color:#172033">',
- '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0;color:#173b67;font-size:22px">✍️ توقيعي الإلكتروني</h2><button type="button" id="teacherSignatureClose" aria-label="إغلاق" style="border:0;background:#eef2f7;border-radius:50%;width:38px;height:38px;font-size:22px">×</button></div>',
- '<p style="line-height:1.8;color:#475569;margin:10px 0">ارفع صورة توقيعك مرة واحدة. سيُحفظ التوقيع في ملف حسابك المرخص ويُستخدم تلقائياً في تقاريرك.</p>',
- '<div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:15px;padding:14px;text-align:center"><div id="teacherSignaturePreviewWrap" style="min-height:100px;display:flex;align-items:center;justify-content:center"><span id="teacherSignatureEmpty" style="color:#64748b">لم يتم رفع توقيع لهذا الحساب بعد</span><img id="teacherSignaturePreview" alt="معاينة التوقيع" style="display:none;max-width:100%;max-height:150px;object-fit:contain"></div><div id="teacherSignatureFileName" style="font-size:12px;color:#64748b;margin-top:8px"></div></div>',
- '<label for="teacherSignatureFile" style="display:block;margin:15px 0 7px;font-weight:800">اختر صورة التوقيع (PNG أو JPG)</label>',
- '<input id="teacherSignatureFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff">',
- '<small style="display:block;color:#64748b;line-height:1.7;margin-top:7px">الحد الأقصى 2 ميجابايت. يُفضّل PNG بخلفية شفافة، وصورة واضحة للتوقيع فقط.</small>',
- '<div id="teacherSignatureStatus" role="status" style="display:none;margin-top:12px;padding:10px;border-radius:10px;line-height:1.6;overflow-wrap:anywhere"></div>',
- '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><button id="teacherSignatureSave" type="button" style="flex:1;min-width:130px;border:0;border-radius:11px;padding:12px;background:#166534;color:#fff;font-weight:800">حفظ التوقيع</button><button id="teacherSignatureDelete" type="button" style="border:1px solid #fecaca;border-radius:11px;padding:12px;background:#fff1f2;color:#b91c1c;font-weight:800">حذف التوقيع</button></div>',
- '<p style="font-size:12px;color:#64748b;line-height:1.7;margin:12px 0 0">خصوصية: يُحفظ الملف داخل مجلد خاص بمعرّف حسابك، ولا يُستخدم كتوقيع لحساب آخر.</p></section>'
- ].join('');
- document.body.appendChild(modal);
- if(!document.getElementById('teacherSignatureLanguageStyle')){const langStyle=document.createElement('style');langStyle.id='teacherSignatureLanguageStyle';langStyle.textContent='body.points-language-en #teacherSignatureModal section{direction:ltr!important;text-align:left!important}body.points-language-en #teacherSignatureModal #teacherSignaturePreviewWrap{text-align:center}body.points-language-en #teacherSignatureModal #teacherSignatureFileName{text-align:left}';document.head.appendChild(langStyle);}
- const fileInput=modal.querySelector('#teacherSignatureFile'),preview=modal.querySelector('#teacherSignaturePreview'),empty=modal.querySelector('#teacherSignatureEmpty'),status=modal.querySelector('#teacherSignatureStatus'),save=modal.querySelector('#teacherSignatureSave'),del=modal.querySelector('#teacherSignatureDelete');
- const showStatus=(message,ok)=>{status.style.display='block';status.style.background=ok?'#dcfce7':'#fff1f2';status.style.color=ok?'#166534':'#991b1b';status.textContent=message;};
- const showPreview=(url,name)=>{if(url){preview.src=url;preview.style.display='block';empty.style.display='none';}else{preview.removeAttribute('src');preview.style.display='none';empty.style.display='block';}modal.querySelector('#teacherSignatureFileName').textContent=name||'';};
- const loadSaved=()=>{const url=String(firebaseProfile.teacherSignatureUrl||'').trim();showPreview(url,url?'التوقيع المحفوظ في حسابك':'');del.disabled=!url;del.style.opacity=url?'1':'.5';};
- btn.addEventListener('click',()=>{loadSaved();fileInput.value='';status.style.display='none';modal.style.display='flex';});
- modal.querySelector('#teacherSignatureClose').addEventListener('click',()=>modal.style.display='none');
- modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
- fileInput.addEventListener('change',()=>{
-  const file=fileInput.files&&fileInput.files[0];if(!file)return;
-  if(!['image/png','image/jpeg'].includes(file.type)){fileInput.value='';showStatus('الرجاء اختيار صورة PNG أو JPG فقط.',false);return;}
-  if(file.size>2*1024*1024){fileInput.value='';showStatus('حجم الصورة أكبر من 2 ميجابايت. اختر صورة أصغر.',false);return;}
-  const reader=new FileReader();reader.onload=()=>showPreview(String(reader.result||''),file.name);reader.onerror=()=>showStatus('تعذرت معاينة الصورة. حاول اختيارها مرة أخرى.',false);reader.readAsDataURL(file);
- });
- save.addEventListener('click',async()=>{
-  const file=fileInput.files&&fileInput.files[0];if(!file){showStatus('اختر صورة التوقيع أولاً.',false);return;}
-  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true){showStatus('انتهت جلسة الدخول. سجّل الدخول مجدداً.',false);return;}
-  save.disabled=true;del.disabled=true;save.textContent='جارٍ رفع التوقيع...';
-  try{
-   const uid=firebaseCurrentUser.uid,ext=file.type==='image/png'?'png':'jpg',storagePath='teacher-signatures/'+uid+'/signature.'+ext,oldPath=String(firebaseProfile.teacherSignaturePath||'');
-   const uploaded=await firebase.storage().ref(storagePath).put(file,{contentType:file.type,customMetadata:{ownerUid:uid,purpose:'teacher-electronic-signature'}});
-   const downloadUrl=await uploaded.ref.getDownloadURL();
-   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:downloadUrl,teacherSignaturePath:storagePath,teacherSignatureContentType:file.type,teacherSignatureUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-   firebaseProfile.teacherSignatureUrl=downloadUrl;firebaseProfile.teacherSignaturePath=storagePath;firebaseProfile.teacherSignatureContentType=file.type;
-   if(oldPath&&oldPath!==storagePath&&oldPath.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(oldPath).delete();}catch(cleanupError){console.warn('Old signature cleanup skipped:',cleanupError);}}
-   showPreview(downloadUrl,'تم حفظ توقيعك بنجاح');fileInput.value='';showStatus('تم رفع التوقيع وحفظه في حسابك بنجاح. سيظهر في تقاريرك الجديدة.',true);
-  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
-  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
- });
- if(firebaseProfile.role==='staff'&&!firebaseProfile.teacherSignatureUrl){
-  setTimeout(()=>{if(document.getElementById('teacherSignatureModal')&&document.body.contains(btn))btn.click();},900);
- }
- del.addEventListener('click',async()=>{
-  if(!firebaseCurrentUser||!firebaseProfile||!firebaseProfile.teacherSignatureUrl){showStatus('لا يوجد توقيع محفوظ لحذفه.',false);return;}
-  if(!confirm('هل تريد حذف توقيعك الإلكتروني من حسابك؟'))return;
-  del.disabled=true;save.disabled=true;
-  try{
-   const uid=firebaseCurrentUser.uid,path=String(firebaseProfile.teacherSignaturePath||'');
-   if(path&&path.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(path).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}}
-   await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:firebase.firestore.FieldValue.delete(),teacherSignaturePath:firebase.firestore.FieldValue.delete(),teacherSignatureContentType:firebase.firestore.FieldValue.delete(),teacherSignatureUpdatedAt:firebase.firestore.FieldValue.delete()});
-   delete firebaseProfile.teacherSignatureUrl;delete firebaseProfile.teacherSignaturePath;delete firebaseProfile.teacherSignatureContentType;delete firebaseProfile.teacherSignatureUpdatedAt;
-   showPreview('','');showStatus('تم حذف التوقيع من حسابك.',true);
-  }catch(error){console.error('Teacher signature delete failed:',error);showStatus('تعذر حذف التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
-  finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;}
- });
-}
-
-
-document.getElementById('loginBtn').onclick = async function() {
- const email=document.getElementById('loginEmail').value.trim().toLowerCase(), password=document.getElementById('loginPassword').value, msgDiv=document.getElementById('loginMessage');
- if(!email){msgDiv.innerText='❌ الرجاء إدخال البريد';return;} if(!isValidEmail(email)){msgDiv.innerText='❌ أدخل بريدًا إلكترونيًا صحيحًا';return;}
- msgDiv.innerText='⏳ جاري التحقق من حسابك...';msgDiv.style.color='#f59e0b';
- try{
-  const cred=await firebaseAuth.signInWithEmailAndPassword(email,password);firebaseCurrentUser=cred.user;
-  const ps=await FIRESTORE_PROFILE_COLLECTION.doc(firebaseCurrentUser.uid).get();
-  if(!ps.exists){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ لا يوجد ملف صلاحيات لهذا الحساب في قاعدة البيانات';return;}
-  firebaseProfile=ps.data();
-  updatePointsBrandTenantName();
-  if(firebaseProfile.active!==true||firebaseProfile.approved!==true){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='⏳ الحساب غير مفعل من مدير الموقع';return;}
-  // Heavy localStorage parsing and dashboard setup are deliberately deferred until
-  // Firebase has authenticated and approved this account.
-  initializePointsStaffLocalDataAfterLogin();
-  msgDiv.innerText='⏳ تم التحقق من الحساب. جارٍ التحقق من ترخيص نسخة الموظفين...';
-  await verifyPointsStaffLicense();
-  if(firebaseProfile.role==='admin'){
-    if(!await loadFirebaseData()){await firebaseAuth.signOut();firebaseCurrentUser=null;return;}
-  } else if(firebaseProfile.role==='schoolAdmin'){
-    if(!isSchoolManager()){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ حساب مدير المدرسة غير مكتمل أو لا يحتوي على schoolId.';return;}
-    if(!await loadFirebaseData()){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;return;}
-  } else if(firebaseProfile.role==='staff'){
-    const permitted=Array.isArray(firebaseProfile.classIds)?firebaseProfile.classIds:[];
-    if(permitted.length===0){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='⏳ حساب الموظف معتمد، لكن لم تُسند إليه فصول بعد. راجع المدير.';return;}
-    const scoped={};
-    const staffSchoolId=typeof firebaseProfile.schoolId==='string'?firebaseProfile.schoolId.trim():'';
-    if(!staffSchoolId){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ حساب المعلم لا يحتوي على رمز المدرسة (schoolId). راجع مدير المدرسة لتحديث ملف الصلاحيات.';return;}
-    for(const classId of permitted){
-      const mirrorId=staffSchoolId+'__'+classId;
-      const classSnap=await firestoreDb.collection('schoolClasses').doc(mirrorId).get();
-      if(classSnap.exists){
-        const mirror=classSnap.data();
-        if(mirror.schoolId===staffSchoolId && mirror.classId===classId && mirror.classData!==undefined)scoped[classId]=mirror.classData;
-      }
-    }
-    if(Object.keys(scoped).length===0){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ لم نعثر على بيانات الفصول التابعة لمدرستك. افتح حساب مدير المدرسة، وتأكد من مزامنة بيانات المدرسة ثم راجع schoolId وإسناد classIds لحساب المعلم.';return;}
-    allClassesData=scoped;
-    currentClass=permitted.find(id=>Object.prototype.hasOwnProperty.call(scoped,id))||Object.keys(scoped)[0];
-    localStorage.setItem('allClassesData',JSON.stringify(allClassesData));
-    // Staff accounts load only their assigned class mirrors above; mark the scoped
-    // Firebase session ready so saveFirebaseData() can persist changes to those mirrors.
-    firebaseSyncReady=true;
-    const staffSyncStatus=document.getElementById('firebaseSyncStatus');
-    if(staffSyncStatus)staffSyncStatus.textContent='☁️ تم تحميل الفصول المصرح بها';
-  } else {
-    await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ نوع الحساب غير معروف.';return;
-  }
-  try {
-   const pointsLoaded=await loadServerPointsForCurrentClass();
-   try { await loadServerWarningsForCurrentClass(); } catch(warningLoadError) { console.warn('Secure warnings sidecar not loaded:',warningLoadError); }
-   try { await loadClassFeatureDatasetsForCurrentClass(); } catch(datasetLoadError) { console.warn('Class feature datasets not loaded:',datasetLoadError); }
-   if(pointsLoaded&&typeof renderStudents==='function')renderStudents();
-  }catch(pointsLoadError){
-   POINTS_SECURE_POINTS_LOAD_ERROR = String(pointsLoadError && pointsLoadError.message || pointsLoadError || 'تعذر تحميل النقاط');
-   console.warn('Secure points sidecar not loaded:',pointsLoadError);
-   const pointsStatus=document.getElementById('firebaseSyncStatus');
-   if(pointsStatus)pointsStatus.textContent='⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR;
-  }
-  await applyCommercialMenuLocks();
-  initTeacherSignatureFeature();
-  updatePointsBrandTenantName();
-  msgDiv.innerText='✅ تم تسجيل الدخول';msgDiv.style.color='#22c55e';
-  setTimeout(()=>{overlay.remove();if(container)container.style.display='block';if(typeof renderStudents==='function')renderStudents();if(typeof updateDateTimeDisplay==='function')updateDateTimeDisplay();updatePointsBrandTenantName();const b=document.getElementById('firebaseSyncStatus');if(b){if(isSchoolManager()&&firebaseSyncReady)b.textContent='☁️ تم الاتصال ببيانات المدرسة';else if(isGlobalFirebaseAdmin()&&firebaseSyncReady)b.textContent='☁️ Connected';else if(firebaseProfile&&firebaseProfile.role==='staff')b.textContent=POINTS_SECURE_POINTS_LOAD_ERROR?('⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR):'☁️ تم تحميل الفصول المصرح بها ومزامنة سجل النقاط';else b.textContent='⚠️ تسجيل الدخول لا يعني اكتمال المزامنة';}/* شاشة الترحيب تظهر قبل تسجيل الدخول فقط؛ لا تُعرض مرة أخرى بعد نجاح الدخول. */},400);
- }catch(e){console.error(e);msgDiv.innerText='❌ تعذر تسجيل الدخول: '+(e.message||e);msgDiv.style.color='#dc2626';}
-};
-
-        document.getElementById('forgotLink').onclick = function(e) {
-            e.preventDefault();
-            const email = prompt('📧 بريدك الإلكتروني:');
-            if (email && usersData[email]) { 
-                const newPassword = prompt('🔑 كلمة المرور الجديدة:'); 
-                if (newPassword && newPassword.length >= 3) { 
-                    changePassword(email, newPassword); 
-                    alert('✅ تم التغيير'); 
-                } 
-            } else if (email) {
-                alert('❌ البريد غير موجود');
-            }
-        };
-    }
-    
-    function showRegistrationScreen(email, currentOverlay) {
-        currentOverlay.innerHTML = 
-            '<div class="login-card">' +
-                '<h2>📝 تسجيل حساب جديد</h2>' +
-                '<p style="background:#f0fdf4; padding:10px; border-radius:15px; margin-bottom:15px; direction:ltr;">📧 ' + email + '</p>' +
-                '<input type="text" id="regName" placeholder="الاسم (اختياري)">' +
-                '<input type="password" id="regPassword" placeholder="كلمة المرور *">' +
-                '<input type="password" id="regConfirmPassword" placeholder="تأكيد كلمة المرور *">' +
-                '<button id="registerBtn">📝 تسجيل وطلب تفعيل</button>' +
-                '<div id="regMessage" class="error"></div>' +
-                '<div style="margin-top:15px;"><a href="#" id="backToLoginBtn">🔙 العودة</a></div>' +
-            '</div>';
-        
-        document.getElementById('registerBtn').onclick = function() {
-            const name = document.getElementById('regName').value.trim();
-            const password = document.getElementById('regPassword').value;
-            const confirmPassword = document.getElementById('regConfirmPassword').value;
-            const msgDiv = document.getElementById('regMessage');
-            if (!password) { msgDiv.innerText = '❌ أدخل كلمة المرور'; return; }
-            if (password.length < 3) { msgDiv.innerText = '❌ 3 أحرف على الأقل'; return; }
-            if (password !== confirmPassword) { msgDiv.innerText = '❌ غير متطابقتين'; return; }
-            if (registerNewUser(email, password, name)) { 
-                msgDiv.innerText = '✅ تم التسجيل!'; 
-                msgDiv.style.color = '#22c55e'; 
-                setTimeout(function() { location.reload(); }, 3000); 
-            } else {
-                msgDiv.innerText = '❌ خطأ';
-            }
-        };
-        
-        document.getElementById('backToLoginBtn').onclick = function(e) { e.preventDefault(); location.reload(); };
-    }
-    
-    function showAdminPanel() {
-        const password = prompt('🔐 كلمة مرور المدير:');
-        if (password !== LEGACY_ADMIN_CODE) { alert('❌ خطأ'); return; }
-        
-        const pending = getPendingRequests();
-        const users = Object.entries(usersData);
-        const approvedUsers = users.filter(function(entry) { return entry[1].approved === true; });
-        const unapprovedUsers = users.filter(function(entry) { return entry[1].approved !== true && !entry[1].isAdmin; });
-        
-        let pendingHtml = '';
-        if (pending.length === 0) {
-            pendingHtml = '<p style="color:green;">✅ لا توجد طلبات</p>';
-        } else {
-            pending.forEach(function(email) {
-                pendingHtml += '<div style="background:#f1f5f9; padding:15px; margin:10px 0; border-radius:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">';
-                pendingHtml += '<span>📧 ' + email + '</span>';
-                pendingHtml += '<div>';
-                pendingHtml += '<button class="approve-btn" data-email="' + email + '" style="background:#22c55e; color:white; border:none; padding:8px 15px; border-radius:20px; cursor:pointer; margin-left:5px;">✅ قبول</button>';
-                pendingHtml += '<button class="reject-btn" data-email="' + email + '" style="background:#ef4444; color:white; border:none; padding:8px 15px; border-radius:20px; cursor:pointer;">❌ رفض</button>';
-                pendingHtml += '</div></div>';
-            });
-        }
-        
-        let approvedHtml = '';
-        if (approvedUsers.length === 0) {
-            approvedHtml = '<div>لا يوجد مستخدمون</div>';
-        } else {
-            approvedUsers.forEach(function(entry) {
-                const email = entry[0];
-                const data = entry[1];
-                approvedHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #ddd;">';
-                approvedHtml += '<div>';
-                approvedHtml += '<span>📧 ' + email + '</span>';
-                if (data.isAdmin) {
-                    approvedHtml += '<span style="background:#4338ca; color:white; padding:2px 8px; border-radius:10px; margin-right:10px; font-size:11px;">مدير</span>';
-                }
-                approvedHtml += '</div>';
-                if (!data.isAdmin) {
-                    approvedHtml += '<button class="delete-user-btn" data-email="' + email + '" style="background:#ef4444; color:white; border:none; padding:5px 12px; border-radius:15px; cursor:pointer;">🗑️</button>';
-                }
-                approvedHtml += '</div>';
-            });
-        }
-        
-        let unapprovedHtml = '';
-        if (unapprovedUsers.length === 0) {
-            unapprovedHtml = '<div>لا يوجد</div>';
-        } else {
-            unapprovedUsers.forEach(function(entry) {
-                const email = entry[0];
-                unapprovedHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #ddd;">';
-                unapprovedHtml += '<span>📧 ' + email + '</span>';
-                unapprovedHtml += '<button class="approve-from-unapproved" data-email="' + email + '" style="background:#22c55e; color:white; border:none; padding:5px 12px; border-radius:15px; cursor:pointer;">✅ تفعيل</button>';
-                unapprovedHtml += '</div>';
-            });
-        }
-        
-        let html = '';
-        html += '<div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10001; display:flex; justify-content:center; align-items:center;">';
-        html += '<div style="background:white; border-radius:30px; padding:30px; max-width:800px; width:90%; max-height:92vh; overflow-y:auto; direction:rtl; position:relative;">';
-        html += '<button onclick="document.getElementById(\'tempAdminPanel\').remove();" style="position:absolute; top:15px; left:15px; background:#dc2626; color:white; border:none; width:40px; height:40px; border-radius:50%; font-size:20px; font-weight:bold; cursor:pointer; line-height:1;">✕</button>';
-        html += '<h2 style="color:#4338ca; text-align:center;">👨‍💼 لوحة المدير</h2>';
-        html += '<div style="background:#e0e7ff; padding:15px; border-radius:15px; margin-bottom:20px; text-align:center;">';
-        html += '<p>📧 ' + ADMIN_EMAIL + '</p>';
-        html += '<p style="font-size:12px; color:#666;">🔐 تم التحقق من حساب المدير عبر Firebase Authentication</p>';
-        html += '</div>';
-        html += '<h3>⏳ طلبات معلقة (' + pending.length + ')</h3>';
-        html += pendingHtml;
-        html += '<h3 style="margin-top:20px;">✅ المستخدمون (' + approvedUsers.length + ')</h3>';
-        html += '<div style="background:#f0fdf4; padding:15px; border-radius:15px; max-height:250px; overflow-y:auto;">';
-        html += approvedHtml;
-        html += '</div>';
-        html += '<h3 style="margin-top:20px;">📋 غير مصرح (' + unapprovedUsers.length + ')</h3>';
-        html += '<div style="background:#fef3c7; padding:15px; border-radius:15px; max-height:200px; overflow-y:auto;">';
-        html += unapprovedHtml;
-        html += '</div>';
-        html += '<button id="logoutAdminBtn" style="background:#e91e63; color:white; border:none; padding:12px 25px; border-radius:25px; margin-top:20px; width:100%; cursor:pointer;">🚪 خروج</button>';
-        html += '<button id="closeAdminBtn" style="background:#4338ca; color:white; border:none; padding:12px 25px; border-radius:25px; margin-top:10px; width:100%; cursor:pointer;">إغلاق</button>';
-        html += '</div></div>';
-        
-        const adminDiv = document.createElement('div');
-        adminDiv.id = 'tempAdminPanel';
-        adminDiv.style.cssText='position:fixed;inset:clamp(4px,1.5vh,14px);z-index:99999;max-height:calc(100dvh - 2*clamp(4px,1.5vh,14px));overflow-y:auto;overflow-x:hidden;box-sizing:border-box;background:linear-gradient(145deg,#ffffff,#f8fafc);border:1px solid #cbd5e1;border-radius:20px;padding:clamp(8px,1.5vw,18px);box-shadow:0 20px 60px rgba(15,23,42,.25);';
-        adminDiv.innerHTML = html;
-        document.body.appendChild(adminDiv);
-
-        // Firebase staff approval dashboard: grouped by country then school, single and bulk approval
-        (async function loadStaffRequestsPanel(){
-          const anchor=adminDiv.querySelector('h3');
-          const section=document.createElement('section');
-          section.id='staffApprovalDashboard';
-          section.style.cssText='background:linear-gradient(135deg,#f8fafc,#eef2ff);border:1px solid #cbd5e1;border-radius:18px;padding:14px;margin:12px 0;max-height:60vh;overflow:auto;box-sizing:border-box;color:#0f172a;';
-          section.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;"><div><h2 style="margin:0;color:#172554;font-size:20px;">👥 إدارة طلبات الموظفين</h2><small style="color:#64748b;">مجمعة حسب الدولة ثم المدرسة</small></div><span id="staffPendingCount" style="background:#dbeafe;color:#1d4ed8;padding:7px 12px;border-radius:999px;font-weight:bold;">تحميل…</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;"><button id="approveAllStaff" style="background:#15803d;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:bold;">اعتماد كل الطلبات المعلقة</button><button id="refreshStaffRequests" style="background:#1d4ed8;color:white;border:0;border-radius:10px;padding:10px 14px;">🔄 تحديث</button></div><div id="staffGroupedList">⏳ جارٍ تحميل الطلبات...</div>';
-          anchor.parentNode.insertBefore(section,anchor);
-          const list=section.querySelector('#staffGroupedList'), count=section.querySelector('#staffPendingCount');
-          async function approveOne(doc, card, selectedClassIds){
-            const r=doc.data();
-            const requested=Array.isArray(r.requestedClassIds)?r.requestedClassIds:[];
-            const approvedClasses=Array.isArray(selectedClassIds)?selectedClassIds.filter(id=>requested.includes(id)):requested;
-            if(!approvedClasses.length)throw new Error('يجب تحديد صف واحد على الأقل من الصفوف المطلوبة.');
-            const approveCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('approveStaffRegistration');
-            const response=await approveCall({requestId:r.uid||doc.id,approvedClassIds:approvedClasses});
-            const result=response&&response.data?response.data:{};
-            if(result.success!==true||!result.licenseId)throw new Error(result.message||'لم يؤكد الخادم اعتماد الموظف وحجز المقعد.');
-            if(card)card.innerHTML='<div style="color:#15803d;font-weight:bold;padding:10px;">✅ تم الاعتماد وحجز مقعد للموظف: '+(r.email||'')+' · الصفوف: '+approvedClasses.join('، ')+'</div>';
-          }
-          async function rejectOne(doc, card){
-            const rejectCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('rejectStaffRegistration');
-            await rejectCall({requestId:doc.id});
-            if(card)card.innerHTML='<div style="color:#b91c1c;padding:10px;">❌ تم رفض الطلب</div>';
-          }
-          async function render(){
-            try{
-              if(!firebaseCurrentUser || firebaseCurrentUser.uid!=='hwPgzTQbdfUJa45G2Wwc79ANNJE2') throw new Error('جلسة المدير في Firebase Auth غير متحققة. سجل دخول المدير بحساب Firebase الصحيح.');
-              const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();
-              count.textContent='الطلبات المعلقة: '+snap.size;
-              if(snap.empty){list.innerHTML='<div style="background:white;border-radius:12px;padding:16px;color:#15803d;">✅ لا توجد طلبات معلقة حاليًا.</div>';section.querySelector('#approveAllStaff').disabled=true;return;}
-              section.querySelector('#approveAllStaff').disabled=false;
-              const records=snap.docs, groups={};
-              records.forEach(doc=>{const r=doc.data(), country=r.country||'دولة غير محددة', school=r.schoolName||'مدرسة غير محددة';groups[country]=groups[country]||{};groups[country][school]=groups[country][school]||[];groups[country][school].push(doc);});
-              list.innerHTML='';
-              Object.keys(groups).sort().forEach(country=>{
-                const countryBox=document.createElement('div');countryBox.style.cssText='background:#e0e7ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px;margin:10px 0;';
-                countryBox.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;color:#312e81;">🌍 '+country+' <span style="font-size:12px;">('+Object.values(groups[country]).reduce((n,a)=>n+a.length,0)+')</span></h3><button class="approveCountry" style="background:#4338ca;color:white;border:0;border-radius:9px;padding:8px 10px;">اعتماد طلبات الدولة</button></div>';
-                countryBox.querySelector('.approveCountry').onclick=async()=>{const countryDocs=Object.values(groups[country]).flat();if(!confirm('اعتماد جميع طلبات '+country+' ('+countryDocs.length+')؟'))return;try{for(const d of countryDocs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد طلبات الدولة: '+(e.code||e.message));}};
-                Object.keys(groups[country]).sort().forEach(school=>{
-                  const docs=groups[country][school], schoolBox=document.createElement('div');schoolBox.style.cssText='background:white;border:1px solid #dbeafe;border-radius:12px;padding:10px;margin:9px 0;';
-                  const head=document.createElement('div');head.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;';
-                  head.innerHTML='<strong style="color:#0f172a;">🏫 '+school+' <span style="color:#64748b;">('+docs.length+')</span></strong><button class="approveSchool" style="background:#0f766e;color:white;border:0;border-radius:9px;padding:8px 10px;">اعتماد طلبات المدرسة</button>';
-                  head.querySelector('button').onclick=async()=>{if(!confirm('اعتماد جميع طلبات '+school+' ('+docs.length+')؟'))return;try{for(const d of docs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد المجموعة: '+(e.code||e.message));}};
-                  schoolBox.appendChild(head);
-                  docs.forEach(doc=>{
-                    const r=doc.data(), card=document.createElement('div');card.style.cssText='border-top:1px solid #e2e8f0;padding:10px 2px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;';
-                    const info=document.createElement('div');info.style.cssText='min-width:180px;flex:1;overflow-wrap:anywhere;';
-                    info.innerHTML='<b>📧 '+(r.email||'—')+'</b><div style="color:#475569;font-size:13px;">📚 '+(r.subject||'—')+' · الشعب: '+(Array.isArray(r.requestedClassIds)?r.requestedClassIds.join('، '):'—')+'</div>';
-                    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;align-items:center;';                    actions.innerHTML='<button style="background:#16a34a;color:white;border:0;border-radius:8px;padding:7px 10px;">اعتماد</button><button style="background:#dc2626;color:white;border:0;border-radius:8px;padding:7px 10px;">رفض</button>';
-                    actions.children[0].onclick=async()=>{const requested=Array.isArray(r.requestedClassIds)?r.requestedClassIds:[];if(!requested.length){alert('هذا الطلب لا يحتوي على صفوف مطلوبة.');return;}const chosen=prompt('حدد الصفوف التي ستُعتمد لهذا الموظف فقط، مفصولة بفاصلة.\nالصفوف المطلوبة: '+requested.join('، ')+'\nاتركها كما هي لاعتماد جميع الصفوف المطلوبة.',requested.join(', '));if(chosen===null)return;const selected=chosen.split(',').map(x=>x.trim()).filter(Boolean);if(selected.some(id=>!requested.includes(id))){alert('تم إدخال صف غير موجود ضمن طلب الموظف.');return;}if(!confirm('اعتماد '+r.email+' للصفوف: '+selected.join('، ')+'؟'))return;try{await approveOne(doc,card,selected);}catch(e){alert('تعذر الاعتماد: '+(e.code||e.message));}};
-                    actions.children[1].onclick=async()=>{if(!confirm('رفض '+r.email+'؟'))return;try{await rejectOne(doc,card);}catch(e){alert('تعذر الرفض: '+(e.code||e.message));}};
-                    card.append(info,actions);schoolBox.appendChild(card);
-                  });
-                  countryBox.appendChild(schoolBox);
-                });
-                list.appendChild(countryBox);
-              });
-            }catch(err){console.error('staff requests dashboard',err);list.innerHTML='<div style="background:#fff1f2;color:#9f1239;border-radius:12px;padding:12px;overflow-wrap:anywhere;"><b>تعذر تحميل الطلبات.</b><br>'+String(err.code||'')+'<br>'+String(err.message||err)+'</div>';count.textContent='تعذر التحميل';}
-          }
-          section.querySelector('#refreshStaffRequests').onclick=render;
-          section.querySelector('#approveAllStaff').onclick=async()=>{const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();if(!snap.size)return;if(!confirm('اعتماد جميع الطلبات المعلقة وعددها '+snap.size+'؟'))return;try{for(const doc of snap.docs)await approveOne(doc,null);await render();}catch(e){alert('توقف الاعتماد الجماعي: '+(e.code||e.message));}};
-          await render();
-        })();
-
-        document.querySelectorAll('.approve-btn').forEach(function(btn) {
-            btn.onclick = function() {
-                approveRequest(btn.getAttribute('data-email'));
-                alert('✅ تم التفعيل');
-                adminDiv.remove();
-                showAdminPanel();
-            };
-        });
-        document.querySelectorAll('.reject-btn').forEach(function(btn) {
-            btn.onclick = function() {
-                rejectRequest(btn.getAttribute('data-email'));
-                alert('❌ تم الرفض');
-                adminDiv.remove();
-                showAdminPanel();
-            };
-        });
-        document.querySelectorAll('.approve-from-unapproved').forEach(function(btn) {
-            btn.onclick = function() {
-                const email = btn.getAttribute('data-email');
-                if (usersData[email]) {
-                    usersData[email].approved = true;
-                    saveUsersData();
-                    alert('✅ تم التفعيل');
-                    adminDiv.remove();
-                    showAdminPanel();
-                }
-            };
-        });
-        document.querySelectorAll('.delete-user-btn').forEach(function(btn) {
-            btn.onclick = function() {
-                const email = btn.getAttribute('data-email');
-                if (confirm('⚠️ حذف ' + email + '؟')) {
-                    deleteUser(email);
-                    alert('✅ تم الحذف');
-                    adminDiv.remove();
-                    showAdminPanel();
-                }
-            };
-        });
-        document.getElementById('logoutAdminBtn').onclick = function() {
-            if (confirm('خروج؟')) location.reload();
-        };
-        document.getElementById('closeAdminBtn').onclick = function() {
-            adminDiv.remove();
-        };
-    }
-    
-    // Login must always be shown even if optional legacy browser storage is blocked or full.
-    try {
-        loadUsersData();
-    } catch (storageError) {
-        console.warn('Legacy local account cache unavailable; continuing with Firebase sign-in:', storageError);
-        usersData = usersData || {};
-    }
-    // Firebase authentication is mandatory: never expose the dashboard before credentials are entered.
-    showLoginScreen();
-    const mandatoryLoginOverlay = document.getElementById('loginOverlay');
-    const protectedDashboard = document.querySelector('.container');
-    if (protectedDashboard) protectedDashboard.style.display = 'none';
-    if (mandatoryLoginOverlay) {
-        mandatoryLoginOverlay.style.display = 'flex';
-        mandatoryLoginOverlay.style.visibility = 'visible';
-        mandatoryLoginOverlay.style.opacity = '1';
-        mandatoryLoginOverlay.style.zIndex = '200000';
-    }
-})()
-</script>
 </body>
 </html>
