@@ -888,6 +888,23 @@ body{overscroll-behavior-y:auto}
     cursor:pointer!important;
   }
   #points-language-menu { direction:rtl!important; }
+
+  /* Desktop only: the launcher row was inheriting flex-basis:100% as a full sidebar height. */
+  #points-grade-analysis-launch-row,
+  .ga-launch-row-inline {
+    flex:0 0 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    align-self:stretch!important;
+    margin:8px 0 0!important;
+  }
+  #points-grade-analysis-launch {
+    display:flex!important;
+    flex:0 0 auto!important;
+    height:auto!important;
+    min-height:58px!important;
+    align-self:stretch!important;
+  }
 }
 @media (max-width:1099px) {
   .header-buttons { overflow-x:hidden!important; }
