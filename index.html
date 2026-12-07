@@ -7586,7 +7586,7 @@ document.getElementById('loginBtn').onclick = async function() {
             try {
                 firebaseAuth.languageCode = 'ar';
                 await firebaseAuth.sendPasswordResetEmail(email);
-                alert('✅ إذا كان هذا البريد مرتبطًا بحساب دخول في POINTS، فسيصلك رابط آمن لإعادة تعيين كلمة المرور. تحقق من الوارد والرسائل غير المرغوب فيها. قد لا تظهر رسالة خطأ حتى إذا لم يكن البريد مسجلًا، وفق إعدادات حماية الخصوصية في Firebase.');
+                alert('✅ إذا كان بريدك الإلكتروني صحيحًا، تم إرسال رابط لتغيير كلمة المرور.');
             } catch (error) {
                 console.error('Password reset request failed:', {
                     code: error && error.code || 'unknown',
