@@ -1,4 +1,4 @@
-const CACHE_NAME = "points-staff-shell-root-v49";
+const CACHE_NAME = "points-staff-shell-root-v50";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
       const contentType = response.headers.get("content-type") || "";
       if (!response.ok || !contentType.includes("text/html")) return response;
       let html = await response.clone().text();
-      const launcherVersion = "20261206-mobile-login-cache-refresh-v30";
+      const launcherVersion = "20261207-staff-registration-auth-guard-v31";
       const launcherTagPattern = /(<script\b[^>]*\bsrc=["'])([^"']*grade-analysis-launch\.js)(?:\?[^"']*)?(["'][^>]*>)/gi;
       let launcherTagFound = false;
       html = html.replace(launcherTagPattern, (_match, opening, source, closing) => {
