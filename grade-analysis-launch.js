@@ -206,6 +206,12 @@
     firebase.auth().onAuthStateChanged(async user=>{
       analysisFeatureAllowed=false;
       currentUserId=user?.uid||null;
+      // التسجيل ينشئ Auth account قبل ملف users؛ لا تشغّل فحص الميزات في هذه النافذة.
+      if(window.__POINTS_REGISTRATION_IN_PROGRESS===true){
+        removeButton();
+        removeDiagnostic();
+        return;
+      }
       removeButton();
       removeDiagnostic();
       if(uiObserver){uiObserver.disconnect();uiObserver=null;}
