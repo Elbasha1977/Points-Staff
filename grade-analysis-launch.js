@@ -257,6 +257,19 @@
       }catch(error){
         analysisFeatureAllowed=false;
         removeButton();
+        const code=String(error?.code||"").replace(/^functions\//,"");
+        const message=String(error?.message||"");
+        // عدم وجود الميزة في الباقة أو عدم انطباق صلاحيتها ليس عطلًا في التسجيل.
+        // أخفِ الأيقونة بصمت بدل إظهار لوحة تشخيص فوق شاشة تسجيل الموظف.
+        const featureNotEntitled = code==="permission-denied" ||
+          message.includes("غير متاحة ضمن باقة") ||
+          message.includes("غير متاحة في ترخيص") ||
+          message.includes("غير مرتبط بترخيص");
+        if(featureNotEntitled || window.__POINTS_REGISTRATION_IN_PROGRESS===true){
+          removeDiagnostic();
+          console.info("POINTS grade analysis launcher hidden: feature not entitled for this account.");
+          return;
+        }
         showDiagnostic(error);
         console.warn("POINTS grade analysis entitlement check unavailable:",error);
       }
