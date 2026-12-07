@@ -7570,17 +7570,29 @@ document.getElementById('loginBtn').onclick = async function() {
  }catch(e){console.error(e);msgDiv.innerText='❌ تعذر تسجيل الدخول: '+(e.message||e);msgDiv.style.color='#dc2626';}
 };
 
-        document.getElementById('forgotLink').onclick = function(e) {
+        document.getElementById('forgotLink').onclick = async function(e) {
             e.preventDefault();
-            const email = prompt('📧 بريدك الإلكتروني:');
-            if (email && usersData[email]) { 
-                const newPassword = prompt('🔑 كلمة المرور الجديدة:'); 
-                if (newPassword && newPassword.length >= 3) { 
-                    changePassword(email, newPassword); 
-                    alert('✅ تم التغيير'); 
-                } 
-            } else if (email) {
-                alert('❌ البريد غير موجود');
+            const email = (prompt('📧 أدخل البريد الإلكتروني المسجل لاستلام رابط إعادة تعيين كلمة المرور:') || '').trim().toLowerCase();
+            if (!email) return;
+            if (!isValidEmail(email)) {
+                alert('❌ يرجى إدخال بريد إلكتروني صحيح.');
+                return;
+            }
+            try {
+                await firebaseAuth.sendPasswordResetEmail(email);
+                alert('✅ إذا كان البريد مسجلاً، فستصلك رسالة من Firebase تحتوي على رابط آمن لإعادة تعيين كلمة المرور. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.');
+            } catch (error) {
+                console.error('Password reset request failed:', error);
+                const code = String(error && error.code || '');
+                if (code === 'auth/invalid-email') {
+                    alert('❌ صيغة البريد الإلكتروني غير صحيحة.');
+                } else if (code === 'auth/too-many-requests') {
+                    alert('⚠️ تم طلب إعادة التعيين مرات كثيرة. يرجى الانتظار قليلًا ثم المحاولة.');
+                } else if (code === 'auth/network-request-failed') {
+                    alert('⚠️ تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.');
+                } else {
+                    alert('⚠️ تعذر إرسال رابط إعادة تعيين كلمة المرور حاليًا. تحقق من إعدادات Firebase Authentication وقوالب البريد الإلكتروني.');
+                }
             }
         };
     }
