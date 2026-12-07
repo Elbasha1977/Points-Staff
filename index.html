@@ -7584,10 +7584,15 @@ document.getElementById('loginBtn').onclick = async function() {
                 return;
             }
             try {
+                firebaseAuth.languageCode = 'ar';
                 await firebaseAuth.sendPasswordResetEmail(email);
-                alert('✅ إذا كان البريد مسجلاً، فستصلك رسالة من Firebase تحتوي على رابط آمن لإعادة تعيين كلمة المرور. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.');
+                alert('✅ إذا كان هذا البريد مرتبطًا بحساب دخول في POINTS، فسيصلك رابط آمن لإعادة تعيين كلمة المرور. تحقق من الوارد والرسائل غير المرغوب فيها. قد لا تظهر رسالة خطأ حتى إذا لم يكن البريد مسجلًا، وفق إعدادات حماية الخصوصية في Firebase.');
             } catch (error) {
-                console.error('Password reset request failed:', error);
+                console.error('Password reset request failed:', {
+                    code: error && error.code || 'unknown',
+                    message: error && error.message || '',
+                    emailDomain: email.split('@')[1] || ''
+                });
                 const code = String(error && error.code || '');
                 if (code === 'auth/invalid-email') {
                     alert('❌ صيغة البريد الإلكتروني غير صحيحة.');
@@ -7595,8 +7600,12 @@ document.getElementById('loginBtn').onclick = async function() {
                     alert('⚠️ تم طلب إعادة التعيين مرات كثيرة. يرجى الانتظار قليلًا ثم المحاولة.');
                 } else if (code === 'auth/network-request-failed') {
                     alert('⚠️ تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.');
+                } else if (code === 'auth/user-not-found') {
+                    alert('⚠️ لم يتمكن Firebase Authentication من مطابقة هذا البريد بحساب دخول. اعتماد المعلم في قاعدة بيانات POINTS لا يكفي وحده إذا كان حساب الدخول غير موجود في مشروع المصادقة نفسه. لم يتم تغيير أو حذف أي حساب.');
+                } else if (code === 'auth/user-disabled') {
+                    alert('⚠️ حساب الدخول المرتبط بهذا البريد معطّل في Firebase Authentication. يرجى مراجعة مسؤول النظام.');
                 } else {
-                    alert('⚠️ تعذر إرسال رابط إعادة تعيين كلمة المرور حاليًا. تحقق من إعدادات Firebase Authentication وقوالب البريد الإلكتروني.');
+                    alert('⚠️ تعذر إرسال رابط إعادة تعيين كلمة المرور حاليًا. لم يتم تغيير كلمة المرور. يرجى المحاولة لاحقًا.');
                 }
             }
         };
@@ -8179,7 +8188,7 @@ setInterval(async()=>{
 window.addEventListener('focus',()=>{if(firebaseAuth&&firebaseAuth.currentUser)applyCommercialMenuLocks(true);});
 </script>
 
-<script src="./grade-analysis-launch.js?v=20261207-staff-registration-auth-guard-v23" defer></script>
+<script src="./grade-analysis-launch.js?v=20261207-plan-gate-reset-diagnostic-v24" defer></script>
 
 
 
