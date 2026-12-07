@@ -7410,6 +7410,8 @@ document.addEventListener('DOMContentLoaded', function() {
           if(classes.length===0){msg.textContent='اختر فصلًا واحدًا على الأقل';return;}
           msg.textContent='⏳ جارٍ إنشاء الحساب والتحقق من كود الاشتراك...';
           const submitButton=document.getElementById('submitRegisterBtn');submitButton.disabled=true;
+          // منع مشغل تحليل الدرجات من فحص حساب Auth قبل إنشاء ملف الموظف واعتماده.
+          window.__POINTS_REGISTRATION_IN_PROGRESS=true;
           try{
             const cred=await firebaseAuth.createUserWithEmailAndPassword(email,password);
             try{
@@ -7429,7 +7431,10 @@ document.addEventListener('DOMContentLoaded', function() {
             msg.style.color='#b91c1c';
             const code=err.code||'';
             msg.textContent=code==='auth/email-already-in-use'?'هذا البريد مسجل بالفعل.':('❌ تعذر التسجيل: '+(err.message||err));
-          }finally{submitButton.disabled=false;}
+          }finally{
+            window.__POINTS_REGISTRATION_IN_PROGRESS=false;
+            submitButton.disabled=false;
+          }
         };
 
         
