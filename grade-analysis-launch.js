@@ -215,19 +215,35 @@
         uiObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
       }
       try{
+        // لا تفحص صلاحية تحليل الدرجات لحساب تم إنشاؤه للتو ولم يعتمد بعد.
+        // Firebase Auth يسجل المستخدم الجديد تلقائيًا قبل إنشاء وثيقة users؛
+        // لذلك كان checkCustomerFeature يعيد permission-denied ويعرض رسالة مضللة أثناء التسجيل.
+        let profileSnap;
+        try{
+          profileSnap=await firebase.firestore().collection("users").doc(user.uid).get();
+        }catch(profileReadError){
+          console.warn("POINTS grade analysis check skipped: user profile is not readable yet.",profileReadError);
+          return;
+        }
+        if(!firebase.auth().currentUser||firebase.auth().currentUser.uid!==user.uid)return;
+        if(!profileSnap.exists){
+          removeButton();
+          removeDiagnostic();
+          return;
+        }
+        const profile=profileSnap.data()||{};
+        const isGlobalAdmin=profile.role==="admin";
+        const isApprovedStaff=profile.role==="staff"&&profile.active===true&&profile.approved===true;
+        if(!isGlobalAdmin&&!isApprovedStaff){
+          removeButton();
+          removeDiagnostic();
+          return;
+        }
         const allowed=await featureEnabled("gradeAnalysis");
         if(!firebase.auth().currentUser||firebase.auth().currentUser.uid!==user.uid)return;
         analysisFeatureAllowed=allowed===true;
         if(analysisFeatureAllowed){removeDiagnostic();createButton();}
         else {removeButton();removeDiagnostic();}
-        let isGlobalAdmin=false;
-        try{
-          const snap=await firebase.firestore().collection("users").doc(user.uid).get();
-          const profile=snap.exists?(snap.data()||{}):{};
-          isGlobalAdmin=profile.role==="admin";
-        }catch(profileError){
-          console.warn("POINTS optional profile read failed:",profileError);
-        }
         if(isGlobalAdmin)await syncNewUiFeatureCatalog(true);
         await syncFeatureLaunchers(isGlobalAdmin);
         createButton();
