@@ -1715,7 +1715,7 @@ const POINTS_STAFF_APP_ID='points-staff';
 const POINTS_LICENSE_REGION='us-central1';
 async function verifyPointsStaffLicense(){
  if(!firebaseAuth.currentUser)throw new Error('يجب تسجيل الدخول أولاً.');
- if(typeof firebase.app().functions!=='function')throw new Error('مكتبة Firebase Functions لم تُحمّل. حدّث الصفحة ثم حاول مرة أخرى.');
+ if(typeof firebase.app().functions!=='function')throw new Error('خدمة الدخول غير متاحة حاليًا. حدّث الصفحة ثم حاول مرة أخرى.');
  const check=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('checkAppLicense');
  const response=await check({appId:POINTS_STAFF_APP_ID});
  const result=response&&response.data?response.data:{};
@@ -1798,7 +1798,7 @@ let POINTS_SKIP_NEXT_CLOUD_SAVE = false;
 let POINTS_SECURE_POINTS_LOAD_ERROR = "";
 function getPointsCallable(name) {
     if (!firebaseAuth.currentUser) throw new Error('يجب تسجيل الدخول أولاً.');
-    if (typeof firebase.app().functions !== 'function') throw new Error('مكتبة Firebase Functions غير متاحة.');
+    if (typeof firebase.app().functions !== 'function') throw new Error('خدمة الدخول غير متاحة حاليًا. حاول مرة أخرى.');
     return firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable(name);
 }
 function getPointsSchoolId() {
@@ -1981,7 +1981,7 @@ async function loadFirebaseData(){
   firebaseSyncReady=false;
   console.error(e);
   if(statusEl)statusEl.textContent='⚠️ تعذر تحميل البيانات: '+(e.message||e);
-  alert('تعذر تحميل بيانات نطاق الحساب من قاعدة البيانات: '+(e.message||e));
+  alert('تعذر تحميل بيانات حسابك حاليًا. يرجى المحاولة مرة أخرى.');
   return false;
  }
 }
@@ -2008,7 +2008,7 @@ async function saveFirebaseData(){
    }
    await batch.commit();
    const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='☁️ تمت مزامنة الفصول المصرح بها';
-  }catch(e){console.error(e);const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='⚠️ تعذرت مزامنة فصول المعلم: '+(e.message||e);}
+  }catch(e){console.error(e);const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='⚠️ تعذرت مزامنة فصولك حاليًا. يرجى المحاولة مرة أخرى.';}
   return;
  }
  const dataRef=getTenantDataRef();
@@ -2037,8 +2037,8 @@ async function saveFirebaseData(){
     const students=Array.isArray(classData.students)?classData.students:[];
     await syncRoster({classId,schoolId:effectiveTenant,studentNames:students.map(s=>s&&s.name||'')});
   }
-  const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='☁️ تمت المزامنة مع سجل النقاط الآمن';
- }catch(e){console.error(e);const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='⚠️ تعذرت المزامنة: '+(e.message||e);}
+  const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='☁️ تمت مزامنة بيانات النقاط بنجاح';
+ }catch(e){console.error(e);const b=document.getElementById('firebaseSyncStatus');if(b)b.textContent='⚠️ تعذرت مزامنة البيانات حاليًا. يرجى المحاولة مرة أخرى.';}
 }
 
 // ==================== المتغيرات العامة ====================
@@ -7357,14 +7357,14 @@ async function createStaffPasskeyCredential(options){
  if(options.user)publicKey.user={...options.user,id:passkeyBase64UrlToBytes(options.user.id)};
  if(Array.isArray(options.excludeCredentials))publicKey.excludeCredentials=options.excludeCredentials.map(item=>({...item,id:passkeyBase64UrlToBytes(item.id)}));
  const credential=await navigator.credentials.create({publicKey});
- if(!credential)throw new Error('لم يُرجع الجهاز بيانات مفتاح المرور.');
+ if(!credential)throw new Error('تعذر بدء عملية الدخول على هذا الجهاز.');
  return passkeyCredentialToJSON(credential,'registration');
 }
 async function getStaffPasskeyCredential(options){
  const publicKey={...options,challenge:passkeyBase64UrlToBytes(options.challenge)};
  if(Array.isArray(options.allowCredentials))publicKey.allowCredentials=options.allowCredentials.map(item=>({...item,id:passkeyBase64UrlToBytes(item.id)}));
  const credential=await navigator.credentials.get({publicKey});
- if(!credential)throw new Error('لم يُرجع الجهاز استجابة مفتاح المرور.');
+ if(!credential)throw new Error('تعذر إكمال عملية الدخول على هذا الجهاز.');
  return passkeyCredentialToJSON(credential,'authentication');
 }
 async function loginWithStaffPasskey(){
@@ -7376,7 +7376,7 @@ async function loginWithStaffPasskey(){
   const begin=await api.httpsCallable('beginStaffPasskeyAuthentication')({});
   const assertion=await getStaffPasskeyCredential(begin.data.options);
   const finish=await api.httpsCallable('finishStaffPasskeyAuthentication')({challengeId:begin.data.challengeId,response:assertion});
-  if(!finish.data||finish.data.success!==true||!finish.data.token)throw new Error('لم يكتمل التحقق من مفتاح المرور.');
+  if(!finish.data||finish.data.success!==true||!finish.data.token)throw new Error('تعذر التحقق من بيانات الدخول.');
   const remember=!!document.getElementById('rememberMe')?.checked;
   await firebaseAuth.setPersistence(remember?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
   document.getElementById('loginEmail').value=String(finish.data.email||'');
@@ -7385,7 +7385,7 @@ async function loginWithStaffPasskey(){
  }catch(error){
   console.error('Staff passkey sign-in failed:',error);
   msg.style.color='#b91c1c';
-  msg.textContent=(error&&error.code==='functions/not-found')?'ميزة مفاتيح المرور لم تُنشر بعد على الخادم. استخدم الدخول المعتاد حالياً.':('تعذر الدخول بمفتاح المرور: '+(error.message||error));
+  msg.textContent=(error&&error.code==='functions/not-found')?'ميزة الدخول السريع غير متاحة مؤقتًا. استخدم طريقة الدخول المعتادة.':'تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى أو استخدام كلمة المرور.';
  }finally{button.disabled=false;}
 }
 function initStaffPasskeyFeature(){
@@ -7405,22 +7405,22 @@ function initStaffPasskeyFeature(){
    const r=await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('listStaffPasskeys')({});
    const rows=Array.isArray(r.data?.passkeys)?r.data.passkeys:[];
    list.innerHTML=rows.length?'<h3 style="font-size:15px;margin:12px 0">وسائل الدخول المسجلة</h3>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin:6px 0;border:1px solid #e2e8f0;border-radius:10px"><span>🔑 '+(x.deviceType==='multiDevice'?'مفتاح متزامن':'هذا الجهاز')+'</span><button type="button" data-passkey-id="'+x.id+'" style="border:0;border-radius:8px;padding:7px 10px;background:#fee2e2;color:#991b1b">حذف</button></div>').join(''):'<p style="color:#64748b">لم يتم تفعيل الدخول السريع على أي جهاز بعد.</p>';
-   list.querySelectorAll('[data-passkey-id]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف مفتاح المرور هذا؟'))return;try{await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('removeStaffPasskey')({id:b.dataset.passkeyId});show('تم حذف وسيلة الدخول بنجاح.',true);await refresh();}catch(e){show('تعذر حذف المفتاح: '+(e.message||e),false);}});
-  }catch(e){list.textContent='تعذر تحميل مفاتيح المرور: '+(e.message||e);}
+   list.querySelectorAll('[data-passkey-id]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف مفتاح المرور هذا؟'))return;try{await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('removeStaffPasskey')({id:b.dataset.passkeyId});show('تم حذف وسيلة الدخول بنجاح.',true);await refresh();}catch(e){show('تعذر حذف وسيلة الدخول حاليًا. حاول مرة أخرى.',false);}});
+  }catch(e){list.textContent='تعذر تحميل وسائل الدخول حاليًا. حاول مرة أخرى.';}
  };
  btn.onclick=()=>{modal.style.display='flex';show('يمكنك تفعيل الدخول السريع لهذا الجهاز الآن.',true);refresh();};
  modal.querySelector('#staffPasskeyClose').onclick=()=>modal.style.display='none';
  modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
  reg.onclick=async()=>{
-  if(!window.PublicKeyCredential||!navigator.credentials){show('هذا الجهاز أو المتصفح لا يدعم مفاتيح المرور.',false);return;}
-  reg.disabled=true;reg.textContent='جارٍ إعداد مفتاح المرور...';
+  if(!window.PublicKeyCredential||!navigator.credentials){show('هذا الجهاز أو المتصفح لا يدعم الدخول السريع.',false);return;}
+  reg.disabled=true;reg.textContent='جارٍ تفعيل الدخول السريع...';
   try{
    const api=firebase.app().functions(POINTS_LICENSE_REGION);
    const begin=await api.httpsCallable('beginStaffPasskeyRegistration')({});
    const credential=await createStaffPasskeyCredential(begin.data.options);
    const done=await api.httpsCallable('finishStaffPasskeyRegistration')({challengeId:begin.data.challengeId,response:credential});
    show(done.data?.message||'تم تفعيل الدخول السريع بنجاح!',true);await refresh();
-  }catch(e){console.error('Passkey registration failed:',e);show('تعذر تفعيل الدخول السريع: '+(e.message||e),false);}
+  }catch(e){console.error('Passkey registration failed:',e);show('تعذر تفعيل الدخول السريع حاليًا. يرجى المحاولة مرة أخرى.',false);}
   finally{reg.disabled=false;reg.textContent='تفعيل الدخول السريع';}
  };
 }
@@ -7708,9 +7708,9 @@ document.getElementById('loginBtn').onclick = async function() {
                 } else if (code === 'auth/network-request-failed') {
                     alert('⚠️ تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.');
                 } else if (code === 'auth/user-not-found') {
-                    alert('⚠️ لم يتمكن Firebase Authentication من مطابقة هذا البريد بحساب دخول. اعتماد المعلم في قاعدة بيانات POINTS لا يكفي وحده إذا كان حساب الدخول غير موجود في مشروع المصادقة نفسه. لم يتم تغيير أو حذف أي حساب.');
+                    alert('⚠️ لم نعثر على حساب دخول مرتبط بهذا البريد الإلكتروني. تحقق من البريد أو تواصل مع مسؤول البرنامج. لم يتم إجراء أي تغيير على بياناتك.');
                 } else if (code === 'auth/user-disabled') {
-                    alert('⚠️ حساب الدخول المرتبط بهذا البريد معطّل في Firebase Authentication. يرجى مراجعة مسؤول النظام.');
+                    alert('⚠️ حسابك غير مفعّل حاليًا. يرجى التواصل مع مسؤول البرنامج.');
                 } else {
                     alert('⚠️ تعذر إرسال رابط إعادة تعيين كلمة المرور حاليًا. لم يتم تغيير كلمة المرور. يرجى المحاولة لاحقًا.');
                 }
@@ -7815,7 +7815,7 @@ document.getElementById('loginBtn').onclick = async function() {
         html += '<h2 style="color:#4338ca; text-align:center;">👨‍💼 لوحة المدير</h2>';
         html += '<div style="background:#e0e7ff; padding:15px; border-radius:15px; margin-bottom:20px; text-align:center;">';
         html += '<p>📧 ' + ADMIN_EMAIL + '</p>';
-        html += '<p style="font-size:12px; color:#666;">🔐 تم التحقق من حساب المدير عبر Firebase Authentication</p>';
+        html += '<p style="font-size:12px; color:#666;">🔐 تم التحقق من حساب المدير بنجاح</p>';
         html += '</div>';
         html += '<h3>⏳ طلبات معلقة (' + pending.length + ')</h3>';
         html += pendingHtml;
@@ -7864,7 +7864,7 @@ document.getElementById('loginBtn').onclick = async function() {
           }
           async function render(){
             try{
-              if(!firebaseCurrentUser || firebaseCurrentUser.uid!=='hwPgzTQbdfUJa45G2Wwc79ANNJE2') throw new Error('جلسة المدير في Firebase Auth غير متحققة. سجل دخول المدير بحساب Firebase الصحيح.');
+              if(!firebaseCurrentUser || firebaseCurrentUser.uid!=='hwPgzTQbdfUJa45G2Wwc79ANNJE2') throw new Error('تعذر التحقق من صلاحية جلسة المدير. يرجى تسجيل الدخول مجددًا.');
               const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();
               count.textContent='الطلبات المعلقة: '+snap.size;
               if(snap.empty){list.innerHTML='<div style="background:white;border-radius:12px;padding:16px;color:#15803d;">✅ لا توجد طلبات معلقة حاليًا.</div>';section.querySelector('#approveAllStaff').disabled=true;return;}
@@ -8096,7 +8096,7 @@ async function loadStudentPinsForClass(){
         else throw readError;
       }
       const d=snap&&snap.exists?(snap.data()||{}):null;
-      const diagnostic = !d ? {ok:false,missing:!readDenied,issues:[readDenied?'تعذرت قراءة السجل بهذه الصلاحيات؛ ستتحقق قواعد Firestore من أي محاولة إنشاء':'لا يوجد سجل في student_access']} : {
+      const diagnostic = !d ? {ok:false,missing:!readDenied,issues:[readDenied?'تعذر التحقق من سجل الطالب حاليًا. يرجى المحاولة مرة أخرى.':'لا يوجد سجل في student_access']} : {
         ok:true, missing:false, issues:[],
         studentKey: d.studentKey === studentKey,
         schoolId: String(d.schoolId||'') === String(schoolId),
