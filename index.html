@@ -7345,6 +7345,7 @@ async function loginWithStaffPasskey(){
   if(!finish.data||finish.data.success!==true||!finish.data.token)throw new Error('لم يكتمل التحقق من مفتاح المرور.');
   const remember=!!document.getElementById('rememberMe')?.checked;
   await firebaseAuth.setPersistence(remember?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
+  document.getElementById('loginEmail').value=String(finish.data.email||'');
   window.__POINTS_PREAUTH_CREDENTIAL=await firebaseAuth.signInWithCustomToken(finish.data.token);
   document.getElementById('loginBtn').click();
  }catch(error){
