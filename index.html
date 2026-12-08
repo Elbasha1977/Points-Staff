@@ -7391,12 +7391,12 @@ async function loginWithStaffPasskey(){
 function initStaffPasskeyFeature(){
  if(!firebaseCurrentUser||!firebaseProfile||firebaseProfile.active!==true||firebaseProfile.approved!==true)return;
  if(document.getElementById('staffPasskeyOpenBtn'))return;
- const btn=document.createElement('button');btn.id='staffPasskeyOpenBtn';btn.type='button';btn.textContent='🔐 تفعيل Face ID';
+ const btn=document.createElement('button');btn.id='staffPasskeyOpenBtn';btn.type='button';btn.textContent='🔐 تفعيل الدخول السريع';
  btn.style.cssText='position:fixed;z-index:9000;bottom:18px;right:16px;border:0;border-radius:999px;padding:12px 17px;background:linear-gradient(135deg,#0f766e,#0891b2);color:#fff;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:pointer;max-width:calc(100vw - 32px)';
  document.body.appendChild(btn);
  const modal=document.createElement('div');modal.id='staffPasskeyModal';
  modal.style.cssText='display:none;position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.68);padding:14px;align-items:center;justify-content:center;box-sizing:border-box';
- modal.innerHTML='<section style="width:min(480px,100%);max-height:90dvh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-sizing:border-box;direction:rtl;color:#172033"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#0f766e">🔐 الدخول بالبصمة أو Face ID</h2><button id="staffPasskeyClose" type="button" style="border:0;border-radius:50%;width:36px;height:36px;font-size:22px">×</button></div><p style="color:#475569;line-height:1.8;margin:12px 0">سجّل مفتاح مرور لهذا الجهاز. بعد ذلك يمكنك الدخول باستخدام Face ID أو Touch ID أو قفل الجهاز، دون كتابة كلمة المرور في كل مرة.</p><button id="staffPasskeyRegister" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:white;font-weight:800">تفعيل Face ID على هذا الجهاز</button><div id="staffPasskeyStatus" role="status" style="margin-top:12px;padding:10px;border-radius:10px;line-height:1.7;overflow-wrap:anywhere"></div><div id="staffPasskeyList" style="margin-top:12px"></div><p style="font-size:12px;color:#64748b;line-height:1.7">لا تُرسل صورة الوجه أو بصمة الإصبع إلى Firebase؛ تتم المطابقة البيومترية محلياً بواسطة نظام الجهاز.</p></section>';
+ modal.innerHTML='<section style="width:min(480px,100%);max-height:90dvh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-sizing:border-box;direction:rtl;color:#172033"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#0f766e">🔐 تفعيل الدخول السريع</h2><button id="staffPasskeyClose" type="button" style="border:0;border-radius:50%;width:36px;height:36px;font-size:22px">×</button></div><p style="color:#475569;line-height:1.8;margin:12px 0">فعّل الدخول السريع على هذا الجهاز لتتمكن من الدخول إلى حسابك بسهولة في المرات القادمة.</p><button id="staffPasskeyRegister" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:white;font-weight:800">تفعيل الدخول السريع</button><div id="staffPasskeyStatus" role="status" style="margin-top:12px;padding:10px;border-radius:10px;line-height:1.7;overflow-wrap:anywhere"></div><div id="staffPasskeyList" style="margin-top:12px"></div><p style="font-size:12px;color:#64748b;line-height:1.7"></p></section>';
  document.body.appendChild(modal);
  const status=modal.querySelector('#staffPasskeyStatus'),list=modal.querySelector('#staffPasskeyList'),reg=modal.querySelector('#staffPasskeyRegister');
  const show=(msg,ok)=>{status.style.background=ok?'#ecfdf5':'#fff1f2';status.style.color=ok?'#166534':'#991b1b';status.textContent=msg;};
@@ -7404,11 +7404,11 @@ function initStaffPasskeyFeature(){
   try{
    const r=await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('listStaffPasskeys')({});
    const rows=Array.isArray(r.data?.passkeys)?r.data.passkeys:[];
-   list.innerHTML=rows.length?'<h3 style="font-size:15px;margin:12px 0">مفاتيح المرور المسجلة</h3>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin:6px 0;border:1px solid #e2e8f0;border-radius:10px"><span>🔑 '+(x.deviceType==='multiDevice'?'مفتاح متزامن':'هذا الجهاز')+'</span><button type="button" data-passkey-id="'+x.id+'" style="border:0;border-radius:8px;padding:7px 10px;background:#fee2e2;color:#991b1b">حذف</button></div>').join(''):'<p style="color:#64748b">لم يتم تسجيل مفاتيح مرور بعد.</p>';
-   list.querySelectorAll('[data-passkey-id]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف مفتاح المرور هذا؟'))return;try{await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('removeStaffPasskey')({id:b.dataset.passkeyId});show('تم حذف مفتاح المرور.',true);await refresh();}catch(e){show('تعذر حذف المفتاح: '+(e.message||e),false);}});
+   list.innerHTML=rows.length?'<h3 style="font-size:15px;margin:12px 0">وسائل الدخول المسجلة</h3>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin:6px 0;border:1px solid #e2e8f0;border-radius:10px"><span>🔑 '+(x.deviceType==='multiDevice'?'مفتاح متزامن':'هذا الجهاز')+'</span><button type="button" data-passkey-id="'+x.id+'" style="border:0;border-radius:8px;padding:7px 10px;background:#fee2e2;color:#991b1b">حذف</button></div>').join(''):'<p style="color:#64748b">لم يتم تفعيل الدخول السريع على أي جهاز بعد.</p>';
+   list.querySelectorAll('[data-passkey-id]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف مفتاح المرور هذا؟'))return;try{await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('removeStaffPasskey')({id:b.dataset.passkeyId});show('تم حذف وسيلة الدخول بنجاح.',true);await refresh();}catch(e){show('تعذر حذف المفتاح: '+(e.message||e),false);}});
   }catch(e){list.textContent='تعذر تحميل مفاتيح المرور: '+(e.message||e);}
  };
- btn.onclick=()=>{modal.style.display='flex';show('يمكنك تسجيل مفتاح مرور لهذا الجهاز الآن.',true);refresh();};
+ btn.onclick=()=>{modal.style.display='flex';show('يمكنك تفعيل الدخول السريع لهذا الجهاز الآن.',true);refresh();};
  modal.querySelector('#staffPasskeyClose').onclick=()=>modal.style.display='none';
  modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';});
  reg.onclick=async()=>{
@@ -7419,9 +7419,9 @@ function initStaffPasskeyFeature(){
    const begin=await api.httpsCallable('beginStaffPasskeyRegistration')({});
    const credential=await createStaffPasskeyCredential(begin.data.options);
    const done=await api.httpsCallable('finishStaffPasskeyRegistration')({challengeId:begin.data.challengeId,response:credential});
-   show(done.data?.message||'تم تفعيل مفتاح المرور بنجاح.',true);await refresh();
-  }catch(e){console.error('Passkey registration failed:',e);show('تعذر تفعيل Face ID: '+(e.message||e),false);}
-  finally{reg.disabled=false;reg.textContent='تفعيل Face ID على هذا الجهاز';}
+   show(done.data?.message||'تم تفعيل الدخول السريع بنجاح!',true);await refresh();
+  }catch(e){console.error('Passkey registration failed:',e);show('تعذر تفعيل الدخول السريع: '+(e.message||e),false);}
+  finally{reg.disabled=false;reg.textContent='تفعيل الدخول السريع';}
  };
 }
 
