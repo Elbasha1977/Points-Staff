@@ -63,7 +63,7 @@ async function saveGameForAllClasses(){
     const response=await call("saveQuestionHunterGame",{...payload,classId});
     if(response.success!==true)throw Error("لم يؤكد الخادم حفظ اللعبة.");
     succeeded.push(classId);
-   }catch(error){failed.push({classId,error:String(error.message||error)});}
+   }catch(error){failed.push({classId,error:"تعذر إكمال النشر في هذا الصف."});}
   }
   let summary="انتهى النشر الجماعي.\nنجح النشر في "+succeeded.length+" من "+classes.length+" صفوف.";
   if(succeeded.length)summary+="\n\nالصفوف التي تم النشر فيها:\n"+succeeded.join("، ");
@@ -74,9 +74,9 @@ async function saveGameForAllClasses(){
   $("saveAllBtn").disabled=false;
  }
 }
-$("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){message("loginMsg",e.message||"تعذر الدخول.","error");}};
+$("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}catch(e){message("loginMsg","تعذر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.","error");}};
 $("password").onkeydown=e=>{if(e.key==="Enter")$("loginBtn").click();};$("logoutBtn").onclick=()=>auth.signOut();$("classId").onchange=loadGame;$("dateKey").onchange=loadGame;$("loadBtn").onclick=loadGame;$("saveBtn").onclick=saveGame;$("saveAllBtn").onclick=saveGameForAllClasses;
 $("copyLinkBtn").onclick=()=>{const u="https://student.abuhazem.com/?hunter=1&schoolId="+encodeURIComponent(activeSchoolId);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(()=>message("status","تم نسخ الرابط: "+u,"success")).catch(()=>prompt("انسخ الرابط",u));else prompt("انسخ الرابط",u);};
-auth.onAuthStateChanged(async user=>{if(!user){$("login").classList.remove("hide");$("app").classList.add("hide");return;}try{await openApp(user);}catch(e){await auth.signOut();message("loginMsg",e.message||"الحساب غير مصرح له.","error");}});
+auth.onAuthStateChanged(async user=>{if(!user){$("login").classList.remove("hide");$("app").classList.add("hide");return;}try{await openApp(user);}catch(e){await auth.signOut();message("loginMsg","تعذر فتح الصفحة لهذا الحساب. يرجى التأكد من صلاحياتك أو التواصل مع المسؤول.","error");}});
 buildQuestions();
 </script></body></html>

@@ -1910,9 +1910,9 @@ function getTenantDataRef(){
 async function loadFirebaseData(){
  const dataRef=getTenantDataRef();
  const statusEl=document.getElementById('firebaseSyncStatus');
- if(statusEl)statusEl.textContent=isSchoolManager()?'☁️ جارٍ تحميل بيانات المدرسة...':'☁️ جارٍ الاتصال بقاعدة البيانات...';
+ if(statusEl)statusEl.textContent=isSchoolManager()?'☁️ جارٍ تحميل بيانات المدرسة...':'☁️ جارٍ تحميل بيانات حسابك...';
  if(!dataRef){
-  if(statusEl)statusEl.textContent='⚠️ تعذر تحديد نطاق بيانات الحساب';
+  if(statusEl)statusEl.textContent='⚠️ تعذر التحقق من صلاحية الحساب. يرجى تسجيل الدخول مرة أخرى.';
   return false;
  }
  try{
@@ -7498,7 +7498,7 @@ function showLoginScreen() {
             info.style.background='#fef2f2';info.style.color='#991b1b';
             const errorCode=(e&&e.code)?String(e.code):'unknown';
             const errorMessage=(e&&e.message)?String(e.message):String(e||'حدث خطأ غير معروف');
-            info.textContent='تعذر التحقق ('+errorCode+'): '+errorMessage;
+            info.textContent='تعذر التحقق من كود الاشتراك. تأكد من صحة الكود وحاول مرة أخرى.';
             classesBox.innerHTML='';
           }
           finally{button.disabled=false;}
@@ -7630,7 +7630,7 @@ document.getElementById('loginBtn').onclick = async function() {
   await firebaseAuth.setPersistence(rememberMe?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
   const cred=window.__POINTS_PREAUTH_CREDENTIAL||await firebaseAuth.signInWithEmailAndPassword(email,password);window.__POINTS_PREAUTH_CREDENTIAL=null;firebaseCurrentUser=cred.user;
   const ps=await FIRESTORE_PROFILE_COLLECTION.doc(firebaseCurrentUser.uid).get();
-  if(!ps.exists){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ لا يوجد ملف صلاحيات لهذا الحساب في قاعدة البيانات';return;}
+  if(!ps.exists){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ لم يتم العثور على صلاحيات لهذا الحساب. يرجى التواصل مع مسؤول النظام.';return;}
   firebaseProfile=ps.data();
   updatePointsBrandTenantName();
   if(firebaseProfile.active!==true||firebaseProfile.approved!==true){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='⏳ الحساب غير مفعل من مدير الموقع';return;}
@@ -7676,7 +7676,7 @@ document.getElementById('loginBtn').onclick = async function() {
    try { await loadClassFeatureDatasetsForCurrentClass(); } catch(datasetLoadError) { console.warn('Class feature datasets not loaded:',datasetLoadError); }
    if(pointsLoaded&&typeof renderStudents==='function')renderStudents();
   }catch(pointsLoadError){
-   POINTS_SECURE_POINTS_LOAD_ERROR = String(pointsLoadError && pointsLoadError.message || pointsLoadError || 'تعذر تحميل النقاط');
+   POINTS_SECURE_POINTS_LOAD_ERROR = pointsFriendlyError(pointsLoadError, 'تعذر تحميل النقاط حاليًا. يرجى المحاولة مرة أخرى.');
    console.warn('Secure points sidecar not loaded:',pointsLoadError);
    const pointsStatus=document.getElementById('firebaseSyncStatus');
    if(pointsStatus)pointsStatus.textContent='⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR;
@@ -8158,7 +8158,7 @@ async function generateMissingStudentPins(){
     }
     if(created)await batch.commit();
     await loadStudentPinsForClass();
-    document.getElementById('pinManagerStatus').textContent='تم إنشاء '+created+' رقمًا جديدًا. الأرقام الموجودة لم تتغير. تم تحديث فحص التطابق من قاعدة البيانات.';
+    document.getElementById('pinManagerStatus').textContent='تم إنشاء '+created+' رقمًا جديدًا. الأرقام الموجودة لم تتغير. تم تحديث فحص التطابق بنجاح.';
   }catch(e){document.getElementById('pinManagerStatus').textContent='تعذر حفظ الأرقام: '+pointsFriendlyError(e);}
   finally{btn.disabled=false;btn.textContent='إنشاء الأرقام الناقصة';}
 }
@@ -8456,7 +8456,7 @@ function assertTeacher(){
  if(!isAdmin()&&!currentSchoolId())throw new Error('ملف المعلم لا يحتوي على schoolId.');
  const entitlement=window.__POINTS_LAST_ENTITLEMENT;
  if(!isAdmin()&&(!entitlement||!entitlement.features||entitlement.features.liveWorksheets!==true))throw new Error('ميزة Live Worksheets غير مفعلة في باقتك الحالية أو لم يتم التحقق من الترخيص بعد.');
- if(!window.firebase||!firebase.storage)throw new Error('مكتبة Firebase Storage غير متاحة. حدّث الصفحة.');
+ if(!window.firebase||!firebase.storage)throw new Error('ميزة رفع الملفات غير متاحة حاليًا. حدّث الصفحة وحاول مرة أخرى.');
 }
 function schoolScope(){return isAdmin()?'global':currentSchoolId();}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
