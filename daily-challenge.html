@@ -247,7 +247,7 @@ async function saveChallenge(){
   const res=await callable("saveDailyChallenge")(payload);
   msg(res.data?.active?"تم حفظ التحدي ونشره بنجاح.":"تم حفظ التحدي وإيقاف نشره.","success");
   await loadChallenges();
- }catch(e){msg(e.message||"تعذر حفظ التحدي.","error");}
+ }catch(e){msg("تعذر حفظ التحدي حاليًا. تحقق من اتصالك وحاول مرة أخرى.","error");}
  finally{setChallengeSaveBusy(false,false);}
 }
 async function saveChallengeForAllClasses(){
@@ -266,7 +266,7 @@ async function saveChallengeForAllClasses(){
     if(response.data?.success!==true)throw new Error("لم يؤكد الخادم حفظ التحدي.");
     succeeded.push(classId);
    }catch(error){
-    failed.push({classId,error:String(error.message||error)});
+    failed.push({classId,error:"تعذر إكمال النشر في هذا الصف."});
    }
   }
   await loadChallenges();
@@ -280,7 +280,7 @@ async function saveChallengeForAllClasses(){
 }
 $("loginBtn").addEventListener("click",async()=>{
  try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}
- catch(e){loginMsg(e.message||"تعذر تسجيل الدخول.");}
+ catch(e){loginMsg("تعذر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.");}
 });
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
@@ -301,7 +301,7 @@ $("copyStudentLinkBtn").addEventListener("click",()=>{
 });
 auth.onAuthStateChanged(async user=>{
  if(!user){$("loginView").style.display="block";$("appView").style.display="none";return;}
- try{await openApp(user);}catch(e){await auth.signOut();$("loginView").style.display="block";loginMsg(e.message||"الحساب غير مصرح له.");}
+ try{await openApp(user);}catch(e){await auth.signOut();$("loginView").style.display="block";loginMsg("تعذر فتح الصفحة لهذا الحساب. يرجى التأكد من صلاحياتك أو التواصل مع المسؤول.");}
 });
 </script>
 </body></html>
