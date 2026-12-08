@@ -941,7 +941,7 @@
     "✅ تم حفظ صفوفك كمعلم. لن تتغير صلاحياتك كمدير.":"✅ Your classes have been saved as a teacher. Your manager permissions will not change.",
     "تم إلغاء تحديد الصفوف، وستظهر جميع الصفوف في قائمة الاختيار.":"Class selection cleared. All classes will appear in the selection list.",
     "📚 الصف:":"📚 Class:",
-    "الاتصال بالنظام غير جاهز؛ لم يتم عرض أرصدة غير مؤكدة.":"Server connection is not ready; unconfirmed balances were not displayed.",
+    "الاتصال بالنظام غير جاهز؛ لم يتم عرض أرصدة غير مؤكدة.":"The connection is not ready. Unconfirmed balances have been hidden.",
     "لم يؤكد النظام تحميل أرصدة هذا الفصل.":"The system did not confirm loading this class's balances.",
     "يجب تسجيل الدخول والمزامنة أولاً.":"You must log in and synchronize first.",
     "❌ أدخل أسماء":"❌ Enter names",
@@ -1368,7 +1368,7 @@
     "الميزة غير متاحة ضمن باقة العميل الحالية":"This feature is not available in the current customer plan.",
     "بيانات السياق المحفوظة ليست JSON صالحًا.":"The saved context data is not valid JSON.",
     "الحذف الشامل من النظام محمي. استخدم إدارة البيانات المخصصة بدل Reset.":"Bulk deletion on the system is protected. Use the dedicated data management tools instead of Reset.",
-    "تم مسح ذاكرة العرض فقط. بيانات النظام لم تُحذف.":"Only the display cache was cleared. Server data was not deleted.",
+    "تم مسح ذاكرة العرض فقط. بيانات النظام لم تُحذف.":"The display was refreshed only. Your saved data was not deleted.",
     "تعذر الحفظ على النظام:":"Unable to save to the system:",
     "يجب تسجيل الدخول أولًا.":"You must log in first.",
     "☁️ تم حفظ التغييرات في النظام.":"☁️ Changes saved to the system.",
@@ -2727,7 +2727,7 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     "التاريخ":"Date"
   });
   Object.assign(translations, {
-    "💾 حفظ على النظام":"💾 Save to Server",
+    "💾 حفظ على النظام":"💾 Save Changes",
     "الشعبة":"Class",
     "جارٍ التحقق من الحساب...":"Verifying account...",
     "🔐 الدخول إلى تحليل الدرجات":"🔐 Sign in to Grade Analysis",
@@ -2902,7 +2902,13 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     "تذكّرني على هذا الجهاز":"Remember me on this device",
     "تم الاتصال ببيانات المدرسة":"Connected to school data",
     "☁️ متصل":"☁️ Connected",
-    "☁️ تمت مزامنة بيانات النقاط بنجاح":"☁️ Points data synced successfully"
+    "☁️ تمت مزامنة بيانات النقاط بنجاح":"☁️ Points data synced successfully",
+    "🔐 الدخول باستخدام Face ID / مفتاح المرور":"🔐 Sign in with Face ID / Passkey",
+    "تم تفعيل مفتاح المرور لهذا الجهاز بنجاح.":"Quick sign-in has been enabled successfully on this device.",
+    "هل تريد حذف وسيلة الدخول هذه؟":"Do you want to remove this sign-in method?",
+    "حفظ على النظام":"Save Changes",
+    "الاتصال بالنظام غير جاهز؛ لم يتم عرض أرصدة غير مؤكدة.":"The connection is not ready. Unconfirmed balances have been hidden.",
+    "تم مسح ذاكرة العرض فقط. بيانات النظام لم تُحذف.":"The display was refreshed only. Your saved data was not deleted."
   });
   const dynamicTranslationEntries = Object.entries(translations)
     .filter(([key]) => (key.trim().length > 1 && (key.length >= 8 || key.endsWith(" ") || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","مثال:","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key))) && /[\u0600-\u06FF]/.test(key))
