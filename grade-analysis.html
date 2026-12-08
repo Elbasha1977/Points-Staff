@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
+
+function pointsGradeFriendlyError(error,fallback='تعذر إكمال العملية حاليًا. يرجى المحاولة مرة أخرى.'){
+ const message=String(error&&error.message?error.message:(error||'')).trim();
+ if(!message||/[A-Za-z]/.test(message)||/firebase|firestore|google cloud|permission-denied|unauthenticated|failed-precondition|functions\/|auth\/|service account|token creator|internal error/i.test(message))return fallback;
+ return message.length>180?fallback:message;
+}
     (function () {
       "use strict";
       var officialOrigin = "https://points-staff.abuhazem.com";
@@ -3743,7 +3749,7 @@
             }, 200);
             } catch (error) {
                 console.error("Grade Analysis classification failed:", error);
-                alert("تعذر إنشاء التصنيف المحسوب على الخادم: " + (error.message || error));
+                alert("تعذر إنشاء التصنيف المحسوب على النظام: " + pointsGradeFriendlyError(error));
             }
         }
 
@@ -4126,7 +4132,7 @@
                     if(autoSignatures[coordinator]){const img=new Image();img.onload=()=>{const p=document.getElementById(`proactiveCoordinatorPad-${idx}`);if(p)p.innerHTML=`<img src="${autoSignatures[coordinator]}" alt="التوقيع">`;};img.src=autoSignatures[coordinator];}
                     const img=new Image();img.onload=()=>{const p=document.getElementById(`proactivePrincipalPad-${idx}`);if(p)p.innerHTML=`<img src="${PRINCIPAL_SIGNATURE}" alt="التوقيع">`;};img.src=PRINCIPAL_SIGNATURE;
                 });
-            } catch(e) { console.error(e); alert('⚠️ حدث خطأ: '+e.message); }
+            } catch(e) { console.error(e); alert('⚠️ حدث خطأ: '+pointsGradeFriendlyError(e)); }
         }
 
         function saveProactivePlanSetting(idx,field,value){try{const raw=gradeAnalysisStore.getItem('gradesSystemProactivePlans_v1');const data=raw?JSON.parse(raw):{};const key=getInitialClassificationContextKey();if(!data[key])data[key]={};if(!data[key][idx])data[key][idx]={};data[key][idx][field]=value;gradeAnalysisStore.setItem('gradesSystemProactivePlans_v1',JSON.stringify(data));}catch(e){}}
@@ -4377,7 +4383,7 @@
                 }, 300);
             } catch(error) {
                 console.error('❌ خطأ:', error);
-                alert('⚠️ حدث خطأ:\n' + error.message);
+                alert('⚠️ حدث خطأ:\n' + pointsGradeFriendlyError(error));
             }
         }
 
@@ -4692,7 +4698,7 @@
                 
             } catch(error) {
                 console.error('❌ خطأ:', error);
-                alert('⚠️ حدث خطأ:\n' + error.message);
+                alert('⚠️ حدث خطأ:\n' + pointsGradeFriendlyError(error));
             }
         }
         
@@ -4953,7 +4959,7 @@
                     if(autoSignatures[coordinator]){const img=new Image();img.onload=()=>{const p=document.getElementById(`enrichCoordinatorPad-${index}`);if(p)p.innerHTML=`<img src="${autoSignatures[coordinator]}" alt="التوقيع">`;};img.src=autoSignatures[coordinator];}
                     if(PRINCIPAL_SIGNATURE){const img=new Image();img.onload=()=>{const p=document.getElementById(`enrichPrincipalPad-${index}`);if(p)p.innerHTML=`<img src="${PRINCIPAL_SIGNATURE}" alt="التوقيع">`;};img.src=PRINCIPAL_SIGNATURE;}
                 });
-            } catch(e) { console.error('خطأ في الخطة الإثرائية:',e); if(!silent) alert('⚠️ حدث خطأ أثناء إنشاء الخطة الإثرائية: '+e.message); }
+            } catch(e) { console.error('خطأ في الخطة الإثرائية:',e); if(!silent) alert('⚠️ حدث خطأ أثناء إنشاء الخطة الإثرائية: '+pointsGradeFriendlyError(e)); }
         }
 
         // ==================== الخطة الإثرائية لفئة الطلاب متوسطي الأداء ====================
@@ -4992,7 +4998,7 @@
 <div class="plan-signatures" style="grid-template-columns:repeat(4,1fr);margin-top:18px;"><div class="plan-sig-box"><label>المعلم:</label><div class="sig-name">${teacherName}</div><div class="sig-pad" id="mediumTeacherPad-${idx}">التوقيع</div></div><div class="plan-sig-box"><label>المنسق:</label><div class="sig-name">${coordinator}</div><div class="sig-pad" id="mediumCoordinatorPad-${idx}">التوقيع</div></div><div class="plan-sig-box"><label>النائب الأكاديمي:</label><div class="sig-name">${vice}</div><div class="sig-pad" id="mediumVicePad-${idx}">التوقيع</div></div><div class="plan-sig-box"><label>مدير المدرسة:</label><div class="sig-name">${principal}</div><div class="sig-pad" id="mediumPrincipalPad-${idx}">التوقيع</div></div></div><div style="text-align:center;font-weight:bold;margin-top:8px;">مدة التنفيذ: ${duration} — من ${start} إلى ${end}</div></div>`;});
                 content.innerHTML=html;
                 active.forEach(period=>{const idx=periods.indexOf(period), teacherName=period.data?.teacher||teacher; if(autoSignatures[teacherName]){const img=new Image();img.onload=()=>{const p=document.getElementById(`mediumTeacherPad-${idx}`);if(p)p.innerHTML=`<img src="${autoSignatures[teacherName]}" alt="التوقيع">`;};img.src=autoSignatures[teacherName];} if(autoSignatures[coordinator]){const img=new Image();img.onload=()=>{const p=document.getElementById(`mediumCoordinatorPad-${idx}`);if(p)p.innerHTML=`<img src="${autoSignatures[coordinator]}" alt="التوقيع">`;};img.src=autoSignatures[coordinator];} if(PRINCIPAL_SIGNATURE){const img=new Image();img.onload=()=>{const p=document.getElementById(`mediumPrincipalPad-${idx}`);if(p)p.innerHTML=`<img src="${PRINCIPAL_SIGNATURE}" alt="التوقيع">`;};img.src=PRINCIPAL_SIGNATURE;}});
-            }catch(e){console.error(e);if(!silent)alert('⚠️ حدث خطأ أثناء إنشاء خطة متوسطي الأداء: '+e.message);}
+            }catch(e){console.error(e);if(!silent)alert('⚠️ حدث خطأ أثناء إنشاء خطة متوسطي الأداء: '+pointsGradeFriendlyError(e));}
         }
         function exportMediumEnrichmentPlansPDF(){const content=document.getElementById('medium-enrichment-plan-content');if(!content||content.innerText.includes('لم يتم إنشاء الخطة')){alert('⚠️ يرجى إنشاء الخطة أولًا.');return;}const w=window.open('','_blank','width=1400,height=900');w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>الخطة الإثرائية لمتوسطي الأداء</title><style>@page{size:A4 landscape;margin:4mm}body{font-family:Tahoma,Arial,sans-serif;margin:0;font-size:8px}.enrichment-plan-wrapper{page-break-after:always}.plan-main-table{width:100%;border-collapse:collapse}.plan-main-table th,.plan-main-table td{border:1px solid #333;padding:3px}.plan-signatures{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.plan-sig-box{display:flex;align-items:center;gap:3px;border:1px solid #777;padding:3px}.sig-pad{height:27px;flex:1;border:1px dashed #777;display:flex;align-items:center;justify-content:center;overflow:hidden}.sig-pad img{max-height:100%;max-width:100%}.no-print{display:none!important}</style></head><body>${content.innerHTML}<script>window.onload=function(){setTimeout(function(){window.print();},700)};<\/script></body></html>`);w.document.close();}
 
@@ -5145,7 +5151,7 @@
                     <div class="plan-signatures" style="grid-template-columns:repeat(4,1fr);"><div class="plan-sig-box"><label>المعلم:</label><div class="sig-name">${teacher}</div><div class="sig-pad">التوقيع</div></div><div class="plan-sig-box"><label>المنسق:</label><div class="sig-name">${coordinator}</div><div class="sig-pad">التوقيع</div></div><div class="plan-sig-box"><label>النائب الأكاديمي:</label><div class="sig-name">${vicePrincipal}</div><div class="sig-pad">التوقيع</div></div><div class="plan-sig-box"><label>مدير المدرسة:</label><div class="sig-name">${principal}</div><div class="sig-pad">التوقيع</div></div></div><div class="plan-date">التاريخ: ${dateStr}</div>
                 </div>`;
                 document.getElementById(contentElementId).innerHTML=reportHTML;
-            } catch(error){ console.error('❌ خطأ في إنشاء المراجعة:',error); alert('حدث خطأ أثناء إنشاء المراجعة: '+error.message); }
+            } catch(error){ console.error('❌ خطأ في إنشاء المراجعة:',error); alert('حدث خطأ أثناء إنشاء المراجعة: '+pointsGradeFriendlyError(error)); }
         }
 
 
@@ -5408,7 +5414,7 @@
                 if (menu) menu.style.display = 'none';
             } catch(e) {
                 console.error('فشل التصدير:', e);
-                alert('❌ حدث خطأ أثناء التصدير: ' + e.message);
+                alert('❌ حدث خطأ أثناء التصدير: ' + pointsGradeFriendlyError(e));
             }
         }
 
@@ -5440,7 +5446,7 @@
                     location.reload();
                 } catch(err) {
                     console.error('فشل الاستيراد:', err);
-                    alert('❌ فشل قراءة الملف: ' + err.message);
+                    alert('❌ فشل قراءة الملف: ' + pointsGradeFriendlyError(err));
                 }
             };
             reader.readAsText(file);
