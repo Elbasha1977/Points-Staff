@@ -528,7 +528,7 @@
         const level = row.querySelector(".initial-level");
         if (level) level.textContent = status === "discontinued" ? "منقطع — مستبعد من التقييمات" : "غائب — مستبعد من التقييمات";
       } else {
-        initialTimer = setTimeout(() => gradeAnalysisRefreshInitialClassification().catch(error => gradeAnalysisShowMessage("تعذر حساب التصنيف الأولي على الخادم: " + (error.message || error), "error")), 550);
+        initialTimer = setTimeout(() => gradeAnalysisRefreshInitialClassification().catch(error => gradeAnalysisShowMessage("تعذر حساب التصنيف الأولي حاليًا. يرجى المحاولة مرة أخرى.", "error")), 550);
       }
     };
     window.buildFailingTable = async function () {
