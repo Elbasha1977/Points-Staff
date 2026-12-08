@@ -280,7 +280,7 @@
         window.buildAnalysisTable();
       }
     }
-    gradeAnalysisShowMessage("متصل بالخادم — بيانات هذه الشعبة محفوظة في Firebase.", "success");
+    gradeAnalysisShowMessage("متصل — بيانات هذه الشعبة محفوظة بأمان.", "success");
     return data;
   }
   async function gradeAnalysisSwitchClass(classId) {
