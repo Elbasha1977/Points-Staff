@@ -7676,7 +7676,7 @@ document.getElementById('loginBtn').onclick = async function() {
    try { await loadClassFeatureDatasetsForCurrentClass(); } catch(datasetLoadError) { console.warn('Class feature datasets not loaded:',datasetLoadError); }
    if(pointsLoaded&&typeof renderStudents==='function')renderStudents();
   }catch(pointsLoadError){
-   POINTS_SECURE_POINTS_LOAD_ERROR = String(pointsLoadError && pointsLoadError.message || pointsLoadError || 'تعذر تحميل النقاط');
+   POINTS_SECURE_POINTS_LOAD_ERROR = pointsFriendlyError(pointsLoadError, 'تعذر تحميل النقاط حاليًا. يرجى المحاولة مرة أخرى.');
    console.warn('Secure points sidecar not loaded:',pointsLoadError);
    const pointsStatus=document.getElementById('firebaseSyncStatus');
    if(pointsStatus)pointsStatus.textContent='⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR;
