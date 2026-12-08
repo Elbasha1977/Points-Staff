@@ -78,12 +78,10 @@
     installStyle();
     let panel=document.getElementById(DIAG_ID);
     if(!panel){panel=document.createElement("div");panel.id=DIAG_ID;panel.setAttribute("role","status");}
-    const code=String(error?.code||"").replace(/^functions\//,"");
-    const message=String(error?.message||"لم يُرجع الخادم تفاصيل إضافية.").slice(0,260);
     panel.innerHTML="";
     const heading=document.createElement("strong");heading.textContent="تعذر إظهار أيقونة تحليل الدرجات";
-    const detail=document.createElement("div");detail.textContent=(code?"رمز الخطأ: "+code+" — ":"")+message;
-    const note=document.createElement("div");note.textContent="إذا كانت الميزة مفعّلة في ترخيصك، أرسل صورة الرسالة لفحص صلاحية الحساب والاتصال بالخادم."
+    const detail=document.createElement("div");detail.textContent="لم نتمكن من تحميل هذه الميزة حاليًا. يرجى تحديث الصفحة والمحاولة مرة أخرى.";
+    const note=document.createElement("div");note.textContent="إذا استمرت المشكلة، تواصل مع مسؤول النظام."
     panel.append(heading,detail,note);
     if(panel.parentElement!==host)host.appendChild(panel);
   }
