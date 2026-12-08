@@ -148,12 +148,19 @@
   }
   window.gradeAnalysisApplySchoolBrand = gradeAnalysisApplySchoolBrand;
 
+  function gradeAnalysisFriendlyError(error, fallback = "تعذر إكمال العملية حاليًا. يرجى المحاولة مرة أخرى.") {
+    // Never expose provider diagnostics, codes, or raw server exceptions to end users.
+    const message = String(error && error.message ? error.message : (error || "")).trim();
+    if (!message || /[A-Za-z]/.test(message) || /firebase|firestore|google cloud|permission-denied|unauthenticated|failed-precondition|functions\\/|auth\\/|service account|token creator|stack trace|internal error/i.test(message)) return fallback;
+    return message.length <= 160 ? message : fallback;
+  }
+
   function gradeAnalysisScheduleSave() {
     if (!currentUser || hydrating) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => gradeAnalysisFlush().catch(error => {
       console.error("Grade Analysis save failed:", error);
-      gradeAnalysisShowMessage("تعذر الحفظ على الخادم: " + (error.message || error), "error");
+      gradeAnalysisShowMessage("تعذر حفظ التغييرات حاليًا. تحقق من اتصالك وحاول مرة أخرى.", "error");
     }), 700);
   }
   async function gradeAnalysisFlush() {
@@ -200,14 +207,14 @@
     const bar = document.createElement("section");
     bar.id = "gradeAnalysisAccessBar";
     bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#0f2f50,#235a83);padding:14px 18px;border-radius:15px;margin:0 0 14px;color:#fff;box-shadow:0 5px 15px #0f2f5033;";
-    bar.innerHTML = '<div style="min-width:210px;flex:1"><div style="font-size:18px;font-weight:900">📊 نظام تحليل درجات الطلاب — POINTS</div><div id="gradeAnalysisUserLabel" style="font-size:12px;opacity:.9;margin-top:4px">جارٍ التحقق من الحساب...</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="gradeAnalysisClassSelect" style="color:#fff;font-weight:bold;margin:0">الشعبة</label><select id="gradeAnalysisClassSelect" style="min-width:140px;padding:9px;border-radius:9px;border:0;font-weight:bold;color:#172554"></select><button id="gradeAnalysisSaveNow" type="button" style="background:#16a34a;color:#fff;padding:10px 14px">💾 حفظ على الخادم</button><span id="gradeAnalysisStatus" style="display:none;padding:8px 10px;background:#eff6ff;color:#1e40af;border-radius:8px;font-size:12px;font-weight:bold"></span></div>';
+    bar.innerHTML = '<div style="min-width:210px;flex:1"><div style="font-size:18px;font-weight:900">📊 نظام تحليل درجات الطلاب — POINTS</div><div id="gradeAnalysisUserLabel" style="font-size:12px;opacity:.9;margin-top:4px">جارٍ التحقق من الحساب...</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="gradeAnalysisClassSelect" style="color:#fff;font-weight:bold;margin:0">الشعبة</label><select id="gradeAnalysisClassSelect" style="min-width:140px;padding:9px;border-radius:9px;border:0;font-weight:bold;color:#172554"></select><button id="gradeAnalysisSaveNow" type="button" style="background:#16a34a;color:#fff;padding:10px 14px">💾 حفظ التغييرات</button><span id="gradeAnalysisStatus" style="display:none;padding:8px 10px;background:#eff6ff;color:#1e40af;border-radius:8px;font-size:12px;font-weight:bold"></span></div>';
     container.insertBefore(bar, container.firstChild);
     document.getElementById("gradeAnalysisSaveNow").addEventListener("click", async () => {
       try { if (typeof window.saveDataByContext === "function") window.saveDataByContext(); await gradeAnalysisFlush(); }
-      catch (error) { gradeAnalysisShowMessage(error.message || "تعذر الحفظ.", "error"); }
+      catch (error) { gradeAnalysisShowMessage(gradeAnalysisFriendlyError(error, "تعذر حفظ التغييرات حاليًا. حاول مرة أخرى."), "error"); }
     });
     document.getElementById("gradeAnalysisClassSelect").addEventListener("change", event => {
-      gradeAnalysisSwitchClass(event.target.value).catch(error => gradeAnalysisShowMessage(error.message || "تعذر تغيير الشعبة.", "error"));
+      gradeAnalysisSwitchClass(event.target.value).catch(error => gradeAnalysisShowMessage(gradeAnalysisFriendlyError(error, "تعذر تغيير الشعبة حاليًا. حاول مرة أخرى."), "error"));
     });
   }
   function gradeAnalysisSetContextClass(classId) {
@@ -295,7 +302,7 @@
     } catch (error) {
       const select = document.getElementById("gradeAnalysisClassSelect");
       if (select) select.value = activeClassId;
-      gradeAnalysisShowMessage(error.message || "تعذر تحميل الشعبة.", "error");
+      gradeAnalysisShowMessage(gradeAnalysisFriendlyError(error, "تعذر تحميل بيانات الشعبة حاليًا. حاول مرة أخرى."), "error");
       throw error;
     }
   }
@@ -431,7 +438,7 @@
       } while (calcAgain);
     } catch (error) {
       console.error("Server calculation failed:", error);
-      gradeAnalysisShowMessage("تعذر إجراء التحليل في الخادم: " + (error.message || error), "error");
+      gradeAnalysisShowMessage("تعذر إجراء التحليل حاليًا. يرجى المحاولة مرة أخرى.", "error");
     } finally { calcInFlight = false; }
   }
   function gradeAnalysisScheduleOverview() {
@@ -619,7 +626,7 @@
         }
         if (pageId === "initial-classification-page") {
           setTimeout(() => gradeAnalysisRefreshInitialClassification().catch(error =>
-            gradeAnalysisShowMessage("تعذر تحميل التصنيف الأولي من الخادم: " + (error.message || error), "error")
+            gradeAnalysisShowMessage("تعذر تحميل التصنيف الأولي حاليًا. يرجى المحاولة مرة أخرى.", "error")
           ), 250);
         }
         return result;
@@ -633,7 +640,7 @@
       el.__gradeAnalysisServerListener = true;
       el.addEventListener("change", () => {
         setTimeout(() => gradeAnalysisRefreshInitialClassification().catch(error =>
-          gradeAnalysisShowMessage("تعذر تحديث التصنيف الأولي على الخادم: " + (error.message || error), "error")
+          gradeAnalysisShowMessage("تعذر تحديث التصنيف الأولي حاليًا. يرجى المحاولة مرة أخرى.", "error")
         ), 350);
       });
     });
@@ -659,7 +666,7 @@
         if (container) container.style.display = "none";
         const gate = document.createElement("div");
         gate.style.cssText = "max-width:700px;margin:8vh auto;background:#fff;border-radius:20px;padding:28px;text-align:center;color:#7f1d1d;line-height:1.9";
-        gate.innerHTML = "<h2>تعذر فتح تحليل الدرجات</h2><p>" + escapeHtml(error.message || error) + '</p><a href="./" style="display:inline-block;background:#1e88e5;color:white;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">العودة إلى POINTS</a>';
+        gate.innerHTML = "<h2>تعذر فتح تحليل الدرجات</h2><p>" + escapeHtml(gradeAnalysisFriendlyError(error, "تعذر تشغيل نظام تحليل الدرجات حاليًا. يرجى تحديث الصفحة أو التواصل مع المسؤول.")) + '</p><a href="./" style="display:inline-block;background:#1e88e5;color:white;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">العودة إلى POINTS</a>';
         document.body.appendChild(gate);
       }
     };
