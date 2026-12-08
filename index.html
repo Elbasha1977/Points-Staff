@@ -6871,7 +6871,7 @@ async function loadHomeworkHonorBoard() {
         <table class="hhb-table"><thead><tr><th>الترتيب</th><th>اسم الطالب</th><th>نقاط الواجبات المنزلية</th></tr></thead><tbody>${tableRows}</tbody></table>
       </div>`;
   } catch (error) {
-    content.innerHTML = '<div class="hhb-empty" style="color:#fecaca">تعذر تحميل لوحة الشرف: ' + escapeHtmlpointsFriendlyError(error) + '</div>';
+    content.innerHTML = '<div class="hhb-empty" style="color:#fecaca">تعذر تحميل لوحة الشرف: ' + escapeHtml(pointsFriendlyError(error)) + '</div>';
   }
 }
 
@@ -7599,7 +7599,7 @@ function initTeacherSignatureFeature(){
    firebaseProfile.teacherSignatureUrl=downloadUrl;firebaseProfile.teacherSignaturePath=storagePath;firebaseProfile.teacherSignatureContentType=file.type;
    if(oldPath&&oldPath!==storagePath&&oldPath.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(oldPath).delete();}catch(cleanupError){console.warn('Old signature cleanup skipped:',cleanupError);}}
    showPreview(downloadUrl,'تم حفظ توقيعك بنجاح');fileInput.value='';showStatus('تم رفع التوقيع وحفظه في حسابك بنجاح. سيظهر في تقاريرك الجديدة.',true);
-  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+pointsFriendlyError(error),false);}
+  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+pointsFriendlyError(error),false);}
   finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
  });
  if(firebaseProfile.role==='staff'&&!firebaseProfile.teacherSignatureUrl){
@@ -7903,7 +7903,7 @@ document.getElementById('loginBtn').onclick = async function() {
                 });
                 list.appendChild(countryBox);
               });
-            }catch(err){console.error('staff requests dashboard',err);list.innerHTML='<div style="background:#fff1f2;color:#9f1239;border-radius:12px;padding:12px;overflow-wrap:anywhere;"><b>تعذر تحميل الطلبات.</b><br>'+String(err.code||'')+'<br>'+pointsFriendlyError(err)+'</div>';count.textContent='تعذر التحميل';}
+            }catch(err){console.error('staff requests dashboard',err);list.innerHTML='<div style="background:#fff1f2;color:#9f1239;border-radius:12px;padding:12px;overflow-wrap:anywhere;"><b>تعذر تحميل الطلبات.</b><br>'+pointsFriendlyError(err)+'</div>';count.textContent='تعذر التحميل';}
           }
           section.querySelector('#refreshStaffRequests').onclick=render;
           section.querySelector('#approveAllStaff').onclick=async()=>{const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();if(!snap.size)return;if(!confirm('اعتماد جميع الطلبات المعلقة وعددها '+snap.size+'؟'))return;try{for(const doc of snap.docs)await approveOne(doc,null);await render();}catch(e){alert('توقف الاعتماد الجماعي: '+pointsFriendlyError(e));}};
