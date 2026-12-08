@@ -7327,10 +7327,45 @@ document.addEventListener('DOMContentLoaded', function() {
     
     
 // ==================== Staff Passkeys / Face ID ====================
-let pointsPasskeyBrowserPromise=null;
-function loadPointsPasskeyBrowser(){
- if(!pointsPasskeyBrowserPromise)pointsPasskeyBrowserPromise=import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@14.1.0/+esm');
- return pointsPasskeyBrowserPromise;
+function passkeyBase64UrlToBytes(value){
+ const normalized=String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+ const padded=normalized+'='.repeat((4-normalized.length%4)%4);
+ const raw=atob(padded);const bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return bytes;
+}
+function passkeyBytesToBase64Url(value){
+ const bytes=new Uint8Array(value);let raw='';
+ for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);
+ return btoa(raw).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+}
+function passkeyCredentialToJSON(credential,kind){
+ const response=credential.response;
+ const json={id:credential.id||passkeyBytesToBase64Url(credential.rawId),rawId:passkeyBytesToBase64Url(credential.rawId),type:credential.type,clientExtensionResults:credential.getClientExtensionResults?credential.getClientExtensionResults():{},authenticatorAttachment:credential.authenticatorAttachment||null,response:{clientDataJSON:passkeyBytesToBase64Url(response.clientDataJSON)}};
+ if(kind==='registration'){
+  json.response.attestationObject=passkeyBytesToBase64Url(response.attestationObject);
+  json.response.transports=response.getTransports?response.getTransports():[];
+ }else{
+  json.response.authenticatorData=passkeyBytesToBase64Url(response.authenticatorData);
+  json.response.signature=passkeyBytesToBase64Url(response.signature);
+  json.response.userHandle=response.userHandle?passkeyBytesToBase64Url(response.userHandle):null;
+ }
+ return json;
+}
+async function createStaffPasskeyCredential(options){
+ const publicKey={...options,challenge:passkeyBase64UrlToBytes(options.challenge)};
+ if(options.user)publicKey.user={...options.user,id:passkeyBase64UrlToBytes(options.user.id)};
+ if(Array.isArray(options.excludeCredentials))publicKey.excludeCredentials=options.excludeCredentials.map(item=>({...item,id:passkeyBase64UrlToBytes(item.id)}));
+ const credential=await navigator.credentials.create({publicKey});
+ if(!credential)throw new Error('لم يُرجع الجهاز بيانات مفتاح المرور.');
+ return passkeyCredentialToJSON(credential,'registration');
+}
+async function getStaffPasskeyCredential(options){
+ const publicKey={...options,challenge:passkeyBase64UrlToBytes(options.challenge)};
+ if(Array.isArray(options.allowCredentials))publicKey.allowCredentials=options.allowCredentials.map(item=>({...item,id:passkeyBase64UrlToBytes(item.id)}));
+ const credential=await navigator.credentials.get({publicKey});
+ if(!credential)throw new Error('لم يُرجع الجهاز استجابة مفتاح المرور.');
+ return passkeyCredentialToJSON(credential,'authentication');
 }
 async function loginWithStaffPasskey(){
  const msg=document.getElementById('loginMessage'),button=document.getElementById('loginWithPasskeyBtn');
@@ -7339,8 +7374,7 @@ async function loginWithStaffPasskey(){
  try{
   const api=firebase.app().functions(POINTS_LICENSE_REGION);
   const begin=await api.httpsCallable('beginStaffPasskeyAuthentication')({});
-  const browser=await loadPointsPasskeyBrowser();
-  const assertion=await browser.startAuthentication({optionsJSON:begin.data.options});
+  const assertion=await getStaffPasskeyCredential(begin.data.options);
   const finish=await api.httpsCallable('finishStaffPasskeyAuthentication')({challengeId:begin.data.challengeId,response:assertion});
   if(!finish.data||finish.data.success!==true||!finish.data.token)throw new Error('لم يكتمل التحقق من مفتاح المرور.');
   const remember=!!document.getElementById('rememberMe')?.checked;
@@ -7383,8 +7417,7 @@ function initStaffPasskeyFeature(){
   try{
    const api=firebase.app().functions(POINTS_LICENSE_REGION);
    const begin=await api.httpsCallable('beginStaffPasskeyRegistration')({});
-   const browser=await loadPointsPasskeyBrowser();
-   const credential=await browser.startRegistration({optionsJSON:begin.data.options});
+   const credential=await createStaffPasskeyCredential(begin.data.options);
    const done=await api.httpsCallable('finishStaffPasskeyRegistration')({challengeId:begin.data.challengeId,response:credential});
    show(done.data?.message||'تم تفعيل مفتاح المرور بنجاح.',true);await refresh();
   }catch(e){console.error('Passkey registration failed:',e);show('تعذر تفعيل Face ID: '+(e.message||e),false);}
