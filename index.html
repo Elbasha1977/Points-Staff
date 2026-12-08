@@ -1910,9 +1910,9 @@ function getTenantDataRef(){
 async function loadFirebaseData(){
  const dataRef=getTenantDataRef();
  const statusEl=document.getElementById('firebaseSyncStatus');
- if(statusEl)statusEl.textContent=isSchoolManager()?'☁️ جارٍ تحميل بيانات المدرسة...':'☁️ جارٍ الاتصال بقاعدة البيانات...';
+ if(statusEl)statusEl.textContent=isSchoolManager()?'☁️ جارٍ تحميل بيانات المدرسة...':'☁️ جارٍ تحميل بيانات حسابك...';
  if(!dataRef){
-  if(statusEl)statusEl.textContent='⚠️ تعذر تحديد نطاق بيانات الحساب';
+  if(statusEl)statusEl.textContent='⚠️ تعذر التحقق من صلاحية الحساب. يرجى تسجيل الدخول مرة أخرى.';
   return false;
  }
  try{
