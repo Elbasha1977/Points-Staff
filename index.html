@@ -7329,7 +7329,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // ==================== Staff Passkeys / Face ID ====================
 let pointsPasskeyBrowserPromise=null;
 function loadPointsPasskeyBrowser(){
- if(!pointsPasskeyBrowserPromise)pointsPasskeyBrowserPromise=import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@10.0.0/+esm');
+ if(!pointsPasskeyBrowserPromise)pointsPasskeyBrowserPromise=import('https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@14.1.0/+esm');
  return pointsPasskeyBrowserPromise;
 }
 async function loginWithStaffPasskey(){
@@ -7340,7 +7340,7 @@ async function loginWithStaffPasskey(){
   const api=firebase.app().functions(POINTS_LICENSE_REGION);
   const begin=await api.httpsCallable('beginStaffPasskeyAuthentication')({});
   const browser=await loadPointsPasskeyBrowser();
-  const assertion=await browser.startAuthentication(begin.data.options);
+  const assertion=await browser.startAuthentication({optionsJSON:begin.data.options});
   const finish=await api.httpsCallable('finishStaffPasskeyAuthentication')({challengeId:begin.data.challengeId,response:assertion});
   if(!finish.data||finish.data.success!==true||!finish.data.token)throw new Error('لم يكتمل التحقق من مفتاح المرور.');
   const remember=!!document.getElementById('rememberMe')?.checked;
@@ -7384,7 +7384,7 @@ function initStaffPasskeyFeature(){
    const api=firebase.app().functions(POINTS_LICENSE_REGION);
    const begin=await api.httpsCallable('beginStaffPasskeyRegistration')({});
    const browser=await loadPointsPasskeyBrowser();
-   const credential=await browser.startRegistration(begin.data.options);
+   const credential=await browser.startRegistration({optionsJSON:begin.data.options});
    const done=await api.httpsCallable('finishStaffPasskeyRegistration')({challengeId:begin.data.challengeId,response:credential});
    show(done.data?.message||'تم تفعيل مفتاح المرور بنجاح.',true);await refresh();
   }catch(e){console.error('Passkey registration failed:',e);show('تعذر تفعيل Face ID: '+(e.message||e),false);}
