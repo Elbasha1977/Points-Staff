@@ -7340,6 +7340,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 '<p style="color:#666; margin-bottom:20px;">تسجيل الدخول إلى النظام</p>' +
                 '<input type="email" id="loginEmail" placeholder="البريد الإلكتروني" dir="ltr">' +
                 '<input type="password" id="loginPassword" placeholder="كلمة المرور" autofocus>' +
+                '<label for="rememberMe" style="display:flex;align-items:center;gap:9px;justify-content:flex-start;margin:10px 2px 14px;color:#334155;font-size:14px;font-weight:700;cursor:pointer;"><input type="checkbox" id="rememberMe" style="width:18px;height:18px;accent-color:#2563eb;"> تذكّرني على هذا الجهاز</label>' +
                 '<button id="loginBtn">🔐 دخول</button>' +
                 '<button id="showRegisterBtn" type="button" style="background:#0d9488;margin-top:8px;">📝 تسجيل موظف جديد</button>' +
                 '<div id="registerPanel" style="display:none;text-align:right;margin-top:12px;border:1px solid #ddd;border-radius:12px;padding:12px;">' +
@@ -7514,6 +7515,8 @@ document.getElementById('loginBtn').onclick = async function() {
  if(!email){msgDiv.innerText='❌ الرجاء إدخال البريد';return;} if(!isValidEmail(email)){msgDiv.innerText='❌ أدخل بريدًا إلكترونيًا صحيحًا';return;}
  msgDiv.innerText='⏳ جاري التحقق من حسابك...';msgDiv.style.color='#f59e0b';
  try{
+  const rememberMe=!!document.getElementById('rememberMe')?.checked;
+  await firebaseAuth.setPersistence(rememberMe?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
   const cred=await firebaseAuth.signInWithEmailAndPassword(email,password);firebaseCurrentUser=cred.user;
   const ps=await FIRESTORE_PROFILE_COLLECTION.doc(firebaseCurrentUser.uid).get();
   if(!ps.exists){await firebaseAuth.signOut();firebaseCurrentUser=null;msgDiv.innerText='❌ لا يوجد ملف صلاحيات لهذا الحساب في قاعدة البيانات';return;}
