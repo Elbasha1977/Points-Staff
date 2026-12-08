@@ -1704,6 +1704,14 @@ body{overscroll-behavior-y:auto}
 
 <div id="rewardsShopModal" class="modal"><div class="modal-content large" style="max-width: 1100px; position: relative;"><button class="modal-close-x" onclick="closeRewardsModal(); event.stopPropagation();">✕</button><h2>🏅 مكتبة الجوائز الرقمية</h2><div class="student-points-display"><h3>👨‍🎓 <span id="currentStudentName"></span></h3><div class="points-value">⭐ <span id="currentStudentPoints"></span> نقطة</div><div class="points-value" style="font-size:18px;">🏆 <span id="totalRewardsCount"></span> جائزة</div></div><div id="ownedRewardsDisplay" class="owned-badges"></div><div id="messageArea"></div><div class="reward-category"><div class="category-title category-badges">🎖️ الشارات</div><div class="rewards-grid" id="badgesGrid"></div></div><div class="reward-category"><div class="category-title category-cups">🏆 الكؤوس</div><div class="rewards-grid" id="cupsGrid"></div></div><div class="reward-category"><div class="category-title category-stars">🌟 النجوم</div><div class="rewards-grid" id="starsGrid"></div></div><div class="reward-category"><div class="category-title category-medals">🎖️ الأوسمة</div><div class="rewards-grid" id="medalsGrid"></div></div><div class="reward-category"><div class="category-title category-store">🛍️ المتجر</div><div class="rewards-grid" id="storeGrid"></div></div><div style="display: flex; justify-content: center;"><button class="close-modal cancel-btn" id="closeRewardsModalBtn">إغلاق</button></div></div></div><script>// Firebase web configuration: school-points-qatar
 const firebaseConfig={apiKey:"AIzaSyCAeHOVGUpG7WcPcUh0XtBvmTwLGdcBCJE",authDomain:"school-points-qatar.firebaseapp.com",projectId:"school-points-qatar",storageBucket:"school-points-qatar.firebasestorage.app",messagingSenderId:"689880020347",appId:"1:689880020347:web:24305b6f89ac3448acb9de"};
+
+// Keep technical service details and raw diagnostic codes out of staff-facing messages.
+function pointsFriendlyError(error, fallback='تعذر إكمال العملية حاليًا. يرجى المحاولة مرة أخرى.') {
+  const message=String(error && error.message ? error.message : (error || '')).trim();
+  if(!message) return fallback;
+  if(/[A-Za-z]/.test(message) || /firebase|firestore|google cloud|permission-denied|unauthenticated|failed-precondition|functions\/|auth\/|service account|token creator|internal error|stack trace/i.test(message)) return fallback;
+  return message.length>180 ? fallback : message;
+}
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const firebaseAuth=firebase.auth(), firestoreDb=firebase.firestore();
 let firebaseCurrentUser=null, firebaseProfile=null, firebaseSyncReady=false;
@@ -1831,7 +1839,7 @@ async function loadServerPointsForCurrentClass() {
     const response = await call({ classId: currentClass, ...(schoolId ? { schoolId } : {}) });
     const data = response && response.data ? response.data : {};
     if (data.success !== true || data.migrated !== true || !Array.isArray(data.students)) {
-        throw new Error(data.message || 'لم يكتمل تهيئة سجل نقاط هذا الفصل على الخادم.');
+        throw new Error(data.message || 'لم يكتمل تهيئة سجل نقاط هذا الفصل على النظام.');
     }
     const pointsByName = new Map(data.students.map(row => [String(row.name || '').trim(), Number(row.points) || 0]));
     roster.forEach(student => {
@@ -1871,7 +1879,7 @@ async function applyServerPointsBatch(action, amount, reason) {
     const call = getPointsCallable('applyStudentPointsBatch');
     const response = await call({ action, classId: currentClass, studentNames: names, amount: Math.abs(Number(amount)), reason: String(reason || ''), ...(schoolId ? { schoolId } : {}) });
     const result = response && response.data ? response.data : {};
-    if (result.success !== true || !Array.isArray(result.results)) throw new Error('لم يؤكد الخادم نجاح العملية.');
+    if (result.success !== true || !Array.isArray(result.results)) throw new Error('لم يؤكد النظام نجاح العملية.');
     const afterByName = new Map(result.results.map(row => [String(row.studentName), Number(row.after) || 0]));
     names.forEach(name => {
         const student = students.find(row => String(row.name || '').trim() === String(name).trim());
@@ -1980,7 +1988,7 @@ async function loadFirebaseData(){
  }catch(e){
   firebaseSyncReady=false;
   console.error(e);
-  if(statusEl)statusEl.textContent='⚠️ تعذر تحميل البيانات: '+(e.message||e);
+  if(statusEl)statusEl.textContent='⚠️ تعذر تحميل البيانات: '+pointsFriendlyError(e);
   alert('تعذر تحميل بيانات حسابك حاليًا. يرجى المحاولة مرة أخرى.');
   return false;
  }
@@ -2424,7 +2432,7 @@ function exportMessagesLogToExcel() {
     try {
         XLSX.writeFile(workbook, fileName, { bookType: 'xlsx', type: 'binary' });
         alert('✅ تم تحميل السجل!\n📁 ' + fileName + '\n📊 عدد الرسائل: ' + messages.length);
-    } catch (error) { alert('❌ خطأ في التصدير: ' + error.message); }
+    } catch (error) { alert('❌ خطأ في التصدير: ' + pointsFriendlyError(error)); }
 }
 
 function exportMessagesLogToPdf() {
@@ -3003,7 +3011,7 @@ function exportAssessmentsToExcel() {
     try { 
         XLSX.writeFile(workbook, fileName, { bookType: 'xlsx', type: 'binary' }); 
         alert('✅ تم تصدير Excel!\n📁 ' + fileName); 
-    } catch (error) { alert('❌ خطأ: ' + error.message); }
+    } catch (error) { alert('❌ خطأ: ' + pointsFriendlyError(error)); }
 }
 
 function closeAssessmentsModal() { document.getElementById('assessmentsModal').style.display = 'none'; }
@@ -4474,7 +4482,7 @@ async function purchaseReward(rewardId, price, studentName) {
         const call = getPointsCallable('purchaseStudentReward');
         const response = await call({ classId: currentClass, studentName, rewardId, ...(schoolId ? { schoolId } : {}) });
         const result = response && response.data ? response.data : {};
-        if (result.success !== true) throw new Error('لم يؤكد الخادم نجاح الشراء.');
+        if (result.success !== true) throw new Error('لم يؤكد النظام نجاح الشراء.');
         student.points = Number(result.points) || 0;
         if (!studentRewards[currentClass]) studentRewards[currentClass] = {};
         studentRewards[currentClass][studentName] = [...ownedRewards, rewardId];
@@ -4486,7 +4494,7 @@ async function purchaseReward(rewardId, price, studentName) {
         renderStudents();
         alert('✅ تم شراء ' + reward.name + '!');
     } catch (e) {
-        alert('❌ لم يتم الشراء: ' + (e.message || e));
+        alert('❌ لم يتم الشراء: ' + pointsFriendlyError(e));
     }
 }
 
@@ -4756,7 +4764,7 @@ function getDailyTrackerSchoolId() {
 }
 
 async function loadDailyTrackerFromServer(classId) {
-    if (!firebaseCurrentUser || !firebase.firestore || !firebase.app) throw new Error('يجب تسجيل الدخول والاتصال بالخادم أولاً.');
+    if (!firebaseCurrentUser || !firebase.firestore || !firebase.app) throw new Error('يجب تسجيل الدخول والاتصال بالنظام أولاً.');
     const call = firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('getDailyTrackerData');
     const schoolId = getDailyTrackerSchoolId();
     if (!schoolId) throw new Error('تعذر تحديد معرّف المدرسة الحالية.');
@@ -4779,7 +4787,7 @@ async function showDailyTrackerModal() {
         await loadDailyTrackerFromServer(currentClass);
     } catch (e) {
         console.error('Daily tracker load failed:', e);
-        alert('تعذر تحميل المتابعة اليومية من الخادم. لم يتم فتح السجل حتى لا تظهر بيانات قديمة أو غير متزامنة.');
+        alert('تعذر تحميل المتابعة اليومية من النظام. لم يتم فتح السجل حتى لا تظهر بيانات قديمة أو غير متزامنة.');
         return;
     }
     document.getElementById('trackerClassName').innerText = currentClass;
@@ -4857,7 +4865,7 @@ async function saveDailyTracker() {
     const btn = document.getElementById('saveTrackerBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ الحفظ...'; }
     try {
-        if (!firebaseCurrentUser || !firebase.app) throw new Error('يجب تسجيل الدخول والاتصال بالخادم أولاً.');
+        if (!firebaseCurrentUser || !firebase.app) throw new Error('يجب تسجيل الدخول والاتصال بالنظام أولاً.');
         const call = firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('saveDailyTrackerData');
         const schoolId = getDailyTrackerSchoolId();
         if (!schoolId) throw new Error('تعذر تحديد معرّف المدرسة الحالية.');
@@ -4871,11 +4879,11 @@ async function saveDailyTracker() {
         });
         await call(payload);
         localStorage.setItem('dailyTrackerData', JSON.stringify(dailyTrackerData));
-        alert('✅ تم حفظ المتابعة اليومية بأمان على الخادم');
+        alert('✅ تم حفظ المتابعة اليومية بأمان على النظام');
         closeDailyTrackerModal();
     } catch (e) {
         console.error('Daily tracker save failed:', e);
-        alert('❌ تعذر حفظ المتابعة على الخادم: ' + (e.message || e));
+        alert('❌ تعذر حفظ المتابعة على النظام: ' + pointsFriendlyError(e));
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ'; }
     }
@@ -4948,9 +4956,9 @@ function updateViolationPreview(){const studentName=document.getElementById('vio
 function showViolationsHub(){if(!getCurrentStudents().length){alert('⚠️ لا يوجد طلاب في الفصل الحالي.');return;}document.getElementById('violationsHubModal').style.display='flex';}
 function showViolationsModal(){const students=getCurrentStudents();if(!students.length){alert('⚠️ لا يوجد طلاب');return;}updateViolationDateTime();const select=document.getElementById('violationStudentSelect');select.innerHTML='<option value="">-- اختر طالباً واحداً --</option>';students.forEach(student=>{if(isStudentDisconnected(student.name))return;const option=document.createElement('option');option.value=student.name;option.textContent=student.name+' ('+student.points+' نقطة)';select.appendChild(option);});const typeSelect=document.getElementById('violationTypeSelect');typeSelect.innerHTML='<option value="">-- اختر المخالفة من القائمة --</option>'+VIOLATION_CATALOG.map(v=>`<option value="${escapeHtml(v.name)}">الدرجة ${['الأولى','الثانية','الثالثة','الرابعة'][v.grade-1]} — ${escapeHtml(v.name)}</option>`).join('');document.getElementById('violationDetails').value='';document.getElementById('violationStudentSearch').value='';document.getElementById('violationApplyPreview').style.display='none';document.getElementById('violationsModal').style.display='flex';}
 function closeViolationsModal(returnToHub=true){document.getElementById('violationsModal').style.display='none';if(returnToHub)document.getElementById('violationsHubModal').style.display='flex';}
-async function saveViolation(){const studentName=document.getElementById('violationStudentSelect').value;const violationType=document.getElementById('violationTypeSelect').value;const details=document.getElementById('violationDetails').value;const policy=getViolationPolicy(violationType);if(!studentName){alert('❌ اختر طالباً واحداً.');return;}if(!policy){alert('❌ اختر مخالفة صحيحة من الدليل.');return;}if(!firebaseSyncReady||!firebaseCurrentUser||!currentClass){alert('⚠️ يجب تسجيل الدخول والاتصال بالخادم واختيار الفصل.');return;}const button=document.getElementById('saveViolationBtn');button.disabled=true;button.textContent='⏳ جارٍ التسجيل...';try{const schoolId=getPointsSchoolId();const call=getPointsCallable('mutateStudentViolation');const response=await call({action:'add',classId:currentClass,studentName,violation:violationType,details,violationGrade:policy.grade,disciplinaryAction:policy.actions[Math.min(getViolationOccurrence(studentName,violationType),4)-1],...(schoolId?{schoolId}:{})});const result=response&&response.data?response.data:{};if(result.success!==true||!result.violation)throw new Error('لم يؤكد الخادم حفظ المخالفة.');const students=getCurrentStudents();const student=students.find(s=>String(s.name).trim()===studentName);if(student)student.points=Number(result.after)||0;if(!violationsData[currentClass])violationsData[currentClass]={};violationsData[currentClass][studentName]=Array.isArray(result.violations)?result.violations:[...(violationsData[currentClass][studentName]||[]),result.violation];localStorage.setItem('violationsData',JSON.stringify(violationsData));localStorage.setItem('allClassesData',JSON.stringify(allClassesData));renderStudents();alert(`✅ تم تسجيل المخالفة للطالب ${studentName}\nدرجة المخالفة: ${policy.grade}\nالتكرار: المرة ${['الأولى','الثانية','الثالثة','الرابعة'][Math.min(result.violation.occurrence||1,4)-1]}\nالإجراء: ${result.violation.disciplinaryAction||policy.actions[0]}\nالنقاط المخصومة: ${result.violation.pointsDeducted} نقطة`);closeViolationsModal(false);}catch(e){console.error(e);alert('⚠️ لم تكتمل العملية: '+(e.message||e)+'\nراجع سجل الفصل قبل إعادة المحاولة لتجنب التكرار.');}finally{button.disabled=false;button.textContent='💾 اعتماد وتسجيل المخالفة';}}
+async function saveViolation(){const studentName=document.getElementById('violationStudentSelect').value;const violationType=document.getElementById('violationTypeSelect').value;const details=document.getElementById('violationDetails').value;const policy=getViolationPolicy(violationType);if(!studentName){alert('❌ اختر طالباً واحداً.');return;}if(!policy){alert('❌ اختر مخالفة صحيحة من الدليل.');return;}if(!firebaseSyncReady||!firebaseCurrentUser||!currentClass){alert('⚠️ يجب تسجيل الدخول والاتصال بالنظام واختيار الفصل.');return;}const button=document.getElementById('saveViolationBtn');button.disabled=true;button.textContent='⏳ جارٍ التسجيل...';try{const schoolId=getPointsSchoolId();const call=getPointsCallable('mutateStudentViolation');const response=await call({action:'add',classId:currentClass,studentName,violation:violationType,details,violationGrade:policy.grade,disciplinaryAction:policy.actions[Math.min(getViolationOccurrence(studentName,violationType),4)-1],...(schoolId?{schoolId}:{})});const result=response&&response.data?response.data:{};if(result.success!==true||!result.violation)throw new Error('لم يؤكد النظام حفظ المخالفة.');const students=getCurrentStudents();const student=students.find(s=>String(s.name).trim()===studentName);if(student)student.points=Number(result.after)||0;if(!violationsData[currentClass])violationsData[currentClass]={};violationsData[currentClass][studentName]=Array.isArray(result.violations)?result.violations:[...(violationsData[currentClass][studentName]||[]),result.violation];localStorage.setItem('violationsData',JSON.stringify(violationsData));localStorage.setItem('allClassesData',JSON.stringify(allClassesData));renderStudents();alert(`✅ تم تسجيل المخالفة للطالب ${studentName}\nدرجة المخالفة: ${policy.grade}\nالتكرار: المرة ${['الأولى','الثانية','الثالثة','الرابعة'][Math.min(result.violation.occurrence||1,4)-1]}\nالإجراء: ${result.violation.disciplinaryAction||policy.actions[0]}\nالنقاط المخصومة: ${result.violation.pointsDeducted} نقطة`);closeViolationsModal(false);}catch(e){console.error(e);alert('⚠️ لم تكتمل العملية: '+pointsFriendlyError(e)+'\nراجع سجل الفصل قبل إعادة المحاولة لتجنب التكرار.');}finally{button.disabled=false;button.textContent='💾 اعتماد وتسجيل المخالفة';}}
 function showStudentViolations(studentName){const student=getCurrentStudents().find(s=>s.name===studentName);if(!student)return;document.getElementById('violationsStudentName').textContent='👨‍🎓 '+studentName+' ('+student.points+' نقطة)';const violations=getStudentViolationRows(studentName);const container=document.getElementById('violationsListContainer');if(!violations.length){container.innerHTML='<p style="text-align:center;color:#15803d;padding:30px;">🎉 لا توجد مخالفات</p>';}else{const sorted=[...violations].sort((a,b)=>String(b.id).localeCompare(String(a.id)));container.innerHTML=sorted.map(v=>`<div class="violation-item"><div class="violation-info"><div class="violation-title">⚠️ ${escapeHtml(v.violation)}</div><div class="violation-date">📅 ${escapeHtml(v.date||'')} - 🕐 ${escapeHtml(v.time||'')}</div><div class="violation-details">درجة ${['الأولى','الثانية','الثالثة','الرابعة'][Math.max(1,Number(v.violationGrade)||1)-1]} • المرة ${['الأولى','الثانية','الثالثة','الرابعة'][Math.min(4,Number(v.occurrence)||1)-1]}</div><div class="violation-details">${escapeHtml(v.disciplinaryAction||'')}</div><div class="violation-details">📝 ${escapeHtml(v.details||'لا توجد تفاصيل')}</div><div class="restore-points-badge">🔻 خصم ${Number(v.pointsDeducted)||0} نقطة</div></div><button class="delete-violation-btn" onclick="deleteViolation(${JSON.stringify(studentName)},${JSON.stringify(String(v.id))})">🗑️ حذف واسترجاع ${Number(v.pointsDeducted)||0}</button></div>`).join('');}document.getElementById('studentViolationsModal').style.display='flex';}
-async function deleteViolation(studentName,violationId){const existing=getStudentViolationRows(studentName).find(v=>String(v.id)===String(violationId));const refund=Number(existing&&existing.pointsDeducted)||100;if(!confirm(`حذف المخالفة؟ سيتم إرجاع ${refund} نقطة للطالب.`))return;if(!firebaseSyncReady||!firebaseCurrentUser||!currentClass){alert('⚠️ يجب الاتصال بالخادم واختيار الفصل.');return;}try{const schoolId=getPointsSchoolId();const call=getPointsCallable('mutateStudentViolation');const response=await call({action:'delete',classId:currentClass,studentName,violationId:String(violationId),...(schoolId?{schoolId}:{})});const result=response&&response.data?response.data:{};if(result.success!==true)throw new Error('لم يؤكد الخادم حذف المخالفة.');const student=getCurrentStudents().find(s=>String(s.name).trim()===studentName);if(student)student.points=Number(result.after)||0;if(!violationsData[currentClass])violationsData[currentClass]={};if(result.violations&&result.violations.length)violationsData[currentClass][studentName]=result.violations;else delete violationsData[currentClass][studentName];localStorage.setItem('violationsData',JSON.stringify(violationsData));localStorage.setItem('allClassesData',JSON.stringify(allClassesData));alert('✅ تم حذف المخالفة وإرجاع '+Math.abs(Number(result.delta)||0)+' نقطة');renderStudents();showStudentViolations(studentName);}catch(e){console.error(e);alert('⚠️ لم يتم حذف المخالفة: '+(e.message||e));}}
+async function deleteViolation(studentName,violationId){const existing=getStudentViolationRows(studentName).find(v=>String(v.id)===String(violationId));const refund=Number(existing&&existing.pointsDeducted)||100;if(!confirm(`حذف المخالفة؟ سيتم إرجاع ${refund} نقطة للطالب.`))return;if(!firebaseSyncReady||!firebaseCurrentUser||!currentClass){alert('⚠️ يجب الاتصال بالنظام واختيار الفصل.');return;}try{const schoolId=getPointsSchoolId();const call=getPointsCallable('mutateStudentViolation');const response=await call({action:'delete',classId:currentClass,studentName,violationId:String(violationId),...(schoolId?{schoolId}:{})});const result=response&&response.data?response.data:{};if(result.success!==true)throw new Error('لم يؤكد النظام حذف المخالفة.');const student=getCurrentStudents().find(s=>String(s.name).trim()===studentName);if(student)student.points=Number(result.after)||0;if(!violationsData[currentClass])violationsData[currentClass]={};if(result.violations&&result.violations.length)violationsData[currentClass][studentName]=result.violations;else delete violationsData[currentClass][studentName];localStorage.setItem('violationsData',JSON.stringify(violationsData));localStorage.setItem('allClassesData',JSON.stringify(allClassesData));alert('✅ تم حذف المخالفة وإرجاع '+Math.abs(Number(result.delta)||0)+' نقطة');renderStudents();showStudentViolations(studentName);}catch(e){console.error(e);alert('⚠️ لم يتم حذف المخالفة: '+pointsFriendlyError(e));}}
 function closeViolationsListModal() { document.getElementById('studentViolationsModal').style.display = 'none'; }
 
 function printViolationsReport() {
@@ -5004,7 +5012,7 @@ async function editPhoneForStudent(idx, name) {
         if(!contacts[name]) contacts[name] = { phone: '', email: '' };
         contacts[name].phone = newPhone.trim();
         try { await saveParentContactsForClass(contacts); span.innerText = newPhone.trim() || 'لم يتم إدخال'; }
-        catch(e) { alert('❌ تعذر حفظ رقم الهاتف: ' + (e.message || e)); }
+        catch(e) { alert('❌ تعذر حفظ رقم الهاتف: ' + pointsFriendlyError(e)); }
     }
 }
 
@@ -5017,7 +5025,7 @@ async function editEmailForStudent(idx, name) {
         if(!contacts[name]) contacts[name] = { phone: '', email: '' };
         contacts[name].email = newEmail.trim();
         try { await saveParentContactsForClass(contacts); span.innerText = newEmail.trim() || 'لم يتم إدخال'; }
-        catch(e) { alert('❌ تعذر حفظ البريد: ' + (e.message || e)); }
+        catch(e) { alert('❌ تعذر حفظ البريد: ' + pointsFriendlyError(e)); }
     }
 }
 
@@ -5400,13 +5408,13 @@ async function saveSelectedClass() {
     // لا تعرض أرصدة محلية قديمة أو أصفارًا افتراضية عند تغيير الفصل.
     // حمّل الرصيد المعتمد من السجل الآمن أولاً ثم ارسم جدول الطلاب.
     const tbody = document.getElementById('studentsTableBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px">جارٍ تحميل أرصدة الفصل من الخادم...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px">جارٍ تحميل أرصدة الفصل من النظام...</td></tr>';
 
     try {
         if (firebaseCurrentUser) {
-            if (!firebaseSyncReady) throw new Error('الاتصال بالخادم غير جاهز؛ لم يتم عرض أرصدة غير مؤكدة.');
+            if (!firebaseSyncReady) throw new Error('الاتصال بالنظام غير جاهز؛ لم يتم عرض أرصدة غير مؤكدة.');
             const pointsLoaded = await loadServerPointsForCurrentClass();
-            if (!pointsLoaded) throw new Error(POINTS_SECURE_POINTS_LOAD_ERROR || 'لم يؤكد الخادم تحميل أرصدة هذا الفصل.');
+            if (!pointsLoaded) throw new Error(POINTS_SECURE_POINTS_LOAD_ERROR || 'لم يؤكد النظام تحميل أرصدة هذا الفصل.');
         }
 
         try {
@@ -5419,8 +5427,8 @@ async function saveSelectedClass() {
         alert('✅ تم التبديل إلى ' + c + ' وتحميل أرصدة الطلاب المحفوظة.');
     } catch (error) {
         console.error('Class switch secure points load failed:', error);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:#b91c1c">تعذر تحميل أرصدة هذا الفصل من الخادم. لم نعرض الأصفار حتى لا تُفهم على أنها الأرصدة الحقيقية. أعد المحاولة بعد التحقق من الاتصال.</td></tr>';
-        alert('⚠️ تم اختيار الفصل ' + c + ' لكن تعذر تحميل أرصدته الحقيقية: ' + (error.message || error));
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:#b91c1c">تعذر تحميل أرصدة هذا الفصل من النظام. لم نعرض الأصفار حتى لا تُفهم على أنها الأرصدة الحقيقية. أعد المحاولة بعد التحقق من الاتصال.</td></tr>';
+        alert('⚠️ تم اختيار الفصل ' + c + ' لكن تعذر تحميل أرصدته الحقيقية: ' + pointsFriendlyError(error));
     }
 }
 
@@ -5462,7 +5470,7 @@ async function saveClassFeatureDatasetToServer(dataset, data) {
     const call = getPointsCallable('saveClassFeatureDataset');
     const response = await call({ classId: currentClass, dataset, data, ...(schoolId ? {schoolId} : {}) });
     const result = response && response.data ? response.data : {};
-    if (result.success !== true) throw new Error('لم يؤكد الخادم حفظ البيانات.');
+    if (result.success !== true) throw new Error('لم يؤكد النظام حفظ البيانات.');
     return true;
 }
 
@@ -5473,7 +5481,7 @@ async function mutateStudentRosterOnServer(action, studentName) {    if (!fireba
     const call = getPointsCallable('mutateStudentRoster');
     const response = await call({ action, classId: currentClass, studentName, ...(schoolId ? { schoolId } : {}) });
     const result = response && response.data ? response.data : {};
-    if (result.success !== true) throw new Error('لم يؤكد الخادم نجاح العملية.');
+    if (result.success !== true) throw new Error('لم يؤكد النظام نجاح العملية.');
     return result;
 }
 
@@ -5491,7 +5499,7 @@ async function saveClassStudents() {
                 const list = getCurrentStudents();
                 if (!list.some(s => String(s.name).trim().toLowerCase() === name.toLowerCase())) list.push({name, points: 0});
                 added++;
-            } catch (e) { failed.push(name + ': ' + (e.message || e)); }
+            } catch (e) { failed.push(name + ': ' + pointsFriendlyError(e)); }
         }
         renderStudents();
         if (added) closeAddClassModal();
@@ -5527,7 +5535,7 @@ async function deleteStudent() {
         closeDeleteStudentModal();
         alert('✅ تم حذف ' + name);
     } catch (e) {
-        alert('❌ لم يتم الحذف: ' + (e.message || e));
+        alert('❌ لم يتم الحذف: ' + pointsFriendlyError(e));
     } finally {
         if (button) { button.disabled = false; button.textContent = '🗑️ حذف'; }
     }
@@ -5600,7 +5608,7 @@ async function saveLevelsData() {
         localStorage.setItem('studentLevels', JSON.stringify(studentLevels));
         alert('✅ تم الحفظ');
         closeLevelsModal();
-    } catch(e) { alert('❌ تعذر حفظ مستويات الطلاب: ' + (e.message || e)); }
+    } catch(e) { alert('❌ تعذر حفظ مستويات الطلاب: ' + pointsFriendlyError(e)); }
 }
 
 // ==================== Multi Select ====================
@@ -5640,7 +5648,7 @@ async function applyPointsToStudents(points, isAdd) {
         return true;
     } catch (e) {
         console.error(e);
-        alert('⚠️ لم تُنفذ العملية: ' + (e.message || e));
+        alert('⚠️ لم تُنفذ العملية: ' + pointsFriendlyError(e));
         return false;
     }
 }
@@ -5660,7 +5668,7 @@ async function applyWarningToStudents(points, name) {
         const call = getPointsCallable('mutateStudentWarnings');
         const response = await call({ classId: currentClass, studentNames: names, warningId, ...(schoolId ? { schoolId } : {}) });
         const result = response && response.data ? response.data : {};
-        if (result.success !== true || !Array.isArray(result.results)) throw new Error('لم يؤكد الخادم نجاح تسجيل الإنذار.');
+        if (result.success !== true || !Array.isArray(result.results)) throw new Error('لم يؤكد النظام نجاح تسجيل الإنذار.');
         if (!warningsData[currentClass]) warningsData[currentClass] = {};
         const afterByName = new Map(result.results.map(row => [String(row.studentName), row]));
         names.forEach(studentName => {
@@ -5678,7 +5686,7 @@ async function applyWarningToStudents(points, name) {
         return true;
     } catch (e) {
         console.error(e);
-        alert('⚠️ لم يُنفذ الإنذار: ' + (e.message || e));
+        alert('⚠️ لم يُنفذ الإنذار: ' + pointsFriendlyError(e));
         return false;
     }
 }
@@ -5964,7 +5972,7 @@ function showLegendaryCertificates() {
     let certificate=issuedCertificateCache.get(cacheKey);
     if(!certificate){
      const response=await call({studentName:row.st.name,studentClass:currentClass,levelName:selectedLevel.name,levelNameEn:({'تحذير':'Warning','مبتدئ':'Beginner','نشيط':'Active','متميز':'Excellent','أسطوري':'Legendary','متألق':'Brilliant','استثنائي':'Exceptional','نجم':'Star','جوهري':'Essential','طموح':'Ambitious','ملهم':'Inspiring','قيادي':'Leader','عبقري':'Genius','مبدع':'Creative','نخبوي':'Elite','رائد':'Pioneer','ذهبي':'Golden','ماسي':'Diamond','خارق':'Super','عظيم':'Great','بطل':'Hero','ملكي':'Royal','النخبة العليا':'Grand Elite','أسطورة بوينتس':'Points Legend'})[selectedLevel.name]||selectedLevel.name,points:row.st.points,schoolId:getPointsSchoolId()});
-     if(!response.data||response.data.success!==true||!response.data.certificate)throw new Error('لم يؤكد الخادم تسجيل شهادة '+row.st.name);
+     if(!response.data||response.data.success!==true||!response.data.certificate)throw new Error('لم يؤكد النظام تسجيل شهادة '+row.st.name);
      certificate=response.data.certificate;issuedCertificateCache.set(cacheKey,certificate);
     }
     records.push(certificate);
@@ -5978,7 +5986,7 @@ function showLegendaryCertificates() {
     w.focus();if(printNow)setTimeout(()=>w.print(),800);
    };makeQR();
   };
-  }catch(error){alert('تعذر إصدار الشهادات: '+(error.message||error));}
+  }catch(error){alert('تعذر إصدار الشهادات: '+pointsFriendlyError(error));}
   finally{print.disabled=false;preview.disabled=false;print.textContent=oldText;}
  }
  preview.onclick=()=>openCertificates(false); print.onclick=()=>openCertificates(true);
@@ -6346,7 +6354,7 @@ async function saveMedicalCondition() {
         localStorage.setItem('medicalConditions', JSON.stringify(medicalConditions));
         alert('✅ تم التسجيل');
         closeMedicalModal();
-    } catch(e) { alert('❌ تعذر حفظ الحالة الطبية: ' + (e.message || e)); }
+    } catch(e) { alert('❌ تعذر حفظ الحالة الطبية: ' + pointsFriendlyError(e)); }
 }
 
 function showViewMedicalModal() {
@@ -6620,7 +6628,7 @@ async function showDisconnectedStudentsModal() {
         await loadDisconnectedStudentsFromServer(currentClass);
     } catch (e) {
         console.error('Disconnected registry load failed:', e);
-        alert('تعذر تحميل سجل الطلاب المنقطعين من الخادم. لم يتم فتح السجل حتى لا يتم تعديل بيانات قديمة.');
+        alert('تعذر تحميل سجل الطلاب المنقطعين من النظام. لم يتم فتح السجل حتى لا يتم تعديل بيانات قديمة.');
         return;
     }
     const container = document.getElementById('disconnectedStudentsList');
@@ -6653,10 +6661,10 @@ function closeDisconnectedStudentsModal() { document.getElementById('disconnecte
         renderStudents();
         renderDisconnectedAwareTables();
         closeDisconnectedStudentsModal();
-        alert('✅ تم حفظ سجل الطلاب المنقطعين وتحديث الغياب والنقاط على الخادم.');
+        alert('✅ تم حفظ سجل الطلاب المنقطعين وتحديث الغياب والنقاط على النظام.');
     } catch (e) {
         console.error('Disconnected registry save failed:', e);
-        alert('❌ تعذر حفظ سجل المنقطعين: ' + (e.message || e));
+        alert('❌ تعذر حفظ سجل المنقطعين: ' + pointsFriendlyError(e));
     } finally {
         if (button) { button.disabled = false; button.textContent = '💾 حفظ'; }
     }
@@ -6832,7 +6840,7 @@ async function loadHomeworkHonorBoard() {
     if (typeof getDailyTrackerSchoolId === 'function') payload.schoolId = getDailyTrackerSchoolId();
     const response = await call(payload);
     const data = response?.data || {};
-    if (data.success !== true) throw new Error('لم يؤكد الخادم تحميل لوحة الشرف.');
+    if (data.success !== true) throw new Error('لم يؤكد النظام تحميل لوحة الشرف.');
     const students = Array.isArray(data.students) ? data.students : [];
     const periodLabel = currentHomeworkHonorPeriod === 'weekly' ? 'الأسبوع الحالي' :
       currentHomeworkHonorPeriod === 'monthly' ? 'الشهر الحالي' : 'إجمالي نقاط الواجبات المنزلية';
@@ -6863,7 +6871,7 @@ async function loadHomeworkHonorBoard() {
         <table class="hhb-table"><thead><tr><th>الترتيب</th><th>اسم الطالب</th><th>نقاط الواجبات المنزلية</th></tr></thead><tbody>${tableRows}</tbody></table>
       </div>`;
   } catch (error) {
-    content.innerHTML = '<div class="hhb-empty" style="color:#fecaca">تعذر تحميل لوحة الشرف: ' + escapeHtml(error.message || error) + '</div>';
+    content.innerHTML = '<div class="hhb-empty" style="color:#fecaca">تعذر تحميل لوحة الشرف: ' + escapeHtmlpointsFriendlyError(error) + '</div>';
   }
 }
 
@@ -6933,7 +6941,7 @@ async function loadHomeworkResults(){
  body.innerHTML='<tr><td colspan="6" style="padding:15px;text-align:center">جارٍ تحميل النتائج...</td></tr>';
  try{
   const school=String((firebaseProfile&&firebaseProfile.schoolId)||'global').trim();
-  // المدير العام قد تكون بيانات ملفه الشخصي global بينما الخادم الموحد
+  // المدير العام قد تكون بيانات ملفه الشخصي global بينما النظام الموحد
   // يسجل اعتماد النقاط تحت main؛ اقرأ النطاقين التاريخيين مع إزالة التكرار.
   const schoolIds=(school==='main'||school==='global')?['main','global']:[school];
   const snaps=await Promise.all(schoolIds.map(id=>
@@ -6953,7 +6961,7 @@ async function loadHomeworkResults(){
   }
   body.innerHTML=rows.map(a=>'<tr style="border-bottom:1px solid #e2e8f0;text-align:center"><td style="padding:9px;font-weight:bold">'+escapeHomeworkResult(a.studentName)+'</td><td>'+escapeHomeworkResult(a.studentClass)+'</td><td>'+escapeHomeworkResult(a.worksheetTitle)+'</td><td>'+Number(a.score||0)+' / '+Number(a.maxScore||0)+'</td><td style="color:#047857;font-weight:bold">✔ تم احتساب النقاط</td><td>'+((a.awardedAt&&a.awardedAt.toDate)?a.awardedAt.toDate().toLocaleString('ar-QA'):'—')+'</td></tr>').join('');
  }catch(e){
-  body.innerHTML='<tr><td colspan="6" style="color:#b91c1c;padding:12px">تعذر تحميل النتائج: '+escapeHomeworkResult(e.message||e)+'</td></tr>';
+  body.innerHTML='<tr><td colspan="6" style="color:#b91c1c;padding:12px">تعذر تحميل النتائج: '+escapeHomeworkResultpointsFriendlyError(e)+'</td></tr>';
   stats.textContent='';
  }
 }
@@ -6969,7 +6977,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     document.getElementById('selectClassDropdown').onclick = function() { showSelectClassModal(); };
     document.getElementById('addClassDropdown').onclick = function() { showAddClassModal(); };
-    document.getElementById('addStudentDropdown').onclick = async function() { var n = prompt('📝 اسم الطالب'); if(!n || !n.trim()) return; try { await mutateStudentRosterOnServer('add', n.trim()); var students = getCurrentStudents(); if(!students.some(s => String(s.name).trim().toLowerCase() === n.trim().toLowerCase())) students.push({name:n.trim(), points:0}); renderStudents(); alert('✅ تمت إضافة الطالب'); } catch(e) { alert('❌ لم تتم الإضافة: ' + (e.message || e)); } };
+    document.getElementById('addStudentDropdown').onclick = async function() { var n = prompt('📝 اسم الطالب'); if(!n || !n.trim()) return; try { await mutateStudentRosterOnServer('add', n.trim()); var students = getCurrentStudents(); if(!students.some(s => String(s.name).trim().toLowerCase() === n.trim().toLowerCase())) students.push({name:n.trim(), points:0}); renderStudents(); alert('✅ تمت إضافة الطالب'); } catch(e) { alert('❌ لم تتم الإضافة: ' + pointsFriendlyError(e)); } };
     document.getElementById('deleteStudentDropdown').onclick = function() { showDeleteStudentModal(); };
     document.getElementById('randomPickerDropdown').onclick = function() { showRandomPickerModal(); };
     document.getElementById('studentsLevelsDropdown').onclick = function() { showLevelsModal(); };
@@ -7405,7 +7413,7 @@ function initStaffPasskeyFeature(){
    const r=await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('listStaffPasskeys')({});
    const rows=Array.isArray(r.data?.passkeys)?r.data.passkeys:[];
    list.innerHTML=rows.length?'<h3 style="font-size:15px;margin:12px 0">وسائل الدخول المسجلة</h3>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin:6px 0;border:1px solid #e2e8f0;border-radius:10px"><span>🔑 '+(x.deviceType==='multiDevice'?'مفتاح متزامن':'هذا الجهاز')+'</span><button type="button" data-passkey-id="'+x.id+'" style="border:0;border-radius:8px;padding:7px 10px;background:#fee2e2;color:#991b1b">حذف</button></div>').join(''):'<p style="color:#64748b">لم يتم تفعيل الدخول السريع على أي جهاز بعد.</p>';
-   list.querySelectorAll('[data-passkey-id]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف مفتاح المرور هذا؟'))return;try{await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('removeStaffPasskey')({id:b.dataset.passkeyId});show('تم حذف وسيلة الدخول بنجاح.',true);await refresh();}catch(e){show('تعذر حذف وسيلة الدخول حاليًا. حاول مرة أخرى.',false);}});
+   list.querySelectorAll('[data-passkey-id]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف وسيلة الدخول هذه؟'))return;try{await firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('removeStaffPasskey')({id:b.dataset.passkeyId});show('تم حذف وسيلة الدخول بنجاح.',true);await refresh();}catch(e){show('تعذر حذف وسيلة الدخول حاليًا. حاول مرة أخرى.',false);}});
   }catch(e){list.textContent='تعذر تحميل وسائل الدخول حاليًا. حاول مرة أخرى.';}
  };
  btn.onclick=()=>{modal.style.display='flex';show('يمكنك تفعيل الدخول السريع لهذا الجهاز الآن.',true);refresh();};
@@ -7522,7 +7530,7 @@ function showLoginScreen() {
               const submitCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('submitStaffRegistration');
               const response=await submitCall({inviteCode:inviteCode,teacherName:teacherName,subject:subject,requestedClassIds:classes});
               const result=response&&response.data?response.data:{};
-              if(result.success!==true)throw new Error(result.message||'لم يؤكد الخادم إرسال طلب التسجيل.');
+              if(result.success!==true)throw new Error(result.message||'لم يؤكد النظام إرسال طلب التسجيل.');
               await firebaseAuth.signOut();
               msg.style.color='#15803d';
               msg.textContent=result.message||'✅ تم إرسال طلبك بنجاح إلى المدير العام. لن تتمكن من الدخول قبل الموافقة.';
@@ -7534,7 +7542,7 @@ function showLoginScreen() {
             console.error('Commercial staff registration failed',err);
             msg.style.color='#b91c1c';
             const code=err.code||'';
-            msg.textContent=code==='auth/email-already-in-use'?'هذا البريد مسجل بالفعل.':('❌ تعذر التسجيل: '+(err.message||err));
+            msg.textContent=code==='auth/email-already-in-use'?'هذا البريد مسجل بالفعل.':('❌ تعذر التسجيل: '+pointsFriendlyError(err));
           }finally{
             window.__POINTS_REGISTRATION_IN_PROGRESS=false;
             submitButton.disabled=false;
@@ -7591,7 +7599,7 @@ function initTeacherSignatureFeature(){
    firebaseProfile.teacherSignatureUrl=downloadUrl;firebaseProfile.teacherSignaturePath=storagePath;firebaseProfile.teacherSignatureContentType=file.type;
    if(oldPath&&oldPath!==storagePath&&oldPath.startsWith('teacher-signatures/'+uid+'/')){try{await firebase.storage().ref(oldPath).delete();}catch(cleanupError){console.warn('Old signature cleanup skipped:',cleanupError);}}
    showPreview(downloadUrl,'تم حفظ توقيعك بنجاح');fileInput.value='';showStatus('تم رفع التوقيع وحفظه في حسابك بنجاح. سيظهر في تقاريرك الجديدة.',true);
-  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  }catch(error){console.error('Teacher signature upload failed:',error);showStatus('تعذر حفظ التوقيع: '+(error.code||'')+' '+pointsFriendlyError(error),false);}
   finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;save.textContent='حفظ التوقيع';}
  });
  if(firebaseProfile.role==='staff'&&!firebaseProfile.teacherSignatureUrl){
@@ -7607,7 +7615,7 @@ function initTeacherSignatureFeature(){
    await FIRESTORE_PROFILE_COLLECTION.doc(uid).update({teacherSignatureUrl:firebase.firestore.FieldValue.delete(),teacherSignaturePath:firebase.firestore.FieldValue.delete(),teacherSignatureContentType:firebase.firestore.FieldValue.delete(),teacherSignatureUpdatedAt:firebase.firestore.FieldValue.delete()});
    delete firebaseProfile.teacherSignatureUrl;delete firebaseProfile.teacherSignaturePath;delete firebaseProfile.teacherSignatureContentType;delete firebaseProfile.teacherSignatureUpdatedAt;
    showPreview('','');showStatus('تم حذف التوقيع من حسابك.',true);
-  }catch(error){console.error('Teacher signature delete failed:',error);showStatus('تعذر حذف التوقيع: '+(error.code||'')+' '+(error.message||error),false);}
+  }catch(error){console.error('Teacher signature delete failed:',error);showStatus('تعذر حذف التوقيع: '+(error.code||'')+' '+pointsFriendlyError(error),false);}
   finally{save.disabled=false;del.disabled=!firebaseProfile.teacherSignatureUrl;}
  });
 }
@@ -7679,7 +7687,7 @@ document.getElementById('loginBtn').onclick = async function() {
   updatePointsBrandTenantName();
   msgDiv.innerText='✅ تم تسجيل الدخول';msgDiv.style.color='#22c55e';
   setTimeout(()=>{overlay.remove();if(container)container.style.display='block';if(typeof renderStudents==='function')renderStudents();if(typeof updateDateTimeDisplay==='function')updateDateTimeDisplay();updatePointsBrandTenantName();const b=document.getElementById('firebaseSyncStatus');if(b){if(isSchoolManager()&&firebaseSyncReady)b.textContent='☁️ تم الاتصال ببيانات المدرسة';else if(isGlobalFirebaseAdmin()&&firebaseSyncReady)b.textContent='☁️ Connected';else if(firebaseProfile&&firebaseProfile.role==='staff')b.textContent=POINTS_SECURE_POINTS_LOAD_ERROR?('⚠️ تعذر مزامنة سجل النقاط: '+POINTS_SECURE_POINTS_LOAD_ERROR):'☁️ تم تحميل الفصول المصرح بها ومزامنة سجل النقاط';else b.textContent='⚠️ تسجيل الدخول لا يعني اكتمال المزامنة';}/* شاشة الترحيب تظهر قبل تسجيل الدخول فقط؛ لا تُعرض مرة أخرى بعد نجاح الدخول. */},400);
- }catch(e){console.error(e);msgDiv.innerText='❌ تعذر تسجيل الدخول: '+(e.message||e);msgDiv.style.color='#dc2626';}
+ }catch(e){console.error(e);msgDiv.innerText='❌ تعذر تسجيل الدخول: '+pointsFriendlyError(e);msgDiv.style.color='#dc2626';}
 };
 
         document.getElementById('forgotLink').onclick = async function(e) {
@@ -7854,7 +7862,7 @@ document.getElementById('loginBtn').onclick = async function() {
             const approveCall=firebase.app().functions(POINTS_LICENSE_REGION).httpsCallable('approveStaffRegistration');
             const response=await approveCall({requestId:r.uid||doc.id,approvedClassIds:approvedClasses});
             const result=response&&response.data?response.data:{};
-            if(result.success!==true||!result.licenseId)throw new Error(result.message||'لم يؤكد الخادم اعتماد الموظف وحجز المقعد.');
+            if(result.success!==true||!result.licenseId)throw new Error(result.message||'لم يؤكد النظام اعتماد الموظف وحجز المقعد.');
             if(card)card.innerHTML='<div style="color:#15803d;font-weight:bold;padding:10px;">✅ تم الاعتماد وحجز مقعد للموظف: '+(r.email||'')+' · الصفوف: '+approvedClasses.join('، ')+'</div>';
           }
           async function rejectOne(doc, card){
@@ -7875,30 +7883,30 @@ document.getElementById('loginBtn').onclick = async function() {
               Object.keys(groups).sort().forEach(country=>{
                 const countryBox=document.createElement('div');countryBox.style.cssText='background:#e0e7ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px;margin:10px 0;';
                 countryBox.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;color:#312e81;">🌍 '+country+' <span style="font-size:12px;">('+Object.values(groups[country]).reduce((n,a)=>n+a.length,0)+')</span></h3><button class="approveCountry" style="background:#4338ca;color:white;border:0;border-radius:9px;padding:8px 10px;">اعتماد طلبات الدولة</button></div>';
-                countryBox.querySelector('.approveCountry').onclick=async()=>{const countryDocs=Object.values(groups[country]).flat();if(!confirm('اعتماد جميع طلبات '+country+' ('+countryDocs.length+')؟'))return;try{for(const d of countryDocs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد طلبات الدولة: '+(e.code||e.message));}};
+                countryBox.querySelector('.approveCountry').onclick=async()=>{const countryDocs=Object.values(groups[country]).flat();if(!confirm('اعتماد جميع طلبات '+country+' ('+countryDocs.length+')؟'))return;try{for(const d of countryDocs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد طلبات الدولة: '+pointsFriendlyError(e));}};
                 Object.keys(groups[country]).sort().forEach(school=>{
                   const docs=groups[country][school], schoolBox=document.createElement('div');schoolBox.style.cssText='background:white;border:1px solid #dbeafe;border-radius:12px;padding:10px;margin:9px 0;';
                   const head=document.createElement('div');head.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;';
                   head.innerHTML='<strong style="color:#0f172a;">🏫 '+school+' <span style="color:#64748b;">('+docs.length+')</span></strong><button class="approveSchool" style="background:#0f766e;color:white;border:0;border-radius:9px;padding:8px 10px;">اعتماد طلبات المدرسة</button>';
-                  head.querySelector('button').onclick=async()=>{if(!confirm('اعتماد جميع طلبات '+school+' ('+docs.length+')؟'))return;try{for(const d of docs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد المجموعة: '+(e.code||e.message));}};
+                  head.querySelector('button').onclick=async()=>{if(!confirm('اعتماد جميع طلبات '+school+' ('+docs.length+')؟'))return;try{for(const d of docs)await approveOne(d,null);await render();}catch(e){alert('تعذر اعتماد المجموعة: '+pointsFriendlyError(e));}};
                   schoolBox.appendChild(head);
                   docs.forEach(doc=>{
                     const r=doc.data(), card=document.createElement('div');card.style.cssText='border-top:1px solid #e2e8f0;padding:10px 2px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;';
                     const info=document.createElement('div');info.style.cssText='min-width:180px;flex:1;overflow-wrap:anywhere;';
                     info.innerHTML='<b>📧 '+(r.email||'—')+'</b><div style="color:#475569;font-size:13px;">📚 '+(r.subject||'—')+' · الشعب: '+(Array.isArray(r.requestedClassIds)?r.requestedClassIds.join('، '):'—')+'</div>';
                     const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;align-items:center;';                    actions.innerHTML='<button style="background:#16a34a;color:white;border:0;border-radius:8px;padding:7px 10px;">اعتماد</button><button style="background:#dc2626;color:white;border:0;border-radius:8px;padding:7px 10px;">رفض</button>';
-                    actions.children[0].onclick=async()=>{const requested=Array.isArray(r.requestedClassIds)?r.requestedClassIds:[];if(!requested.length){alert('هذا الطلب لا يحتوي على صفوف مطلوبة.');return;}const chosen=prompt('حدد الصفوف التي ستُعتمد لهذا الموظف فقط، مفصولة بفاصلة.\nالصفوف المطلوبة: '+requested.join('، ')+'\nاتركها كما هي لاعتماد جميع الصفوف المطلوبة.',requested.join(', '));if(chosen===null)return;const selected=chosen.split(',').map(x=>x.trim()).filter(Boolean);if(selected.some(id=>!requested.includes(id))){alert('تم إدخال صف غير موجود ضمن طلب الموظف.');return;}if(!confirm('اعتماد '+r.email+' للصفوف: '+selected.join('، ')+'؟'))return;try{await approveOne(doc,card,selected);}catch(e){alert('تعذر الاعتماد: '+(e.code||e.message));}};
-                    actions.children[1].onclick=async()=>{if(!confirm('رفض '+r.email+'؟'))return;try{await rejectOne(doc,card);}catch(e){alert('تعذر الرفض: '+(e.code||e.message));}};
+                    actions.children[0].onclick=async()=>{const requested=Array.isArray(r.requestedClassIds)?r.requestedClassIds:[];if(!requested.length){alert('هذا الطلب لا يحتوي على صفوف مطلوبة.');return;}const chosen=prompt('حدد الصفوف التي ستُعتمد لهذا الموظف فقط، مفصولة بفاصلة.\nالصفوف المطلوبة: '+requested.join('، ')+'\nاتركها كما هي لاعتماد جميع الصفوف المطلوبة.',requested.join(', '));if(chosen===null)return;const selected=chosen.split(',').map(x=>x.trim()).filter(Boolean);if(selected.some(id=>!requested.includes(id))){alert('تم إدخال صف غير موجود ضمن طلب الموظف.');return;}if(!confirm('اعتماد '+r.email+' للصفوف: '+selected.join('، ')+'؟'))return;try{await approveOne(doc,card,selected);}catch(e){alert('تعذر الاعتماد: '+pointsFriendlyError(e));}};
+                    actions.children[1].onclick=async()=>{if(!confirm('رفض '+r.email+'؟'))return;try{await rejectOne(doc,card);}catch(e){alert('تعذر الرفض: '+pointsFriendlyError(e));}};
                     card.append(info,actions);schoolBox.appendChild(card);
                   });
                   countryBox.appendChild(schoolBox);
                 });
                 list.appendChild(countryBox);
               });
-            }catch(err){console.error('staff requests dashboard',err);list.innerHTML='<div style="background:#fff1f2;color:#9f1239;border-radius:12px;padding:12px;overflow-wrap:anywhere;"><b>تعذر تحميل الطلبات.</b><br>'+String(err.code||'')+'<br>'+String(err.message||err)+'</div>';count.textContent='تعذر التحميل';}
+            }catch(err){console.error('staff requests dashboard',err);list.innerHTML='<div style="background:#fff1f2;color:#9f1239;border-radius:12px;padding:12px;overflow-wrap:anywhere;"><b>تعذر تحميل الطلبات.</b><br>'+String(err.code||'')+'<br>'+StringpointsFriendlyError(err)+'</div>';count.textContent='تعذر التحميل';}
           }
           section.querySelector('#refreshStaffRequests').onclick=render;
-          section.querySelector('#approveAllStaff').onclick=async()=>{const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();if(!snap.size)return;if(!confirm('اعتماد جميع الطلبات المعلقة وعددها '+snap.size+'؟'))return;try{for(const doc of snap.docs)await approveOne(doc,null);await render();}catch(e){alert('توقف الاعتماد الجماعي: '+(e.code||e.message));}};
+          section.querySelector('#approveAllStaff').onclick=async()=>{const snap=await firestoreDb.collection('staffRequests').where('status','==','pending').get();if(!snap.size)return;if(!confirm('اعتماد جميع الطلبات المعلقة وعددها '+snap.size+'؟'))return;try{for(const doc of snap.docs)await approveOne(doc,null);await render();}catch(e){alert('توقف الاعتماد الجماعي: '+pointsFriendlyError(e));}};
           await render();
         })();
 
@@ -8116,7 +8124,7 @@ async function loadStudentPinsForClass(){
     const matched=currentStudentPinRows.filter(x=>x.diagnostic&&x.diagnostic.ok).length;
     const failed=currentStudentPinRows.length-matched;
     status.textContent='معرّف المدرسة المستخدم: '+schoolId+' | عدد الطلاب: '+currentStudentPinRows.length+' | الأرقام المحفوظة: '+currentStudentPinRows.filter(x=>x.pin).length+' | الأرقام الناقصة: '+currentStudentPinRows.filter(x=>!x.pin).length+' | سجلات مطابقة: '+matched+' | تحتاج مراجعة: '+failed;
-  }catch(e){status.textContent='تعذر تحميل الأرقام: '+(e.message||e);body.innerHTML='';}
+  }catch(e){status.textContent='تعذر تحميل الأرقام: '+pointsFriendlyError(e);body.innerHTML='';}
 }
 function renderStudentPinRows(){
   const body=document.getElementById('pinManagerBody');
@@ -8151,7 +8159,7 @@ async function generateMissingStudentPins(){
     if(created)await batch.commit();
     await loadStudentPinsForClass();
     document.getElementById('pinManagerStatus').textContent='تم إنشاء '+created+' رقمًا جديدًا. الأرقام الموجودة لم تتغير. تم تحديث فحص التطابق من قاعدة البيانات.';
-  }catch(e){document.getElementById('pinManagerStatus').textContent='تعذر حفظ الأرقام: '+(e.message||e);}
+  }catch(e){document.getElementById('pinManagerStatus').textContent='تعذر حفظ الأرقام: '+pointsFriendlyError(e);}
   finally{btn.disabled=false;btn.textContent='إنشاء الأرقام الناقصة';}
 }
 
@@ -8184,7 +8192,7 @@ async function migratePreviousHomeworkSubmissions(){
       if(chunkCreated)await batch.commit();
     }
     status.textContent='اكتمل الفحص. إجمالي سجلات الطلاب والواجبات السابقة: '+entries.length+'، الأقفال الجديدة: '+created+'، والإجابات القديمة أصبحت محمية من إعادة الإرسال.';
-  }catch(e){status.textContent='تعذر ترحيل الإرسالات السابقة: '+(e.message||e);}
+  }catch(e){status.textContent='تعذر ترحيل الإرسالات السابقة: '+pointsFriendlyError(e);}
   finally{btn.disabled=false;btn.textContent='🔒 منع إعادة إرسال الواجبات السابقة';}
 }
 function printStudentPins(){
@@ -8515,9 +8523,9 @@ async function reactivate(id,title){
   if(!isAdmin()&&(d.createdBy!==firebaseCurrentUser.uid||d.schoolId!==currentSchoolId()))throw new Error('لا تملك صلاحية هذه الورقة.');
   const call=firebase.app().functions('us-central1').httpsCallable('reactivateStudentWorksheet');
   const r=await call({worksheetId:id});
-  if(!r.data||r.data.success!==true)throw new Error(r.data&&r.data.message||'لم يؤكد الخادم إعادة التفعيل.');
+  if(!r.data||r.data.success!==true)throw new Error(r.data&&r.data.message||'لم يؤكد النظام إعادة التفعيل.');
   alert('تمت إعادة التفعيل بنجاح.');await loadList();
- }catch(e){alert('تعذر إعادة التفعيل: '+(e.message||e));}
+ }catch(e){alert('تعذر إعادة التفعيل: '+pointsFriendlyError(e));}
 }
 async function deleteWorksheet(id,d){
  assertTeacher();
@@ -8530,13 +8538,13 @@ async function deleteWorksheet(id,d){
   const batch=firebase.firestore().batch();
   batch.delete(ref);batch.delete(firebase.firestore().collection('worksheet_answer_keys').doc(id));
   await batch.commit();await loadList();
- }catch(e){alert('تعذر الحذف: '+(e.message||e));}
+ }catch(e){alert('تعذر الحذف: '+pointsFriendlyError(e));}
 }
 function showEditor(){
  $('pointsLwsList').style.display='none';$('pointsLwsAnswers').style.display='none';$('pointsLwsEditor').style.display='flex';
 }
 function showList(){
- $('pointsLwsEditor').style.display='none';$('pointsLwsAnswers').style.display='none';$('pointsLwsList').style.display='block';loadList().catch(e=>{$('pointsLwsList').innerHTML='<div class="lws-card" style="color:#b91c1c">تعذر تحميل الأوراق: '+esc(e.message||e)+'</div>';});
+ $('pointsLwsEditor').style.display='none';$('pointsLwsAnswers').style.display='none';$('pointsLwsList').style.display='block';loadList().catch(e=>{$('pointsLwsList').innerHTML='<div class="lws-card" style="color:#b91c1c">تعذر تحميل الأوراق: '+escpointsFriendlyError(e)+'</div>';});
 }
 function newWorksheet(){
  assertTeacher();fields=[];imageFile=null;activeWorksheetId=null;
@@ -8603,12 +8611,12 @@ async function save(){
   await batch.commit();
   alert('تم حفظ ورقة العمل ونشرها. مفتاح الإجابة محفوظ في مستند منفصل.');
   showList();
- }catch(e){console.error('Live Worksheets save failed',e);alert('تعذر حفظ الورقة: '+(e.message||e));}
+ }catch(e){console.error('Live Worksheets save failed',e);alert('تعذر حفظ الورقة: '+pointsFriendlyError(e));}
  finally{btn.disabled=false;btn.textContent='💾 حفظ ونشر';}
 }
 function open(){
  try{assertTeacher();$('liveWorksheetsModal').style.display='flex';$('liveWorksheetsModal').setAttribute('aria-hidden','false');showList();}
- catch(e){alert(e.message||e);}
+ catch(e){alertpointsFriendlyError(e);}
 }
 function close(){$('liveWorksheetsModal').style.display='none';$('liveWorksheetsModal').setAttribute('aria-hidden','true');}
 
@@ -8643,7 +8651,7 @@ function openGrading(){
   $('psagTeacherScope').textContent='المعلم/مالك البرنامج: '+String(p.displayName||p.name||p.email||firebaseCurrentUser.uid)+' · تظهر أوراقك وإجابات صفوفك المحددة فقط';
   backToGradingCategories();
   loadGradingWorksheets();
- }catch(e){alert(e.message||e);}
+ }catch(e){alertpointsFriendlyError(e);}
 }
 let currentGradingCategory='pending';
 function backToGradingCategories(){
@@ -8676,7 +8684,7 @@ async function deleteEmptyGradingAnswer(answerId,studentName){
   await db.collection('student_answers').doc(answerId).delete();
   alert('✅ تم حذف الإرسال الفارغ.');
   await loadGradingAnswers();
- }catch(e){alert('تعذر حذف الإرسال: '+(e.message||e));}
+ }catch(e){alert('تعذر حذف الإرسال: '+pointsFriendlyError(e));}
 }
 function closeGrading(){
  $('pointsStaffAnswerGrading').style.display='none';
@@ -8833,7 +8841,7 @@ async function loadGradingAnswers(){
   }
  }catch(e){
   console.error('Teacher grading load failed',e);
-  list.innerHTML='<div class="psag-card" style="color:#b91c1c">تعذر تحميل الإجابات: '+safeGradingText(e.message||e)+'</div>';
+  list.innerHTML='<div class="psag-card" style="color:#b91c1c">تعذر تحميل الإجابات: '+safeGradingTextpointsFriendlyError(e)+'</div>';
  }
 }
 function recalculateGradingCard(card){
@@ -8897,7 +8905,7 @@ async function saveTeacherStudentScore(answerId,correctFields,maxScore,button){
   button.disabled=true;button.textContent='✅ تم الاعتماد وإرسال النقاط';
  }catch(e){
   console.error('Teacher grading save failed',e);
-  alert('تعذر اعتماد الدرجة أو إرسال النقاط: '+(e.message||e));
+  alert('تعذر اعتماد الدرجة أو إرسال النقاط: '+pointsFriendlyError(e));
   button.disabled=false;button.textContent='🔁 إعادة المحاولة';
  }
 }
@@ -8915,7 +8923,7 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
 <!-- Staff certificate verification: number entry + camera barcode/QR scan -->
 <style id="points-homework-certificate-verifier-style">#pointsHomeworkCertificateVerifier{display:none;position:fixed;inset:0;z-index:15000;background:#0f172acc;align-items:center;justify-content:center;padding:14px;direction:rtl}#pointsHomeworkCertificateVerifier .phcv-panel{background:#fff;border-radius:18px;width:min(760px,96vw);max-height:94vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}#pointsHomeworkCertificateVerifier input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}#pointsHomeworkCertificateVerifier button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 16px}#phcvCamera{width:100%;max-height:360px;background:#0f172a;border-radius:12px;display:none}</style>
 <div id="pointsHomeworkCertificateVerifier" aria-hidden="true"><div class="phcv-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#4338ca">🏅 التحقق من شهادة الواجب المنزلي</h2><button type="button" onclick="closeHomeworkCertificateVerifier()" style="background:#f1f5f9">إغلاق ✕</button></div><p style="color:#64748b">أدخل رقم الشهادة أو امسح رمز QR/الباركود بكاميرا الهاتف.</p><label for="phcvCertificateNumber">رقم الشهادة</label><input id="phcvCertificateNumber" autocomplete="off" inputmode="text" placeholder="اكتب رقم الشهادة هنا"><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"><button type="button" onclick="verifyHomeworkCertificate()" style="background:#4338ca;color:#fff;flex:1">🔎 تحقق من الشهادة</button><button type="button" onclick="startHomeworkCertificateScan()" style="background:#0f766e;color:#fff;flex:1">📷 مسح الباركود بالكاميرا</button></div><video id="phcvCamera" playsinline muted></video><div id="phcvResult" aria-live="polite"></div></div>
-<script>(function(){let stream=null,active=false,zxingControls=null,zxingPromise=null;window.openHomeworkCertificateVerifier=function(){let m=document.getElementById('pointsHomeworkCertificateVerifier');m.style.display='flex';m.setAttribute('aria-hidden','false');document.getElementById('phcvCertificateNumber').focus();};window.closeHomeworkCertificateVerifier=function(){stopHomeworkCertificateScan();let m=document.getElementById('pointsHomeworkCertificateVerifier');m.style.display='none';m.setAttribute('aria-hidden','true');};window.verifyHomeworkCertificate=async function(){let out=document.getElementById('phcvResult'),num=document.getElementById('phcvCertificateNumber').value.trim().toUpperCase();if(!num){out.innerHTML='<p style="color:#b91c1c">يرجى إدخال رقم الشهادة أو مسح رمز QR.</p>';return;}try{if(!firebase||!firebaseCurrentUser||!firebaseProfile)throw Error('يجب تسجيل الدخول بحساب المعلم أولاً.');if(!/^[A-F0-9]{12}$/.test(num))throw Error('رقم الشهادة غير صحيح. امسح رمز QR أو أدخل كود التحقق المكوّن من 12 خانة.');out.textContent='⏳ جارٍ التحقق من الشهادة في السجل الرسمي...';let call=firebase.app().functions('us-central1').httpsCallable('verifyHomeworkCertificate');let response=await call({verificationCode:num}),data=response.data||{};if(data.success!==true||data.valid!==true)throw Error(data.message||'الشهادة غير صالحة أو غير موجودة.');let c=data.certificate||{},escv=x=>String(x==null?'':x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));out.innerHTML='<div style="border:2px solid #16a34a;border-radius:14px;padding:18px;background:#f0fdf4;color:#14532d"><h3 style="color:#15803d">✅ الشهادة أصلية ومسجلة في منصة POINTS</h3><p><b>اسم الطالب:</b> '+escv(c.studentName)+'</p><p><b>الصف:</b> '+escv(c.studentClass)+'</p><p><b>مستوى التكريم:</b> '+escv(c.tierTitle)+'</p><p><b>نقاط الواجبات:</b> '+Number(c.homeworkPoints||0).toLocaleString('ar-QA')+'</p><p><b>المدرسة:</b> '+escv(c.schoolName)+'</p><p><b>تاريخ الإصدار:</b> '+escv(c.issuedAtText)+'</p><p><b>كود التحقق:</b> '+escv(c.verificationCode)+'</p></div>';}catch(e){out.textContent='❌ '+(e.message||e);out.style.color='#991b1b';}};window.startHomeworkCertificateScan=async function(){let out=document.getElementById('phcvResult'),v=document.getElementById('phcvCamera');try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error('يلزم فتح الموقع عبر HTTPS والسماح باستخدام الكاميرا.');v.style.display='block';active=true;out.textContent='وجّه الكاميرا إلى رمز الشهادة...';if('BarcodeDetector'in window){let detector=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();let scan=async()=>{if(!active)return;try{let codes=await detector.detect(v);if(codes.length){let raw=String(codes[0].rawValue||'').trim();acceptScannedCertificateValue(raw);return;}}catch(_){}requestAnimationFrame(scan);};scan();return;}if(!zxingPromise){zxingPromise=new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=()=>window.ZXing?resolve(window.ZXing):reject(Error('تعذر تحميل قارئ الباركود'));sc.onerror=()=>reject(Error('تعذر تحميل قارئ الباركود؛ تحقق من اتصال الإنترنت.'));document.head.appendChild(sc);});}let ZX=await zxingPromise;let reader=new ZX.BrowserMultiFormatReader();zxingControls=await reader.decodeFromVideoDevice(undefined,v,(result,err,controls)=>{if(result&&active){zxingControls=controls||zxingControls;acceptScannedCertificateValue(String(result.getText()||''));}});}catch(e){out.textContent='تعذر تشغيل الكاميرا أو قارئ الباركود: '+(e.message||e)+' — تأكد من السماح بالكاميرا وفتح الموقع عبر HTTPS.';stopHomeworkCertificateScan();}};function acceptScannedCertificateValue(raw){let value=String(raw||'').trim();try{let u=new URL(value);value=u.searchParams.get('certificate')||u.searchParams.get('certificateNumber')||u.searchParams.get('id')||value;}catch(_){}document.getElementById('phcvCertificateNumber').value=value;stopHomeworkCertificateScan();verifyHomeworkCertificate();}window.stopHomeworkCertificateScan=function(){active=false;if(zxingControls){try{zxingControls.stop();}catch(_){}zxingControls=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}let v=document.getElementById('phcvCamera');if(v){v.pause();v.srcObject=null;v.style.display='none';}};})();</script>
+<script>(function(){let stream=null,active=false,zxingControls=null,zxingPromise=null;window.openHomeworkCertificateVerifier=function(){let m=document.getElementById('pointsHomeworkCertificateVerifier');m.style.display='flex';m.setAttribute('aria-hidden','false');document.getElementById('phcvCertificateNumber').focus();};window.closeHomeworkCertificateVerifier=function(){stopHomeworkCertificateScan();let m=document.getElementById('pointsHomeworkCertificateVerifier');m.style.display='none';m.setAttribute('aria-hidden','true');};window.verifyHomeworkCertificate=async function(){let out=document.getElementById('phcvResult'),num=document.getElementById('phcvCertificateNumber').value.trim().toUpperCase();if(!num){out.innerHTML='<p style="color:#b91c1c">يرجى إدخال رقم الشهادة أو مسح رمز QR.</p>';return;}try{if(!firebase||!firebaseCurrentUser||!firebaseProfile)throw Error('يجب تسجيل الدخول بحساب المعلم أولاً.');if(!/^[A-F0-9]{12}$/.test(num))throw Error('رقم الشهادة غير صحيح. امسح رمز QR أو أدخل كود التحقق المكوّن من 12 خانة.');out.textContent='⏳ جارٍ التحقق من الشهادة في السجل الرسمي...';let call=firebase.app().functions('us-central1').httpsCallable('verifyHomeworkCertificate');let response=await call({verificationCode:num}),data=response.data||{};if(data.success!==true||data.valid!==true)throw Error(data.message||'الشهادة غير صالحة أو غير موجودة.');let c=data.certificate||{},escv=x=>String(x==null?'':x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));out.innerHTML='<div style="border:2px solid #16a34a;border-radius:14px;padding:18px;background:#f0fdf4;color:#14532d"><h3 style="color:#15803d">✅ الشهادة أصلية ومسجلة في منصة POINTS</h3><p><b>اسم الطالب:</b> '+escv(c.studentName)+'</p><p><b>الصف:</b> '+escv(c.studentClass)+'</p><p><b>مستوى التكريم:</b> '+escv(c.tierTitle)+'</p><p><b>نقاط الواجبات:</b> '+Number(c.homeworkPoints||0).toLocaleString('ar-QA')+'</p><p><b>المدرسة:</b> '+escv(c.schoolName)+'</p><p><b>تاريخ الإصدار:</b> '+escv(c.issuedAtText)+'</p><p><b>كود التحقق:</b> '+escv(c.verificationCode)+'</p></div>';}catch(e){out.textContent='❌ '+pointsFriendlyError(e);out.style.color='#991b1b';}};window.startHomeworkCertificateScan=async function(){let out=document.getElementById('phcvResult'),v=document.getElementById('phcvCamera');try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error('يلزم فتح الموقع عبر HTTPS والسماح باستخدام الكاميرا.');v.style.display='block';active=true;out.textContent='وجّه الكاميرا إلى رمز الشهادة...';if('BarcodeDetector'in window){let detector=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();let scan=async()=>{if(!active)return;try{let codes=await detector.detect(v);if(codes.length){let raw=String(codes[0].rawValue||'').trim();acceptScannedCertificateValue(raw);return;}}catch(_){}requestAnimationFrame(scan);};scan();return;}if(!zxingPromise){zxingPromise=new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=()=>window.ZXing?resolve(window.ZXing):reject(Error('تعذر تحميل قارئ الباركود'));sc.onerror=()=>reject(Error('تعذر تحميل قارئ الباركود؛ تحقق من اتصال الإنترنت.'));document.head.appendChild(sc);});}let ZX=await zxingPromise;let reader=new ZX.BrowserMultiFormatReader();zxingControls=await reader.decodeFromVideoDevice(undefined,v,(result,err,controls)=>{if(result&&active){zxingControls=controls||zxingControls;acceptScannedCertificateValue(String(result.getText()||''));}});}catch(e){out.textContent='تعذر تشغيل الكاميرا أو قارئ الباركود: '+pointsFriendlyError(e)+' — تأكد من السماح بالكاميرا وفتح الموقع عبر HTTPS.';stopHomeworkCertificateScan();}};function acceptScannedCertificateValue(raw){let value=String(raw||'').trim();try{let u=new URL(value);value=u.searchParams.get('certificate')||u.searchParams.get('certificateNumber')||u.searchParams.get('id')||value;}catch(_){}document.getElementById('phcvCertificateNumber').value=value;stopHomeworkCertificateScan();verifyHomeworkCertificate();}window.stopHomeworkCertificateScan=function(){active=false;if(zxingControls){try{zxingControls.stop();}catch(_){}zxingControls=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}let v=document.getElementById('phcvCamera');if(v){v.pause();v.srcObject=null;v.style.display='none';}};})();</script>
 
 <script id="points-school-print-identity">
 (function(){
@@ -8967,7 +8975,7 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
     const now=new Date(),month=now.getMonth(),day=now.getDate();
     if(month===8&&day>=1&&day<=14)status.textContent+=' تذكير: يرجى إكمال تحديث القوائم خلال أول أسبوعين من سبتمبر.';
     btn.disabled=false;
-   }catch(e){status.textContent='تعذر التحقق من العام الدراسي: '+(e.message||e);}})();
+   }catch(e){status.textContent='تعذر التحقق من العام الدراسي: '+pointsFriendlyError(e);}})();
   btn.addEventListener('click',()=>{
    const ids=Array.isArray(firebaseProfile.classIds)?firebaseProfile.classIds:[];
    if(!ids.length){status.textContent='لا توجد فصول مسندة إلى حسابك.';return;}
@@ -8980,7 +8988,7 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
     if(!confirm('هل راجعت قوائم جميع فصولك؟ لن تتمكن من إعادة الإرسال للعام نفسه إلا بعد إعادة فتحه من المدير العام.'))return;
     submit.disabled=true;out.textContent='جارٍ حفظ القوائم...';
     try{const call=firebase.app().functions('us-central1').httpsCallable('submitAcademicYearRosters');const r=await call({classRosters:classes});out.textContent=(r.data&&r.data.message)||'تم إرسال القوائم.';out.style.color='#047857';btn.disabled=true;status.textContent='تم إرسال قوائم العام '+activeYear+'.';}
-    catch(e){out.textContent='تعذر الإرسال: '+(e.message||e);out.style.color='#b91c1c';submit.disabled=false;}
+    catch(e){out.textContent='تعذر الإرسال: '+pointsFriendlyError(e);out.style.color='#b91c1c';submit.disabled=false;}
    });
   });
  }
