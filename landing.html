@@ -25,6 +25,28 @@
 .contact-caption{color:#c9d7e8;font-size:12px;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.pillar,.btn,.nav-cta,.contact-link{transition:none}}
 
+
+/* All-features quick view */
+.features-trigger{display:inline-flex;align-items:center;gap:8px;border:1px solid #e5b94f88;background:#ffffff0c;color:#f6d98a;border-radius:13px;padding:10px 13px;font:800 12px Tahoma,Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
+.features-trigger:hover{background:#e5b94f20;transform:translateY(-2px)}
+.features-trigger .ft-icon{font-size:18px}
+.features-dialog{width:min(900px,92vw);max-height:86vh;border:1px solid #e5b94f88;border-radius:24px;padding:0;background:#f6f8fc;color:#14243b;box-shadow:0 28px 90px #020b1bcc}
+.features-dialog::backdrop{background:#06152bd9;backdrop-filter:blur(5px)}
+.features-dialog-head{position:sticky;top:0;background:linear-gradient(120deg,#0b1e3b,#173b65);color:white;padding:23px 26px;display:flex;align-items:center;justify-content:space-between;gap:15px;z-index:1}
+.features-dialog-head h2{margin:0;font-size:25px;color:white}
+.features-dialog-head p{margin:3px 0 0;color:#d2deed;font-size:12px}
+.features-close{border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:11px;width:40px;height:40px;font-size:23px;cursor:pointer}
+.features-dialog-body{padding:22px;overflow:auto}
+.feature-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.feature-group{background:#fff;border:1px solid #e5eaf2;border-radius:17px;padding:18px}
+.feature-group h3{margin:0 0 10px;color:#102c53;font-size:17px}
+.feature-group ul{padding:0 20px 0 0;margin:0;color:#53647a;font-size:13px}
+.feature-group li{margin:6px 0}
+.feature-group li::marker{color:#bd902e}
+.features-foot{margin-top:17px;background:#fff7df;border:1px solid #f0d88f;border-radius:13px;padding:12px 15px;color:#765719;font-size:12px}
+@media(max-width:850px){.features-trigger{padding:9px 10px}.features-trigger .ft-label{display:none}}
+@media(max-width:600px){.features-dialog{max-height:90vh}.features-dialog-head{padding:17px}.features-dialog-head h2{font-size:20px}.features-dialog-body{padding:13px}.feature-groups{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -32,7 +54,7 @@
 <header class="topbar"><div class="wrap nav">
 <a class="brand" href="#home" aria-label="POINTS home"><span class="brand-mark">✦</span><span class="brand-name">POINTS<small>منصة بوينتس التعليمية</small></span></a>
 <nav class="navlinks" aria-label="Main navigation"><a href="#about">عن المنصة</a><a href="#pillars">المحاور</a><a href="#gallery">صور المنصة</a><a href="#home-experience">تجربة الطالب في المنزل</a><a href="#videos">الفيديوهات</a><a href="#how">كيف تعمل</a></nav>
-<a class="nav-cta" href="https://points-staff.abuhazem.com/" target="_blank" rel="noopener">دخول المنصة | Launch POINTS ↗</a>
+<button class="features-trigger" id="openFeatures" type="button" aria-haspopup="dialog" aria-controls="featuresDialog"><span class="ft-icon">✧</span><span class="ft-label">كل المميزات</span></button><a class="nav-cta" href="https://points-staff.abuhazem.com/" target="_blank" rel="noopener">دخول المنصة | Launch POINTS ↗</a>
 </div></header>
 
 <div class="subscription-ticker" aria-label="معلومات الاشتراك والتواصل">
@@ -45,6 +67,37 @@
     <span>✦ البريد الإلكتروني: <b dir="ltr">a.atia1201@education.qa</b></span>
   </div>
 </div>
+
+
+<dialog class="features-dialog" id="featuresDialog" aria-labelledby="featuresTitle">
+  <div class="features-dialog-head">
+    <div><h2 id="featuresTitle">اكتشف مميزات منصة POINTS</h2><p>منظومة واحدة للتحفيز والمتابعة وتحليل نتائج التعلّم</p></div>
+    <button class="features-close" id="closeFeatures" type="button" aria-label="إغلاق">×</button>
+  </div>
+  <div class="features-dialog-body">
+    <div class="feature-groups">
+      <section class="feature-group"><h3>🏫 أولًا: أدوات المعلم داخل الفصل</h3><ul>
+        <li>إضافة النقاط ومتابعة إنجاز الطلاب.</li><li>تسجيل الخصومات والمخالفات السلوكية.</li><li>تنظيم الطلاب في مجموعات وتحفيز التفاعل الصفي.</li><li>متابعة المشاركة والسلوك الإيجابي.</li>
+      </ul></section>
+      <section class="feature-group"><h3>🏡 ثانيًا: بوابة الطالب في المنزل</h3><ul>
+        <li>متابعة نقاط الواجبات المنزلية.</li><li>حل الواجبات والأنشطة والألعاب التعليمية.</li><li>عرض لوحة الشرف والإنجازات.</li><li>متابعة مستويات الجوائز العشرة والشهادات.</li>
+      </ul></section>
+      <section class="feature-group"><h3>📝 ثالثًا: الواجبات والتقييم</h3><ul>
+        <li>أنشطة وأوراق عمل تفاعلية.</li><li>أنواع متنوعة من الأسئلة، مثل الاختيار والمطابقة وإكمال الفراغات.</li><li>التصحيح الآلي للأسئلة القابلة للتصحيح، مع إمكانية التصحيح اليدوي للأسئلة المقالية.</li><li>احتساب الدرجات وفق الدرجة الكلية المحددة للنشاط.</li>
+      </ul></section>
+      <section class="feature-group"><h3>📊 رابعًا: تحليل الدرجات والتحسين</h3><ul>
+        <li>تحليل نتائج الطلاب حسب الصف والمادة.</li><li>تصنيف مستويات الأداء ومتابعة التقدم.</li><li>تحديد جوانب القوة واحتياجات التعلّم.</li><li>دعم إعداد خطط التحسين ومتابعة أثرها.</li>
+      </ul></section>
+      <section class="feature-group"><h3>🏆 خامسًا: التحفيز والتقدير</h3><ul>
+        <li>لوحة الشرف وإبراز إنجازات الطلاب.</li><li>شهادات تقدير مرتبطة بمستويات الإنجاز.</li><li>أرقام تحقق للشهادات وإمكانية التحقق منها.</li><li>عرض تقدم الطالب في مستويات المكافآت.</li>
+      </ul></section>
+      <section class="feature-group"><h3>👥 سادسًا: متابعة وإدارة العمل</h3><ul>
+        <li>واجهات مخصصة للموظفين والمدير.</li><li>متابعة بيانات الطلاب والأنشطة والنتائج.</li><li>أدوات متابعة تساعد على تنظيم العمل التعليمي.</li><li>تجربة استخدام تدعم العربية والإنجليزية.</li>
+      </ul></section>
+    </div>
+    <div class="features-foot">تختلف المميزات الظاهرة بحسب صلاحية الحساب ودور المستخدم (المعلم أو المدير أو الطالب).</div>
+  </div>
+</dialog>
 
 <main id="home">
 <section class="hero"><div class="wrap hero-grid">
@@ -110,5 +163,11 @@
 </div></section>
 </main>
 <footer class="footer"><div class="wrap footer-inner"><span><strong>POINTS</strong> · منصة بوينتس التعليمية</span><span>Motivation · Achievement · Analytics</span><span dir="ltr">WhatsApp: +974 3321 7162 · a.atia1201@education.qa</span><span>© <span id="year"></span> POINTS. جميع الحقوق محفوظة.</span></div><div style="text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff20;color:#d5deeb;font-size:12px">مؤسس ومطوّر منصة POINTS التعليمية <strong style="color:#f6d98a">عبدالباسط عبد الفتاح عبدالنبي عطية</strong><div style="direction:ltr;color:#b9c7d9;margin-top:4px">Founded & Developed by Abdelbaset Abdel Fattah Abdelnabi Attia</div></div></div></footer>
-<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+const featuresDialog=document.getElementById('featuresDialog');
+document.getElementById('openFeatures').addEventListener('click',()=>featuresDialog.showModal());
+document.getElementById('closeFeatures').addEventListener('click',()=>featuresDialog.close());
+featuresDialog.addEventListener('click',event=>{if(event.target===featuresDialog)featuresDialog.close();});
+</script>
 </body></html>
