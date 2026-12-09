@@ -13,18 +13,17 @@
 @media(max-width:560px){.nav{min-height:66px}.nav-cta{padding:9px 12px;font-size:11px}.brand-name{font-size:19px}.hero h1{font-size:35px}.hero p{font-size:15px}.hero-actions .btn{width:100%}.visual{min-height:300px}.orbit{width:260px;height:260px}.dashboard{padding:16px;width:94%}.chip-one{right:-4px}.chip-two{left:-4px}.section{padding:60px 0}.pillars,.videos,.checklist{grid-template-columns:1fr}.section-head{margin-bottom:28px}.band-card{padding:23px}.footer-inner{justify-content:center;text-align:center}}
 
 /* Premium subscription contact enhancements */
-.subscription-ticker{background:linear-gradient(100deg,#f8e6ae,#e5b94f,#f8e6ae);color:#102747;overflow:hidden;border-top:1px solid #f7dfa0;border-bottom:1px solid #c99a32}
-.ticker-track{display:flex;width:max-content;animation:pointsTicker 34s linear infinite;gap:0;padding:12px 0;font-weight:900;font-size:14px;white-space:nowrap}
-.ticker-track span{padding:0 34px}
+.subscription-ticker{background:linear-gradient(100deg,#f8e6ae,#e5b94f,#f8e6ae);color:#102747;overflow:hidden;border-top:1px solid #f7dfa0;border-bottom:1px solid #c99a32;position:relative}
+.ticker-track{display:flex;direction:ltr;width:max-content;min-width:max-content;animation:pointsTicker 22s linear infinite!important;animation-play-state:running!important;gap:0;padding:12px 0;font-weight:900;font-size:14px;white-space:nowrap;will-change:transform}
+.ticker-track span{display:block;flex:0 0 auto;padding:0 34px}
 .ticker-track b{color:#704d0c}
-@keyframes pointsTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.subscription-ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes pointsTicker{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
 .contact-panel{margin-top:28px;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
 .contact-link{display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border:1px solid #ffffff45;border-radius:14px;background:#ffffff10;color:#fff;font-weight:800;transition:.22s}
 .contact-link:hover{transform:translateY(-3px);background:#ffffff1c;border-color:var(--gold2)}
 .contact-link .contact-icon{width:34px;height:34px;border-radius:10px;background:#f6d98a;color:#102747;display:grid;place-items:center;font-size:17px}
 .contact-caption{color:#c9d7e8;font-size:12px;margin-top:18px}
-@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.pillar,.btn,.nav-cta,.contact-link{transition:none}}
+@media(prefers-reduced-motion:reduce){.pillar,.btn,.nav-cta,.contact-link{transition:none}}
 
 </style>
 </head>
