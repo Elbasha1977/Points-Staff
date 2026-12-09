@@ -47,6 +47,17 @@
 @media(max-width:850px){.features-trigger{padding:9px 10px}.features-trigger .ft-label{display:none}}
 @media(max-width:600px){.features-dialog{max-height:90vh}.features-dialog-head{padding:17px}.features-dialog-head h2{font-size:20px}.features-dialog-body{padding:13px}.feature-groups{grid-template-columns:1fr}}
 
+
+/* Prominent animated platform identity */
+.platform-title{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:fit-content;max-width:100%;padding:13px 22px;margin:0 0 24px;border:1px solid rgba(246,217,138,.72);border-radius:18px;background:linear-gradient(110deg,rgba(229,185,79,.13),rgba(255,255,255,.13),rgba(229,185,79,.13));box-shadow:0 0 0 5px rgba(229,185,79,.07),0 12px 34px rgba(0,0,0,.16);color:#ffe6a1;font-size:clamp(19px,2.3vw,27px);font-weight:900;line-height:1.4;letter-spacing:.2px;animation:platformTitleFloat 3.4s ease-in-out infinite;position:relative;overflow:hidden}
+.platform-title:before{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.25) 48%,transparent 66%);animation:platformTitleShine 4.5s ease-in-out infinite;pointer-events:none}
+.platform-title-en{direction:ltr;font-size:clamp(10px,1.15vw,13px);font-weight:900;letter-spacing:1.4px;color:#fff;white-space:nowrap}
+.platform-title-star{color:#f6d98a;font-size:23px;text-shadow:0 0 13px #f6d98a99}
+@keyframes platformTitleFloat{0%,100%{transform:translateY(0);box-shadow:0 0 0 5px rgba(229,185,79,.07),0 12px 34px rgba(0,0,0,.16)}50%{transform:translateY(-4px);box-shadow:0 0 0 8px rgba(229,185,79,.1),0 16px 38px rgba(0,0,0,.2)}}
+@keyframes platformTitleShine{0%,30%{transform:translateX(-120%)}65%,100%{transform:translateX(120%)}}
+@media(max-width:600px){.platform-title{width:100%;gap:7px;padding:12px 9px;font-size:19px;margin-bottom:20px}.platform-title-en{font-size:9px;letter-spacing:.8px}.platform-title-star{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.platform-title,.platform-title:before{animation:none}}
+
 </style>
 </head>
 <body>
@@ -102,7 +113,7 @@
 <main id="home">
 <section class="hero"><div class="wrap hero-grid">
 <div>
-<span class="eyebrow">✦ منصة تعليمية متكاملة · An Integrated Education Platform</span>
+<div class="platform-title"><span class="platform-title-star">✦</span><span>منصة تعليمية متكاملة</span><span class="platform-title-en">AN INTEGRATED EDUCATION PLATFORM</span><span class="platform-title-star">✦</span></div>
 <h1>حوّل التعلّم إلى <span>إنجاز يستحق التقدير</span><span class="en-line">Turn Learning into Motivation, Achievement & Excellence</span></h1>
 <p>منصة POINTS تجمع بين التحفيز داخل الفصل، ومتابعة تعلّم الطالب في المنزل، وتحليل النتائج لصناعة خطوات تحسين واضحة. تجربة واحدة تربط المعلم والطالب وبيانات التعلّم.</p>
 <div class="hero-actions"><a class="btn btn-gold" href="https://points-staff.abuhazem.com/" target="_blank" rel="noopener">اكتشف منصة Points <span>↗</span></a><a class="btn btn-outline" href="#pillars">تعرّف على المميزات | Explore Features</a></div>
