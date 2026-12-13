@@ -15,6 +15,7 @@
     "بوينتس التعليمية":"Points Educational Platform",
     "نرتقي بالتعليم بالإبداع":"Advancing Education Through Creativity",
     "مدرسة أحمد بن راشد المريخي الابتدائية للبنين":"Ahmed Bin Rashid Al-Marrihi Primary School for Boys",
+    "تمت البرمجة والتطوير بواسطة عبدالباسط عطية – معلم اللغة الإنجليزية بمدرسة أحمد بن راشد المريخي الابتدائية للبنين":"Programmed and developed by Abdelbaset Atia – English Language Teacher at Ahmed Bin Rashid Al-Marrihi Primary School for Boys",
     "شعار بوينتس التعليمية":"Points Educational Platform Logo",
     "إدارة العام الدراسي الجديد":"Academic Year Management",
     "تحديث العام الدراسي":"Academic Year Update",
