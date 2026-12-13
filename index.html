@@ -490,6 +490,9 @@ body { background: linear-gradient(135deg, #dbeafe, #c7d2fe); padding: 20px; }
 .points-school-name{min-width:0;text-align:center;direction:rtl;padding:10px 14px;border:2px solid #c9a23a;border-radius:12px;background:linear-gradient(180deg,#fff9e8,#f8edca);color:#542d18;font-weight:900;line-height:1.55}
 .points-school-name strong{display:block;font-size:clamp(16px,2vw,23px)}
 .points-school-name small{display:block;margin-top:3px;font-size:clamp(10px,1.2vw,13px);color:#785b31;font-weight:800}
+.points-school-name small{display:none!important}
+.points-programmer-credit{margin:14px auto 0;padding:14px 18px;width:min(100%,1080px);border:2px solid #c9a23a;border-radius:16px;background:linear-gradient(135deg,#fff9e8,#f8edca);color:#542d18;font-size:clamp(13px,1.45vw,16px);font-weight:900;line-height:1.9;text-align:center;box-shadow:0 5px 16px rgba(15,23,42,.10)}
+@media(max-width:600px){.points-programmer-credit{padding:11px 10px;font-size:13px;line-height:1.8}}
 .points-license-strip{width:min(100%,1080px);margin:0 auto 16px;padding:7px 12px;display:flex;justify-content:center;align-items:center;gap:8px 18px;flex-wrap:wrap;border:1px solid #e8d8a8;border-radius:12px;background:#fffdf6;color:#6b4f22;font-size:12px;font-weight:800;text-align:center}
 .points-license-strip strong{color:#8a1538}
 .points-brand-author{width:min(100%,1080px);margin:-8px auto 14px;text-align:center;color:#735a32;font-size:11px;font-weight:700}
@@ -964,7 +967,7 @@ body{overscroll-behavior-y:auto}
       <span>رقم الترخيص <strong id="brandLicenseNumber">—</strong></span>
       <span>رقم الإصدار <strong id="brandAppVersion">—</strong></span>
     </div>
-    <div class="points-brand-author">تمت البرمجة والتطوير بواسطة عبدالباسط عطية</div>
+
 
     <div class="header">
         <div class="header-top">
@@ -1149,6 +1152,7 @@ body{overscroll-behavior-y:auto}
         <div class="copyright">
             <div class="copyright-text">- جميع الحقوق محفوظة -نسخة 2026-2027 | <span>❤️</span> مدرسة أحمد بن راشد المريخي الابتدائية للبنين</div>
         </div>
+        <div class="points-programmer-credit">تمت البرمجة والتطوير بواسطة عبدالباسط عطية – معلم اللغة الإنجليزية بمدرسة أحمد بن راشد المريخي الابتدائية للبنين</div>
     </div>
 </div><!-- ==================== نافذة التقييمات ==================== -->
 <div id="assessmentsModal" class="modal">
