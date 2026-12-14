@@ -996,6 +996,15 @@ body{overscroll-behavior-y:auto}
 .random-capsule-machine.mixing .random-capsule:nth-child(even){animation-delay:-.3s}
 @keyframes capsuleOrbit{to{transform:translate(30px,-42px) rotate(250deg) scale(1.1)}}
 @media(max-width:600px){.random-methods-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.random-method-card{padding:14px 8px}.random-3d-scene{height:205px}.random-slot-reel{width:28vw;max-width:100px}.random-slot-machine{gap:5px;padding:10px}}
+
+.random-wheel-name.winner-name{font-size:clamp(12px,2.5vw,17px)!important;color:#14532d!important;background:#fff;border:2px solid #f59e0b;border-radius:9px;padding:5px 7px;z-index:5;box-shadow:0 0 0 4px #fef3c7,0 5px 15px #92400e66;transform-origin:center}
+.random-playing-card{padding:8px;text-align:center;overflow:hidden;word-break:break-word}
+.random-playing-card .card-student-name{font-size:12px;line-height:1.25;font-weight:900;text-align:center;color:#fff;text-shadow:0 1px 3px #111;max-width:100%;max-height:100%;overflow-wrap:anywhere}
+.random-playing-card.selected-card{background:linear-gradient(145deg,#166534,#22c55e 60%,#facc15)!important;box-shadow:0 0 0 5px #facc15,0 16px 30px #16653477;z-index:6;transform:translateY(-22px) rotateY(0) scale(1.12)!important}
+.random-ball{display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box}
+.random-ball .ball-student-name{display:block;width:100%;font-size:8px;line-height:1.05;font-weight:900;text-align:center;color:#172554;text-shadow:0 1px 2px #fff,0 0 3px #fff;overflow-wrap:anywhere;max-height:100%;overflow:hidden}
+.random-ball.selected-ball{z-index:5!important;box-shadow:0 0 0 4px #facc15,0 0 24px 12px #f59e0b99!important;transform:scale(1.35)!important;animation:none!important}
+.random-ball.selected-ball .ball-student-name{font-size:9px;color:#052e16}
 </style>
 </head>
 <body>
@@ -5299,8 +5308,8 @@ function renderRandomGameStage(){
  }
  const scenes={
   box:'<div class="random-3d-scene"><div class="random-chest-light"></div><div class="random-chest"><div class="random-chest-base"></div><div class="random-chest-lid"></div><div class="random-chest-lock"></div></div></div>',
-  cards:'<div class="random-3d-scene"><div class="random-card-table"><div class="random-playing-card">★</div><div class="random-playing-card">؟</div><div class="random-playing-card">★</div></div></div>',
-  balls:'<div class="random-3d-scene"><div class="random-ball-chamber"><i class="random-ball"></i><i class="random-ball"></i><i class="random-ball"></i><i class="random-ball"></i><i class="random-ball"></i></div></div>',
+  cards:'<div class="random-3d-scene"><div class="random-card-table"><div class="random-playing-card"><span class="card-student-name">بطاقة 1</span></div><div class="random-playing-card"><span class="card-student-name">بطاقة 2</span></div><div class="random-playing-card"><span class="card-student-name">بطاقة 3</span></div></div></div>',
+  balls:'<div class="random-3d-scene"><div class="random-ball-chamber"><i class="random-ball"><span class="ball-student-name">؟</span></i><i class="random-ball"><span class="ball-student-name">؟</span></i><i class="random-ball"><span class="ball-student-name">؟</span></i><i class="random-ball"><span class="ball-student-name">؟</span></i><i class="random-ball"><span class="ball-student-name">؟</span></i></div></div>',
   slot:'<div class="random-3d-scene"><div class="random-slot-machine"><div class="random-slot-reel"><span>؟</span></div><div class="random-slot-reel"><span>؟</span></div><div class="random-slot-reel"><span>؟</span></div></div></div>',
   scanner:'<div class="random-3d-scene"><div class="random-scanner-belt"><div class="random-scanner-track">'+Array.from({length:7},(_,i)=>'<div class="random-scanner-chip">'+(i%2?'طالب مميز':'من المرشحين')+'</div>').join('')+'</div><div class="random-scanner-beam"></div></div></div>',
   capsule:'<div class="random-3d-scene"><div class="random-capsule-machine"><i class="random-capsule"></i><i class="random-capsule"></i><i class="random-capsule"></i><i class="random-capsule"></i><i class="random-capsule"></i></div></div>'
@@ -5324,17 +5333,30 @@ function drawRandomPickerStudent(){
  let rollIndex=0;
  const animateName=()=>{
   if(!display)return;
-  const name=randomPickerPool.length?randomPickerPool[rollIndex%randomPickerPool.length].name:winner.name;
+  const candidates=randomPickerPool.length?randomPickerPool:[winner];
+  const name=candidates[rollIndex%candidates.length].name;
   display.textContent='✨ '+name+' ✨';
-  document.querySelectorAll('.random-slot-reel span').forEach((el,i)=>{el.textContent=(randomPickerPool[(rollIndex+i*7)%Math.max(1,randomPickerPool.length)]||winner).name;});
-  document.querySelectorAll('.random-scanner-chip').forEach((el,i)=>{el.textContent=(randomPickerPool[(rollIndex+i*3)%Math.max(1,randomPickerPool.length)]||winner).name;});
+  document.querySelectorAll('.random-slot-reel span').forEach((el,i)=>{el.textContent=candidates[(rollIndex+i*7)%candidates.length].name;});
+  document.querySelectorAll('.random-scanner-chip').forEach((el,i)=>{el.textContent=candidates[(rollIndex+i*3)%candidates.length].name;});
+  document.querySelectorAll('.random-playing-card .card-student-name').forEach((el,i)=>{el.textContent=candidates[(rollIndex+i*3)%candidates.length].name;});
+  document.querySelectorAll('.random-ball .ball-student-name').forEach((el,i)=>{el.textContent=candidates[(rollIndex+i*2)%candidates.length].name;});
   rollIndex++;
  };
+ let randomPickerFinished=false;
  const finish=()=>{
+  if(randomPickerFinished)return;
+  randomPickerFinished=true;
   if(randomPickerAnimationTimer){clearInterval(randomPickerAnimationTimer);randomPickerAnimationTimer=null;}
   setRandomSceneMotion(false);
   display.textContent='🏆 '+winner.name+' 🏆';
   display.classList.add('is-winner');
+  document.querySelectorAll('.random-wheel-name').forEach(el=>{el.classList.toggle('winner-name',el.textContent===winner.name);});
+  const cards=document.querySelectorAll('.random-playing-card');
+  cards.forEach(el=>el.classList.remove('selected-card'));
+  if(cards.length){const name=cards[1]?.querySelector('.card-student-name')||cards[0].querySelector('.card-student-name');if(name)name.textContent=winner.name;(cards[1]||cards[0]).classList.add('selected-card');}
+  const balls=document.querySelectorAll('.random-ball');
+  balls.forEach(el=>el.classList.remove('selected-ball'));
+  if(balls.length){const name=balls[0].querySelector('.ball-student-name');if(name)name.textContent=winner.name;balls[0].classList.add('selected-ball');}
   randomPickerWinners.push(winner);
   document.getElementById('randomGameHistory').innerHTML=randomPickerWinners.map((x,i)=>'<span>'+(i+1)+'. '+escapeHtml(x.name)+'</span>').join('');
   playWinnerSound();
@@ -5350,7 +5372,12 @@ function drawRandomPickerStudent(){
   wheel.style.transitionDuration='6.5s';
   wheel.style.transform='rotate('+randomPickerWheelRotation+'deg)';
   const soundTimer=setInterval(()=>playRandomSound(),145);
-  wheel.addEventListener('transitionend',function once(){wheel.removeEventListener('transitionend',once);clearInterval(soundTimer);finish();},{once:true});
+  let wheelSoundStopped=false;
+  const stopWheelSound=()=>{if(!wheelSoundStopped){wheelSoundStopped=true;clearInterval(soundTimer);}};
+  const onWheelEnd=(event)=>{if(event.target!==wheel||event.propertyName!=='transform')return;wheel.removeEventListener('transitionend',onWheelEnd);stopWheelSound();finish();};
+  wheel.addEventListener('transitionend',onWheelEnd);
+  // Fallback: some mobile browsers do not dispatch transitionend reliably.
+  setTimeout(()=>{wheel.removeEventListener('transitionend',onWheelEnd);stopWheelSound();finish();},7200);
  }else{
   setRandomSceneMotion(true);
   animateName();
