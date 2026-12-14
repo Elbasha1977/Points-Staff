@@ -2911,6 +2911,45 @@ const reverseCounts = Object.values(translations).reduce((counts, en) => { count
     "الاتصال بالنظام غير جاهز؛ لم يتم عرض أرصدة غير مؤكدة.":"The connection is not ready. Unconfirmed balances have been hidden.",
     "تم مسح ذاكرة العرض فقط. بيانات النظام لم تُحذف.":"The display was refreshed only. Your saved data was not deleted."
   });
+  Object.assign(translations, {
+    "🎯 اختر طريقة الاختيار العشوائي":"🎯 Choose a Random Selection Method",
+    "اختر الطريقة التي تناسب نشاطك الصفي":"Choose the method that best suits your classroom activity",
+    "الطريقة الأصلية":"Classic Picker",
+    "الأسماء تتحرك يمينًا ويسارًا قبل الاختيار":"Names move from side to side before the selection",
+    "🎡 العجلة الدوارة":"🎡 Spinning Wheel",
+    "دوران طويل مع تباطؤ تدريجي":"Long spin with gradual deceleration",
+    "صندوق المفاجآت 3D":"3D Surprise Box",
+    "غطاء يفتح وإضاءة تخرج من الصندوق":"The lid opens and light shines out of the box",
+    "البطاقات المتحركة 3D":"3D Animated Cards",
+    "خلط وتقليب البطاقات قبل الكشف":"Cards are shuffled and flipped before the reveal",
+    "كرات الحظ 3D":"3D Lottery Balls",
+    "كرات تقفز وتتصادم داخل حجرة شفافة":"Balls bounce and collide inside a transparent chamber",
+    "ماكينة الحظ 3D":"3D Slot Machine",
+    "ثلاث بكرات أسماء تدور وتتوقف بالتتابع":"Three name reels spin and stop one after another",
+    "الماسح الضوئي":"Name Scanner",
+    "الأسماء تتحرك على سير ويمسحها شعاع ضوئي":"Names move along a conveyor belt and are scanned by a beam of light",
+    "آلة الكبسولات 3D":"3D Capsule Machine",
+    "كبسولات ملونة تدور ثم تخرج كبسولة الفائز":"Colorful capsules spin before the winning capsule is released",
+    "🎯 الاختيار العشوائي":"🎯 Random Student Picker",
+    "يمكنك اختيار طالب بعد الآخر، وسيظل الاختيار متاحًا حتى يتم اختيار جميع طلاب الفصل دون تكرار.":"You can select students one after another. Selection remains available until every student in the class has been selected, with no repeats.",
+    "استعد للاختيار!":"Get ready to pick a student!",
+    "استعد للمفاجأة!":"Get ready for a surprise!",
+    "استعد للمفاجأة":"Get ready for a surprise",
+    "أدر العجلة لاختيار طالب من":"Spin the wheel to select a student from",
+    "بطاقة 1":"Card 1",
+    "بطاقة 2":"Card 2",
+    "بطاقة 3":"Card 3",
+    "طالب مميز":"Featured student",
+    "من المرشحين":"Candidate",
+    "🎯 اختر طالبًا":"🎯 Pick a Student",
+    "🎯 ابدأ الاختيار":"🎯 Start Selection",
+    "⏳ جاري الاختيار...":"⏳ Selecting...",
+    "👤 اختر طالبًا آخر":"👤 Pick Another Student",
+    "اكتمل اختيار جميع الطلاب":"All Students Have Been Selected",
+    "تم اختيار جميع الطلاب في هذه الجولة":"All students have been selected in this round",
+    "إغلاق":"Close"
+  });
+
   const dynamicTranslationEntries = Object.entries(translations)
     .filter(([key]) => (key.trim().length > 1 && (key.length >= 8 || key.endsWith(" ") || /[:：؟!?]$/.test(key) || key.startsWith("🔻") || key.startsWith("🗑️") || key.startsWith(" ") || key.startsWith("خصم ") || ["تسجيل الدخول إلى النظام","تسجيل موظف جديد","نسيت كلمة المرور؟","نسيت كلمة المرور","اسم المشترك (المعلم)","كود الاشتراك","التحقق من كود الاشتراك وجلب المدرسة والشُعب","إرسال طلب التسجيل","أدخل كود الاشتراك أولاً.","جارٍ التحقق من الكود...","الفصول المطلوبة","ثنائيات","مجموعات","بسيطة","متوسطة","شديدة","درجة","مثال:","درجات","الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","الخميس","الأربعاء","الثلاثاء","الاثنين","الأحد","السبت","الجمعة","يناير","فبراير","مارس","أبريل","ابريل","مايو","يونيو","يوليو","أغسطس","اغسطس","سبتمبر","أكتوبر","اكتوبر","نوفمبر","ديسمبر","ص","م"].includes(key))) && /[\u0600-\u06FF]/.test(key))
     .sort((a, b) => b[0].length - a[0].length);
