@@ -936,6 +936,25 @@ body{overscroll-behavior-y:auto}
   }
 }
 </style>
+
+<style id="random-picker-modes-style">
+.random-methods-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin:22px 0}
+.random-method-card{border:1px solid #dbeafe;border-radius:18px;background:linear-gradient(145deg,#fff,#f0f7ff);padding:18px 12px;cursor:pointer;text-align:center;color:#17345f;box-shadow:0 5px 16px #0f172a12;transition:.2s}
+.random-method-card:hover{transform:translateY(-4px);box-shadow:0 10px 22px #0f172a20}
+.random-method-card .method-icon{font-size:38px;display:block;margin-bottom:9px}.random-method-card strong{display:block;font-size:16px}.random-method-card small{display:block;color:#64748b;margin-top:6px;line-height:1.5}
+.random-method-stage{min-height:245px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:15px}
+.random-method-display{font-size:clamp(23px,5vw,36px);font-weight:900;color:#17345f;text-align:center;padding:22px;min-width:210px;border-radius:20px;background:linear-gradient(135deg,#eff6ff,#fef3c7);box-shadow:0 8px 24px #0f172a18}
+.random-method-wheel-wrap{position:relative;width:min(78vw,310px);height:min(78vw,310px);margin:8px auto}
+.random-method-wheel{width:100%;height:100%;border-radius:50%;border:9px solid #fbbf24;background:conic-gradient(#fca5a5 0 60deg,#fde68a 60deg 120deg,#86efac 120deg 180deg,#93c5fd 180deg 240deg,#c4b5fd 240deg 300deg,#f9a8d4 300deg 360deg);box-shadow:0 8px 22px #0f172a30;transition:transform 4s cubic-bezier(.12,.72,.12,1);position:relative;overflow:hidden}
+.random-method-wheel:after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#fff;border:6px solid #f59e0b;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+.random-method-pointer{position:absolute;z-index:4;top:-4px;left:50%;transform:translateX(-50%);font-size:35px;color:#dc2626}
+.random-method-history{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0}.random-method-history span{background:#ecfdf5;color:#166534;border-radius:20px;padding:6px 11px;font-size:13px}
+.random-method-action{border:0;border-radius:25px;padding:12px 25px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;cursor:pointer;font-size:16px}
+.random-method-action:disabled{opacity:.55;cursor:not-allowed}
+.random-reveal-box{font-size:72px;animation:randomReveal .8s ease-in-out infinite alternate}.random-reveal-card{padding:26px 42px;border-radius:16px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;font-size:25px;box-shadow:0 10px 25px #1e3a8a44}
+@keyframes randomReveal{from{transform:rotate(-8deg) scale(.92)}to{transform:rotate(8deg) scale(1.08)}}
+@media(max-width:600px){.random-methods-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.random-method-card{padding:14px 8px}}
+</style>
 </head>
 <body>
 <div class="container">
@@ -1604,6 +1623,15 @@ body{overscroll-behavior-y:auto}
 
 <div id="sendMessageModal" class="modal"><div class="modal-content message-modal-content" style="position: relative;"><button class="modal-close-x" onclick="closeSendMessageModal(); event.stopPropagation();">✕</button><h2 id="sendMessageTitle">📱 رسالة واتساب</h2><div class="message-student-name" id="messageStudentName"></div><div class="select-group"><label>📌 السبب:</label><select id="messageReasonSelect"><option value="">-- اختر --</option></select></div><div class="textarea-group"><label>✏️ النص:</label><textarea id="messageText" rows="8" class="message-textarea"></textarea></div><div class="contact-info" id="contactInfoDisplay"></div><div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;"><button class="send-btn" id="sendWhatsAppBtn">💬 واتساب</button><button class="send-btn email-send-btn" id="sendEmailBtn">📧 بريد</button><button class="send-btn" id="sendQEducationBtn" style="background:#0f766e;">✉️ رسالة جديدة</button><button class="close-modal cancel-btn" id="cancelSendMessageBtn">إلغاء</button></div></div></div>
 
+<div id="randomPickerMethodsModal" class="modal"><div class="modal-content" style="max-width:850px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerMethods();event.stopPropagation();">✕</button><h2 style="text-align:center;color:#17345f;">🎯 اختر طريقة الاختيار العشوائي</h2><p style="text-align:center;color:#64748b;">اختر الطريقة التي تناسب نشاطك الصفي</p><div class="random-methods-grid">
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('classic')"><span class="method-icon">🎲</span><strong>الاختيار الحالي</strong><small>عرض الأسماء المتحركة ثم اختيار طالب</small></button>
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('wheel')"><span class="method-icon">🎡</span><strong>العجلة الدوارة</strong><small>أدر العجلة لتحديد الطالب</small></button>
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('box')"><span class="method-icon">🎁</span><strong>بيت المفاجآت</strong><small>ادخل بيت المفاجآت واكتشف الاسم</small></button>
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('cards')"><span class="method-icon">🃏</span><strong>البطاقات المخفية</strong><small>اسحب بطاقة لكشف الاسم</small></button>
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('balls')"><span class="method-icon">🔮</span><strong>كرات الحظ</strong><small>اسحب كرة عشوائية</small></button>
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('slot')"><span class="method-icon">🎰</span><strong>ماكينة الحظ</strong><small>شغّل الخانات لاختيار الاسم</small></button>
+</div><div style="display:flex;justify-content:center;"><button class="close-modal cancel-btn" onclick="closeRandomPickerMethods()">إغلاق</button></div></div></div>
+<div id="randomPickerGameModal" class="modal"><div class="modal-content" style="max-width:620px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerGame();event.stopPropagation();">✕</button><h2 id="randomGameTitle" style="text-align:center;color:#17345f;">🎯 الاختيار العشوائي</h2><div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;"><label for="randomPickCount">عدد الطلاب:</label><select id="randomPickCount" style="padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div id="randomGameStage" class="random-method-stage"><div class="random-method-display">استعد للاختيار!</div></div><div id="randomGameHistory" class="random-method-history"></div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;"><button id="randomGameDrawBtn" class="random-method-action" onclick="drawRandomPickerStudent()">🎯 اختر طالبًا</button><button class="close-modal cancel-btn" onclick="closeRandomPickerGame()">إغلاق</button></div></div></div>
 <div id="randomPickerModal" class="modal"><div class="modal-content random-picker" style="position: relative;"><button class="modal-close-x" onclick="closeRandomPickerModal(); event.stopPropagation();">✕</button><h2>🎲 اختيار طالب عشوائي</h2><div class="names-rolling" id="rollingNames">🎲 اضغط زر البدء</div><div class="random-result" id="randomResult" style="display: none;"></div><div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;"><button class="random-button" id="startRandomBtn">🎯 ابدأ</button><button class="close-modal cancel-btn" id="closeRandomModalBtn">إلغاء</button></div></div></div>
 
 <div id="embedModal" class="modal"><div class="modal-content embed-modal" style="position: relative;"><button class="modal-close-x" onclick="closeEmbedModal(); event.stopPropagation();">✕</button><h2>🌐 رابط التضمين</h2><div class="textarea-group"><label>🔗 الرابط:</label><div class="url-display" id="directUrlDisplay"></div><button class="copy-btn" id="copyUrlBtn">📋 نسخ</button></div><div class="textarea-group"><label>📝 كود HTML:</label><div class="embed-code" id="embedCodeDisplay"></div><button class="copy-btn" id="copyEmbedBtn">📋 نسخ</button></div><div style="display: flex; justify-content: center; margin-top: 20px;"><button class="close-modal cancel-btn" id="closeEmbedModalBtn">إغلاق</button></div></div></div>
@@ -5191,6 +5219,74 @@ function sendEmail() {
     alert('✅ تم فتح البريد وتسجيل الرسالة في السجل');
 }
 
+
+/* Random picker method chooser and game */
+let randomPickerMode='classic', randomPickerPool=[], randomPickerWinners=[], randomPickerBusy=false, randomPickerWheelRotation=0;
+function openRandomPickerMethods(){
+ const students=getCurrentStudents();
+ if(!students||!students.length){alert('⚠️ لا يوجد طلاب في الفصل المحدد');return;}
+ document.getElementById('randomPickerMethodsModal').style.display='flex';
+}
+function closeRandomPickerMethods(){document.getElementById('randomPickerMethodsModal').style.display='none';}
+function launchRandomPickerMethod(mode){
+ closeRandomPickerMethods();
+ if(mode==='classic'){showRandomPickerModal();return;}
+ const students=getCurrentStudents();
+ if(!students||!students.length){alert('⚠️ لا يوجد طلاب');return;}
+ randomPickerMode=mode;randomPickerPool=students.slice();randomPickerWinners=[];randomPickerBusy=false;randomPickerWheelRotation=0;
+ const titles={wheel:'🎡 العجلة الدوارة',box:'🎁 بيت المفاجآت',cards:'🃏 البطاقات المخفية',balls:'🔮 كرات الحظ',slot:'🎰 ماكينة الحظ'};
+ document.getElementById('randomGameTitle').textContent=titles[mode]||'🎯 الاختيار العشوائي';
+ document.getElementById('randomPickCount').value='1';
+ document.getElementById('randomGameHistory').innerHTML='';
+ document.getElementById('randomGameDrawBtn').disabled=false;
+ document.getElementById('randomGameDrawBtn').textContent='🎯 اختر طالبًا';
+ renderRandomGameStage();
+ document.getElementById('randomPickerGameModal').style.display='flex';
+}
+function renderRandomGameStage(){
+ const stage=document.getElementById('randomGameStage');
+ if(randomPickerMode==='wheel'){
+  const colors=['#fca5a5','#fde68a','#86efac','#93c5fd','#c4b5fd','#f9a8d4'];
+  const slices=randomPickerPool.slice(0,Math.min(12,randomPickerPool.length));
+  const parts=slices.map((x,i)=>colors[i%colors.length]+' '+(i*100/slices.length)+'% '+((i+1)*100/slices.length)+'%').join(',');
+  stage.innerHTML='<div class="random-method-wheel-wrap"><div class="random-method-pointer">▼</div><div id="randomGameWheel" class="random-method-wheel" style="background:conic-gradient('+parts+');"></div></div><div class="random-method-display" id="randomGameDisplay">أدر العجلة!</div>';
+ }else{
+  const config={box:['🎁','اضغط لفتح الصندوق'],cards:['🂠','اختر بطاقة مخفية'],balls:['🔮','اسحب كرة الحظ'],slot:['🎰','شغّل ماكينة الحظ']};
+  const c=config[randomPickerMode]||['🎲','ابدأ الاختيار'];
+  stage.innerHTML='<div class="random-reveal-box">'+c[0]+'</div><div class="random-method-display" id="randomGameDisplay">'+c[1]+'</div>';
+ }
+}
+function drawRandomPickerStudent(){
+ if(randomPickerBusy)return;
+ const count=Math.max(1,Math.min(5,Number(document.getElementById('randomPickCount').value)||1));
+ if(!randomPickerPool.length){document.getElementById('randomGameDisplay').textContent='تم اختيار جميع الطلاب في هذه الجولة';document.getElementById('randomGameDrawBtn').disabled=true;return;}
+ randomPickerBusy=true;const btn=document.getElementById('randomGameDrawBtn');btn.disabled=true;btn.textContent='⏳ جاري الاختيار...';
+ const winner=randomPickerPool.splice(Math.floor(Math.random()*randomPickerPool.length),1)[0];
+ const display=document.getElementById('randomGameDisplay');
+ const finish=()=>{
+  display.textContent='🏆 '+winner.name+' 🏆';
+  display.style.background='linear-gradient(135deg,#dcfce7,#fef3c7)';
+  display.style.color='#166534';
+  randomPickerWinners.push(winner);
+  document.getElementById('randomGameHistory').innerHTML=randomPickerWinners.map((x,i)=>'<span>'+(i+1)+'. '+escapeHtml(x.name)+'</span>').join('');
+  randomPickerBusy=false;
+  if(randomPickerWinners.length>=count||!randomPickerPool.length){btn.disabled=true;btn.textContent='اكتمل الاختيار';}
+  else{btn.disabled=false;btn.textContent='👤 اختر الطالب التالي';}
+ };
+ if(randomPickerMode==='wheel'){
+  const wheel=document.getElementById('randomGameWheel');
+  const spins=1440+Math.floor(Math.random()*720);
+  randomPickerWheelRotation+=spins;
+  wheel.style.transform='rotate('+randomPickerWheelRotation+'deg)';
+  wheel.addEventListener('transitionend',function once(){wheel.removeEventListener('transitionend',once);finish();},{once:true});
+ }else{
+  const icons={box:'🎁',cards:'🃏',balls:'🔮',slot:'🎰'};
+  display.textContent=icons[randomPickerMode]+' ...';
+  setTimeout(()=>{display.textContent='✨ كشف الاسم ✨';setTimeout(finish,450);},850);
+ }
+}
+function closeRandomPickerGame(){document.getElementById('randomPickerGameModal').style.display='none';randomPickerBusy=false;}
+
 // ==================== اختيار عشوائي (بعد إصلاح الصوت) ====================
 let isRolling = false;
 
@@ -6983,7 +7079,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('addClassDropdown').onclick = function() { showAddClassModal(); };
     document.getElementById('addStudentDropdown').onclick = async function() { var n = prompt('📝 اسم الطالب'); if(!n || !n.trim()) return; try { await mutateStudentRosterOnServer('add', n.trim()); var students = getCurrentStudents(); if(!students.some(s => String(s.name).trim().toLowerCase() === n.trim().toLowerCase())) students.push({name:n.trim(), points:0}); renderStudents(); alert('✅ تمت إضافة الطالب'); } catch(e) { alert('❌ لم تتم الإضافة: ' + pointsFriendlyError(e)); } };
     document.getElementById('deleteStudentDropdown').onclick = function() { showDeleteStudentModal(); };
-    document.getElementById('randomPickerDropdown').onclick = function() { showRandomPickerModal(); };
+    document.getElementById('randomPickerDropdown').onclick = function() { openRandomPickerMethods(); };
     document.getElementById('studentsLevelsDropdown').onclick = function() { showLevelsModal(); };
     document.getElementById('diagnosticTestDropdown').onclick = function() { showDiagnosticTestModal(); };
     document.getElementById('examClassificationDropdown').onclick = function() { showExamClassificationModal(); };
