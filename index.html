@@ -1626,7 +1626,7 @@ body{overscroll-behavior-y:auto}
 <div id="randomPickerMethodsModal" class="modal"><div class="modal-content" style="max-width:850px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerMethods();event.stopPropagation();">✕</button><h2 style="text-align:center;color:#17345f;">🎯 اختر طريقة الاختيار العشوائي</h2><p style="text-align:center;color:#64748b;">اختر الطريقة التي تناسب نشاطك الصفي</p><div class="random-methods-grid">
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('classic')"><span class="method-icon">🎲</span><strong>الاختيار الحالي</strong><small>عرض الأسماء المتحركة ثم اختيار طالب</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('wheel')"><span class="method-icon">🎡</span><strong>العجلة الدوارة</strong><small>أدر العجلة لتحديد الطالب</small></button>
-<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('box')"><span class="method-icon">🎁</span><strong>صندوق المفاجآت</strong><small>افتح الصندوق واكتشف الاسم</small></button>
+<button class="random-method-card" type="button" onclick="launchRandomPickerMethod('box')"><span class="method-icon">🎁</span><strong>بيت المفاجآت</strong><small>ادخل بيت المفاجآت واكتشف الاسم</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('cards')"><span class="method-icon">🃏</span><strong>البطاقات المخفية</strong><small>اسحب بطاقة لكشف الاسم</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('balls')"><span class="method-icon">🔮</span><strong>كرات الحظ</strong><small>اسحب كرة عشوائية</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('slot')"><span class="method-icon">🎰</span><strong>ماكينة الحظ</strong><small>شغّل الخانات لاختيار الاسم</small></button>
@@ -5234,7 +5234,7 @@ function launchRandomPickerMethod(mode){
  const students=getCurrentStudents();
  if(!students||!students.length){alert('⚠️ لا يوجد طلاب');return;}
  randomPickerMode=mode;randomPickerPool=students.slice();randomPickerWinners=[];randomPickerBusy=false;randomPickerWheelRotation=0;
- const titles={wheel:'🎡 العجلة الدوارة',box:'🎁 صندوق المفاجآت',cards:'🃏 البطاقات المخفية',balls:'🔮 كرات الحظ',slot:'🎰 ماكينة الحظ'};
+ const titles={wheel:'🎡 العجلة الدوارة',box:'🎁 بيت المفاجآت',cards:'🃏 البطاقات المخفية',balls:'🔮 كرات الحظ',slot:'🎰 ماكينة الحظ'};
  document.getElementById('randomGameTitle').textContent=titles[mode]||'🎯 الاختيار العشوائي';
  document.getElementById('randomPickCount').value='1';
  document.getElementById('randomGameHistory').innerHTML='';
