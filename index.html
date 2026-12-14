@@ -5275,6 +5275,7 @@ function sendEmail() {
 
 /* Random picker method chooser and animated 3D games */
 let randomPickerMode='classic', randomPickerPool=[], randomPickerWheelStudents=[], randomPickerWinners=[], randomPickerBusy=false, randomPickerWheelRotation=0, randomPickerAnimationTimer=null;
+function randomPickerLocalized(ar,en){return window.PointsStaffI18n&&window.PointsStaffI18n.getLanguage&&window.PointsStaffI18n.getLanguage()==='en'?en:ar;}
 function openRandomPickerMethods(){
  const students=getCurrentStudents();
  if(!students||!students.length){alert('⚠️ لا يوجد طلاب في الفصل المحدد');return;}
@@ -5303,7 +5304,7 @@ function renderRandomGameStage(){
   const wheelDiameter=Math.min(window.innerWidth*.86,430),labelRadius=Math.max(105,Math.min(190,wheelDiameter/2-38));
   const parts=wheelStudents.map((x,i)=>colors[i%colors.length]+' '+(i*step)+'deg '+((i+1)*step)+'deg').join(',');
   const labels=wheelStudents.map((x,i)=>{const angle=(i+.5)*step;return '<span class="random-wheel-name" style="transform:rotate('+angle+'deg) translateY(-'+labelRadius+'px) rotate(90deg)">'+escapeHtml(x.name)+'</span>';}).join('');
-  stage.innerHTML='<div class="random-method-wheel-wrap"><div class="random-method-pointer">▼</div><div id="randomGameWheel" class="random-method-wheel" style="background:conic-gradient('+parts+');">'+labels+'</div></div><div class="random-method-display" id="randomGameDisplay">أدر العجلة لاختيار طالب من '+total+' طالبًا</div>';
+  stage.innerHTML='<div class="random-method-wheel-wrap"><div class="random-method-pointer">▼</div><div id="randomGameWheel" class="random-method-wheel" style="background:conic-gradient('+parts+');">'+labels+'</div></div><div class="random-method-display" id="randomGameDisplay">'+(randomPickerLocalized('أدر العجلة لاختيار طالب من '+total+' طالبًا','Spin the wheel to select 1 student from '+total+' students'))+'</div>';
   return;
  }
  const scenes={
@@ -5314,7 +5315,7 @@ function renderRandomGameStage(){
   scanner:'<div class="random-3d-scene"><div class="random-scanner-belt"><div class="random-scanner-track">'+Array.from({length:7},(_,i)=>'<div class="random-scanner-chip">'+(i%2?'طالب مميز':'من المرشحين')+'</div>').join('')+'</div><div class="random-scanner-beam"></div></div></div>',
   capsule:'<div class="random-3d-scene"><div class="random-capsule-machine"><i class="random-capsule"></i><i class="random-capsule"></i><i class="random-capsule"></i><i class="random-capsule"></i><i class="random-capsule"></i></div></div>'
  };
- stage.innerHTML=(scenes[randomPickerMode]||scenes.box)+'<div class="random-method-display" id="randomGameDisplay">استعد للمفاجأة!</div>';
+ stage.innerHTML=(scenes[randomPickerMode]||scenes.box)+'<div class="random-method-display" id="randomGameDisplay">'+randomPickerLocalized('استعد للمفاجأة!','Get ready for a surprise!')+'</div>';
 }
 function setRandomSceneMotion(active){
  const selectors={box:'.random-chest',cards:'.random-card-table',balls:'.random-ball-chamber',slot:'.random-slot-machine',scanner:'.random-scanner-belt',capsule:'.random-capsule-machine'};
@@ -5327,9 +5328,9 @@ function setRandomSceneMotion(active){
 }
 function drawRandomPickerStudent(){
  if(randomPickerBusy)return;
- if(!randomPickerPool.length){const d=document.getElementById('randomGameDisplay');if(d)d.textContent='تم اختيار جميع الطلاب في هذه الجولة';document.getElementById('randomGameDrawBtn').disabled=true;return;}
+ if(!randomPickerPool.length){const d=document.getElementById('randomGameDisplay');if(d)d.textContent=randomPickerLocalized('تم اختيار جميع الطلاب في هذه الجولة','All students have been selected in this round');document.getElementById('randomGameDrawBtn').disabled=true;return;}
  randomPickerBusy=true;initAudioContext();
- const btn=document.getElementById('randomGameDrawBtn');btn.disabled=true;btn.textContent='⏳ جاري الاختيار...';
+ const btn=document.getElementById('randomGameDrawBtn');btn.disabled=true;btn.textContent=randomPickerLocalized('⏳ جاري الاختيار...','⏳ Selecting...');
  const winnerIndex=Math.floor(Math.random()*randomPickerPool.length),winner=randomPickerPool[winnerIndex];
  const wheelIndex=randomPickerWheelStudents.findIndex(x=>x===winner);
  randomPickerPool.splice(winnerIndex,1);
@@ -5365,8 +5366,8 @@ function drawRandomPickerStudent(){
   document.getElementById('randomGameHistory').innerHTML=randomPickerWinners.map((x,i)=>'<span>'+(i+1)+'. '+escapeHtml(x.name)+'</span>').join('');
   playWinnerSound();
   randomPickerBusy=false;
-  if(!randomPickerPool.length){btn.disabled=true;btn.textContent='اكتمل اختيار جميع الطلاب';display.textContent='🎉 '+winner.name+' — اكتمل اختيار الفصل';}
-  else{btn.disabled=false;btn.textContent='👤 اختر طالبًا آخر';}
+  if(!randomPickerPool.length){btn.disabled=true;btn.textContent=randomPickerLocalized('اكتمل اختيار جميع الطلاب','All Students Have Been Selected');display.textContent=randomPickerLocalized('🎉 '+winner.name+' — اكتمل اختيار الفصل','🎉 '+winner.name+' — Class selection complete');}
+  else{btn.disabled=false;btn.textContent=randomPickerLocalized('👤 اختر طالبًا آخر','👤 Pick Another Student');}
  };
  if(randomPickerMode==='wheel'){
   const wheel=document.getElementById('randomGameWheel');
