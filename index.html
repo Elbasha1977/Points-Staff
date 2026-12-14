@@ -1634,7 +1634,7 @@ body{overscroll-behavior-y:auto}
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('balls')"><span class="method-icon">🔮</span><strong>كرات الحظ</strong><small>اسحب كرة عشوائية</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('slot')"><span class="method-icon">🎰</span><strong>ماكينة الحظ</strong><small>شغّل الخانات لاختيار الاسم</small></button>
 </div><div style="display:flex;justify-content:center;"><button class="close-modal cancel-btn" onclick="closeRandomPickerMethods()">إغلاق</button></div></div></div>
-<div id="randomPickerGameModal" class="modal"><div class="modal-content" style="max-width:620px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerGame();event.stopPropagation();">✕</button><h2 id="randomGameTitle" style="text-align:center;color:#17345f;">🎯 الاختيار العشوائي</h2><div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;"><label for="randomPickCount">عدد الطلاب:</label><select id="randomPickCount" style="padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div id="randomGameStage" class="random-method-stage"><div class="random-method-display">استعد للاختيار!</div></div><div id="randomGameHistory" class="random-method-history"></div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;"><button id="randomGameDrawBtn" class="random-method-action" onclick="drawRandomPickerStudent()">🎯 اختر طالبًا</button><button class="close-modal cancel-btn" onclick="closeRandomPickerGame()">إغلاق</button></div></div></div>
+<div id="randomPickerGameModal" class="modal"><div class="modal-content" style="max-width:620px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerGame();event.stopPropagation();">✕</button><h2 id="randomGameTitle" style="text-align:center;color:#17345f;">🎯 الاختيار العشوائي</h2><p style="text-align:center;color:#64748b;margin:10px 0;">يمكنك اختيار طالب بعد الآخر، وسيظل الاختيار متاحًا حتى يتم اختيار جميع طلاب الفصل دون تكرار.</p><div id="randomGameStage" class="random-method-stage"><div class="random-method-display">استعد للاختيار!</div></div><div id="randomGameHistory" class="random-method-history"></div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;"><button id="randomGameDrawBtn" class="random-method-action" onclick="drawRandomPickerStudent()">🎯 اختر طالبًا</button><button class="close-modal cancel-btn" onclick="closeRandomPickerGame()">إغلاق</button></div></div></div>
 <div id="randomPickerModal" class="modal"><div class="modal-content random-picker" style="position: relative;"><button class="modal-close-x" onclick="closeRandomPickerModal(); event.stopPropagation();">✕</button><h2>🎲 اختيار طالب عشوائي</h2><div class="names-rolling" id="rollingNames">🎲 اضغط زر البدء</div><div class="random-result" id="randomResult" style="display: none;"></div><div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;"><button class="random-button" id="startRandomBtn">🎯 ابدأ</button><button class="close-modal cancel-btn" id="closeRandomModalBtn">إلغاء</button></div></div></div>
 
 <div id="embedModal" class="modal"><div class="modal-content embed-modal" style="position: relative;"><button class="modal-close-x" onclick="closeEmbedModal(); event.stopPropagation();">✕</button><h2>🌐 رابط التضمين</h2><div class="textarea-group"><label>🔗 الرابط:</label><div class="url-display" id="directUrlDisplay"></div><button class="copy-btn" id="copyUrlBtn">📋 نسخ</button></div><div class="textarea-group"><label>📝 كود HTML:</label><div class="embed-code" id="embedCodeDisplay"></div><button class="copy-btn" id="copyEmbedBtn">📋 نسخ</button></div><div style="display: flex; justify-content: center; margin-top: 20px;"><button class="close-modal cancel-btn" id="closeEmbedModalBtn">إغلاق</button></div></div></div>
@@ -5239,7 +5239,7 @@ function launchRandomPickerMethod(mode){
  randomPickerMode=mode;randomPickerPool=students.slice();randomPickerWheelStudents=students.slice();randomPickerWinners=[];randomPickerBusy=false;randomPickerWheelRotation=0;
  const titles={wheel:'🎡 العجلة الدوارة',box:'🎁 بيت المفاجآت',cards:'🃏 البطاقات المخفية',balls:'🔮 كرات الحظ',slot:'🎰 ماكينة الحظ'};
  document.getElementById('randomGameTitle').textContent=titles[mode]||'🎯 الاختيار العشوائي';
- document.getElementById('randomPickCount').value='1';
+ 
  document.getElementById('randomGameHistory').innerHTML='';
  document.getElementById('randomGameDrawBtn').disabled=false;
  document.getElementById('randomGameDrawBtn').textContent='🎯 اختر طالبًا';
@@ -5267,7 +5267,6 @@ function renderRandomGameStage(){
 }
 function drawRandomPickerStudent(){
  if(randomPickerBusy)return;
- const count=Math.max(1,Math.min(5,Number(document.getElementById('randomPickCount').value)||1));
  if(!randomPickerPool.length){document.getElementById('randomGameDisplay').textContent='تم اختيار جميع الطلاب في هذه الجولة';document.getElementById('randomGameDrawBtn').disabled=true;return;}
  randomPickerBusy=true;initAudioContext();
  const btn=document.getElementById('randomGameDrawBtn');btn.disabled=true;btn.textContent='⏳ جاري الاختيار...';
@@ -5286,8 +5285,8 @@ function drawRandomPickerStudent(){
   document.getElementById('randomGameHistory').innerHTML=randomPickerWinners.map((x,i)=>'<span>'+(i+1)+'. '+escapeHtml(x.name)+'</span>').join('');
   playWinnerSound();
   randomPickerBusy=false;
-  if(randomPickerWinners.length>=count||!randomPickerPool.length){btn.disabled=true;btn.textContent='اكتمل الاختيار';}
-  else{btn.disabled=false;btn.textContent='👤 اختر الطالب التالي';}
+  if(!randomPickerPool.length){btn.disabled=true;btn.textContent='اكتمل اختيار جميع الطلاب';display.textContent='🎉 تم اختيار جميع طلاب الفصل';}
+  else{btn.disabled=false;btn.textContent='👤 اختر طالبًا آخر';}
  };
  if(randomPickerMode==='wheel'){
   const wheel=document.getElementById('randomGameWheel');
