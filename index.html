@@ -5318,7 +5318,11 @@ function renderRandomGameStage(){
 }
 function setRandomSceneMotion(active){
  const selectors={box:'.random-chest',cards:'.random-card-table',balls:'.random-ball-chamber',slot:'.random-slot-machine',scanner:'.random-scanner-belt',capsule:'.random-capsule-machine'};
- const el=document.querySelector(selectors[randomPickerMode]||'');
+ const selector=selectors[randomPickerMode];
+ // The wheel has no 3D scene-motion element; avoid querySelector(''), which throws
+ // a SyntaxError on mobile browsers and prevents the winner reveal from finishing.
+ if(!selector)return;
+ const el=document.querySelector(selector);
  if(el)el.classList.toggle(({box:'opening',cards:'shuffling',balls:'mixing',slot:'spinning',scanner:'scanning',capsule:'mixing'})[randomPickerMode],active);
 }
 function drawRandomPickerStudent(){
