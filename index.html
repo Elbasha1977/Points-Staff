@@ -938,6 +938,9 @@ body{overscroll-behavior-y:auto}
 </style>
 
 <style id="random-picker-modes-style">
+#randomPickerMethodsModal{z-index:20000!important}
+#randomPickerMethodsModal .random-methods-panel{position:relative;left:-min(7vw,80px);max-height:88vh;overflow-y:auto}
+@media(max-width:600px){#randomPickerMethodsModal .random-methods-panel{left:0;width:94%;padding:18px 12px}}
 .random-methods-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin:22px 0}
 .random-method-card{border:1px solid #dbeafe;border-radius:18px;background:linear-gradient(145deg,#fff,#f0f7ff);padding:18px 12px;cursor:pointer;text-align:center;color:#17345f;box-shadow:0 5px 16px #0f172a12;transition:.2s}
 .random-method-card:hover{transform:translateY(-4px);box-shadow:0 10px 22px #0f172a20}
@@ -945,7 +948,7 @@ body{overscroll-behavior-y:auto}
 .random-method-stage{min-height:245px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:15px}
 .random-method-display{font-size:clamp(23px,5vw,36px);font-weight:900;color:#17345f;text-align:center;padding:22px;min-width:210px;border-radius:20px;background:linear-gradient(135deg,#eff6ff,#fef3c7);box-shadow:0 8px 24px #0f172a18}
 .random-method-wheel-wrap{position:relative;width:min(78vw,310px);height:min(78vw,310px);margin:8px auto}
-.random-method-wheel{width:100%;height:100%;border-radius:50%;border:9px solid #fbbf24;background:conic-gradient(#fca5a5 0 60deg,#fde68a 60deg 120deg,#86efac 120deg 180deg,#93c5fd 180deg 240deg,#c4b5fd 240deg 300deg,#f9a8d4 300deg 360deg);box-shadow:0 8px 22px #0f172a30;transition:transform 4s cubic-bezier(.12,.72,.12,1);position:relative;overflow:hidden}
+.random-method-wheel{width:100%;height:100%;border-radius:50%;border:9px solid #fbbf24;background:conic-gradient(#fca5a5 0 60deg,#fde68a 60deg 120deg,#86efac 120deg 180deg,#93c5fd 180deg 240deg,#c4b5fd 240deg 300deg,#f9a8d4 300deg 360deg);box-shadow:0 8px 22px #0f172a30;transition:transform 4s cubic-bezier(.12,.72,.12,1);position:relative;overflow:hidden}.random-wheel-name{position:absolute;left:50%;top:50%;width:86px;margin-left:-43px;margin-top:-7px;text-align:center;font-size:clamp(7px,1.8vw,11px);font-weight:900;line-height:1.15;color:#172554;text-shadow:0 1px 2px #fff,1px 0 2px #fff;white-space:nowrap;overflow:visible;pointer-events:none}
 .random-method-wheel:after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#fff;border:6px solid #f59e0b;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
 .random-method-pointer{position:absolute;z-index:4;top:-4px;left:50%;transform:translateX(-50%);font-size:35px;color:#dc2626}
 .random-method-history{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0}.random-method-history span{background:#ecfdf5;color:#166534;border-radius:20px;padding:6px 11px;font-size:13px}
@@ -1623,7 +1626,7 @@ body{overscroll-behavior-y:auto}
 
 <div id="sendMessageModal" class="modal"><div class="modal-content message-modal-content" style="position: relative;"><button class="modal-close-x" onclick="closeSendMessageModal(); event.stopPropagation();">✕</button><h2 id="sendMessageTitle">📱 رسالة واتساب</h2><div class="message-student-name" id="messageStudentName"></div><div class="select-group"><label>📌 السبب:</label><select id="messageReasonSelect"><option value="">-- اختر --</option></select></div><div class="textarea-group"><label>✏️ النص:</label><textarea id="messageText" rows="8" class="message-textarea"></textarea></div><div class="contact-info" id="contactInfoDisplay"></div><div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;"><button class="send-btn" id="sendWhatsAppBtn">💬 واتساب</button><button class="send-btn email-send-btn" id="sendEmailBtn">📧 بريد</button><button class="send-btn" id="sendQEducationBtn" style="background:#0f766e;">✉️ رسالة جديدة</button><button class="close-modal cancel-btn" id="cancelSendMessageBtn">إلغاء</button></div></div></div>
 
-<div id="randomPickerMethodsModal" class="modal"><div class="modal-content" style="max-width:850px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerMethods();event.stopPropagation();">✕</button><h2 style="text-align:center;color:#17345f;">🎯 اختر طريقة الاختيار العشوائي</h2><p style="text-align:center;color:#64748b;">اختر الطريقة التي تناسب نشاطك الصفي</p><div class="random-methods-grid">
+<div id="randomPickerMethodsModal" class="modal random-picker-methods-modal"><div class="modal-content random-methods-panel" style="max-width:850px;position:relative;"><button class="modal-close-x" onclick="closeRandomPickerMethods();event.stopPropagation();">✕</button><h2 style="text-align:center;color:#17345f;">🎯 اختر طريقة الاختيار العشوائي</h2><p style="text-align:center;color:#64748b;">اختر الطريقة التي تناسب نشاطك الصفي</p><div class="random-methods-grid">
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('classic')"><span class="method-icon">🎲</span><strong>الاختيار الحالي</strong><small>عرض الأسماء المتحركة ثم اختيار طالب</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('wheel')"><span class="method-icon">🎡</span><strong>العجلة الدوارة</strong><small>أدر العجلة لتحديد الطالب</small></button>
 <button class="random-method-card" type="button" onclick="launchRandomPickerMethod('box')"><span class="method-icon">🎁</span><strong>بيت المفاجآت</strong><small>ادخل بيت المفاجآت واكتشف الاسم</small></button>
@@ -5221,7 +5224,7 @@ function sendEmail() {
 
 
 /* Random picker method chooser and game */
-let randomPickerMode='classic', randomPickerPool=[], randomPickerWinners=[], randomPickerBusy=false, randomPickerWheelRotation=0;
+let randomPickerMode='classic', randomPickerPool=[], randomPickerWheelStudents=[], randomPickerWinners=[], randomPickerBusy=false, randomPickerWheelRotation=0;
 function openRandomPickerMethods(){
  const students=getCurrentStudents();
  if(!students||!students.length){alert('⚠️ لا يوجد طلاب في الفصل المحدد');return;}
@@ -5233,7 +5236,7 @@ function launchRandomPickerMethod(mode){
  if(mode==='classic'){showRandomPickerModal();return;}
  const students=getCurrentStudents();
  if(!students||!students.length){alert('⚠️ لا يوجد طلاب');return;}
- randomPickerMode=mode;randomPickerPool=students.slice();randomPickerWinners=[];randomPickerBusy=false;randomPickerWheelRotation=0;
+ randomPickerMode=mode;randomPickerPool=students.slice();randomPickerWheelStudents=students.slice();randomPickerWinners=[];randomPickerBusy=false;randomPickerWheelRotation=0;
  const titles={wheel:'🎡 العجلة الدوارة',box:'🎁 بيت المفاجآت',cards:'🃏 البطاقات المخفية',balls:'🔮 كرات الحظ',slot:'🎰 ماكينة الحظ'};
  document.getElementById('randomGameTitle').textContent=titles[mode]||'🎯 الاختيار العشوائي';
  document.getElementById('randomPickCount').value='1';
@@ -5246,12 +5249,17 @@ function launchRandomPickerMethod(mode){
 function renderRandomGameStage(){
  const stage=document.getElementById('randomGameStage');
  if(randomPickerMode==='wheel'){
-  const colors=['#fca5a5','#fde68a','#86efac','#93c5fd','#c4b5fd','#f9a8d4'];
-  const slices=randomPickerPool.slice(0,Math.min(12,randomPickerPool.length));
-  const parts=slices.map((x,i)=>colors[i%colors.length]+' '+(i*100/slices.length)+'% '+((i+1)*100/slices.length)+'%').join(',');
-  stage.innerHTML='<div class="random-method-wheel-wrap"><div class="random-method-pointer">▼</div><div id="randomGameWheel" class="random-method-wheel" style="background:conic-gradient('+parts+');"></div></div><div class="random-method-display" id="randomGameDisplay">أدر العجلة!</div>';
+  const wheelStudents=randomPickerWheelStudents.length?randomPickerWheelStudents:randomPickerPool;
+  const colors=['#fca5a5','#fde68a','#86efac','#93c5fd','#c4b5fd','#f9a8d4','#fdba74','#a7f3d0'];
+  const total=Math.max(1,wheelStudents.length),step=360/total;
+  const parts=wheelStudents.map((x,i)=>colors[i%colors.length]+' '+(i*step)+'deg '+((i+1)*step)+'deg').join(',');
+  const labels=wheelStudents.map((x,i)=>{
+   const angle=(i+.5)*step;
+   return '<span class="random-wheel-name" style="transform:rotate('+angle+'deg) translateY(-'+(Math.min(43,Math.max(34,43-(total>18?total-18:0)*.35)))+'%) rotate(90deg)">'+escapeHtml(x.name)+'</span>';
+  }).join('');
+  stage.innerHTML='<div class="random-method-wheel-wrap"><div class="random-method-pointer">▼</div><div id="randomGameWheel" class="random-method-wheel" style="background:conic-gradient('+parts+');">'+labels+'</div></div><div class="random-method-display" id="randomGameDisplay">أدر العجلة لاختيار طالب من '+total+' طالبًا</div>';
  }else{
-  const config={box:['🎁','اضغط لفتح الصندوق'],cards:['🂠','اختر بطاقة مخفية'],balls:['🔮','اسحب كرة الحظ'],slot:['🎰','شغّل ماكينة الحظ']};
+  const config={box:['🎁','اضغط لفتح بيت المفاجآت'],cards:['🂠','اختر بطاقة مخفية'],balls:['🔮','اسحب كرة الحظ'],slot:['🎰','شغّل ماكينة الحظ']};
   const c=config[randomPickerMode]||['🎲','ابدأ الاختيار'];
   stage.innerHTML='<div class="random-reveal-box">'+c[0]+'</div><div class="random-method-display" id="randomGameDisplay">'+c[1]+'</div>';
  }
@@ -5260,23 +5268,33 @@ function drawRandomPickerStudent(){
  if(randomPickerBusy)return;
  const count=Math.max(1,Math.min(5,Number(document.getElementById('randomPickCount').value)||1));
  if(!randomPickerPool.length){document.getElementById('randomGameDisplay').textContent='تم اختيار جميع الطلاب في هذه الجولة';document.getElementById('randomGameDrawBtn').disabled=true;return;}
- randomPickerBusy=true;const btn=document.getElementById('randomGameDrawBtn');btn.disabled=true;btn.textContent='⏳ جاري الاختيار...';
- const winner=randomPickerPool.splice(Math.floor(Math.random()*randomPickerPool.length),1)[0];
+ randomPickerBusy=true;initAudioContext();
+ const btn=document.getElementById('randomGameDrawBtn');btn.disabled=true;btn.textContent='⏳ جاري الاختيار...';
+ const winnerIndex=Math.floor(Math.random()*randomPickerPool.length);
+ const winner=randomPickerPool[winnerIndex];
+ const wheelIndex=randomPickerWheelStudents.findIndex(x=>x===winner);
+ randomPickerPool.splice(winnerIndex,1);
  const display=document.getElementById('randomGameDisplay');
+ const soundTimer=setInterval(()=>playRandomSound(),160);
  const finish=()=>{
+  clearInterval(soundTimer);
   display.textContent='🏆 '+winner.name+' 🏆';
   display.style.background='linear-gradient(135deg,#dcfce7,#fef3c7)';
   display.style.color='#166534';
   randomPickerWinners.push(winner);
   document.getElementById('randomGameHistory').innerHTML=randomPickerWinners.map((x,i)=>'<span>'+(i+1)+'. '+escapeHtml(x.name)+'</span>').join('');
+  playWinnerSound();
   randomPickerBusy=false;
   if(randomPickerWinners.length>=count||!randomPickerPool.length){btn.disabled=true;btn.textContent='اكتمل الاختيار';}
   else{btn.disabled=false;btn.textContent='👤 اختر الطالب التالي';}
  };
  if(randomPickerMode==='wheel'){
   const wheel=document.getElementById('randomGameWheel');
-  const spins=1440+Math.floor(Math.random()*720);
-  randomPickerWheelRotation+=spins;
+  const total=Math.max(1,randomPickerWheelStudents.length),step=360/total;
+  const center=(Math.max(0,wheelIndex)+.5)*step;
+  const current=((randomPickerWheelRotation%360)+360)%360;
+  const align=(360-center-current+360)%360;
+  randomPickerWheelRotation+=1800+align;
   wheel.style.transform='rotate('+randomPickerWheelRotation+'deg)';
   wheel.addEventListener('transitionend',function once(){wheel.removeEventListener('transitionend',once);finish();},{once:true});
  }else{
