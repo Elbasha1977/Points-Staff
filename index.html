@@ -4503,7 +4503,7 @@ function playCelebrationSound() {
 // ==================== الجوائز ====================
 function showRewardStudentSelect() {
     const students = getCurrentStudents();
-    if(students.length === 0) { alert('⚠️ لا يوجد طلاب'); return; }
+    if(students.length === 0) { alert(randomPickerLocalized('⚠️ لا يوجد طلاب','⚠️ No students available')); return; }
     const select = document.getElementById('rewardStudentSelect');
     select.innerHTML = '<option value="">-- اختر الطالب --</option>';
     students.forEach(student => {
@@ -5278,7 +5278,7 @@ let randomPickerMode='classic', randomPickerPool=[], randomPickerWheelStudents=[
 function randomPickerLocalized(ar,en){return window.PointsStaffI18n&&window.PointsStaffI18n.getLanguage&&window.PointsStaffI18n.getLanguage()==='en'?en:ar;}
 function openRandomPickerMethods(){
  const students=getCurrentStudents();
- if(!students||!students.length){alert('⚠️ لا يوجد طلاب في الفصل المحدد');return;}
+ if(!students||!students.length){alert(randomPickerLocalized('⚠️ لا يوجد طلاب في الفصل المحدد','⚠️ No students found in the selected class'));return;}
  document.getElementById('randomPickerMethodsModal').style.display='flex';
 }
 function closeRandomPickerMethods(){document.getElementById('randomPickerMethodsModal').style.display='none';}
@@ -5286,12 +5286,12 @@ function launchRandomPickerMethod(mode){
  closeRandomPickerMethods();
  if(mode==='classic'){showRandomPickerModal();return;}
  const students=getCurrentStudents();
- if(!students||!students.length){alert('⚠️ لا يوجد طلاب');return;}
+ if(!students||!students.length){alert(randomPickerLocalized('⚠️ لا يوجد طلاب','⚠️ No students available'));return;}
  randomPickerMode=mode;randomPickerPool=students.slice();randomPickerWheelStudents=students.slice();randomPickerWinners=[];randomPickerBusy=false;randomPickerWheelRotation=0;
- const titles={wheel:'🎡 العجلة الدوارة',box:'🎁 صندوق المفاجآت ثلاثي الأبعاد',cards:'🃏 البطاقات المتحركة ثلاثية الأبعاد',balls:'🔮 كرات الحظ ثلاثية الأبعاد',slot:'🎰 ماكينة الحظ ثلاثية الأبعاد',scanner:'🛰️ الماسح الضوئي',capsule:'🫧 آلة الكبسولات ثلاثية الأبعاد'};
- document.getElementById('randomGameTitle').textContent=titles[mode]||'🎯 الاختيار العشوائي';
+ const titles={wheel:randomPickerLocalized('🎡 العجلة الدوارة','🎡 Spinning Wheel'),box:randomPickerLocalized('🎁 صندوق المفاجآت ثلاثي الأبعاد','🎁 3D Surprise Box'),cards:randomPickerLocalized('🃏 البطاقات المتحركة ثلاثية الأبعاد','🃏 3D Animated Cards'),balls:randomPickerLocalized('🔮 كرات الحظ ثلاثية الأبعاد','🔮 3D Lottery Balls'),slot:randomPickerLocalized('🎰 ماكينة الحظ ثلاثية الأبعاد','🎰 3D Slot Machine'),scanner:randomPickerLocalized('🛰️ الماسح الضوئي','🛰️ Name Scanner'),capsule:randomPickerLocalized('🫧 آلة الكبسولات ثلاثية الأبعاد','🫧 3D Capsule Machine')};
+ document.getElementById('randomGameTitle').textContent=titles[mode]||randomPickerLocalized('🎯 الاختيار العشوائي','🎯 Random Student Picker');
  document.getElementById('randomGameHistory').innerHTML='';
- const btn=document.getElementById('randomGameDrawBtn');btn.disabled=false;btn.textContent='🎯 ابدأ الاختيار';
+ const btn=document.getElementById('randomGameDrawBtn');btn.disabled=false;btn.textContent=randomPickerLocalized('🎯 ابدأ الاختيار','🎯 Start Selection');
  renderRandomGameStage();
  document.getElementById('randomPickerGameModal').style.display='flex';
 }
@@ -5455,7 +5455,7 @@ function playWinnerSound() {
 function showRandomPickerModal() {
     const students = getCurrentStudents();
     if(students.length === 0) { alert('⚠️ لا يوجد طلاب'); return; }
-    document.getElementById('rollingNames').innerHTML = '🎲 اضغط زر البدء';
+    document.getElementById('rollingNames').innerHTML = randomPickerLocalized('🎲 اضغط زر البدء','🎲 Press Start to Begin');
     document.getElementById('randomResult').style.display = 'none';
     document.getElementById('randomPickerModal').style.display = 'flex';
 }
@@ -5476,7 +5476,7 @@ function startRandomPick() {
     isRolling = true;
     const startBtn = document.getElementById('startRandomBtn');
     startBtn.disabled = true;
-    startBtn.textContent = '⏳ جاري...';
+    startBtn.textContent = randomPickerLocalized('⏳ جاري...','⏳ Selecting...');
     const rollingDiv = document.getElementById('rollingNames');
     let rollCount = 0;
     const maxRolls = 20 + Math.floor(Math.random() * 15);
@@ -5497,7 +5497,7 @@ function startRandomPick() {
                 document.getElementById('randomResult').innerHTML = '🎉 ' + finalStudent.name + ' 🎉';
                 document.getElementById('randomResult').style.display = 'block';
                 startBtn.disabled = false;
-                startBtn.textContent = '🎯 ابدأ';
+                startBtn.textContent = randomPickerLocalized('🎯 ابدأ','🎯 Start');
                 isRolling = false;
                 playWinnerSound();
             }, 500);
