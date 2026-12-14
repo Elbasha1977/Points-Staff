@@ -5351,8 +5351,12 @@ function drawRandomPickerStudent(){
   display.textContent='🏆 '+winner.name+' 🏆';
   display.classList.add('is-winner');
   document.querySelectorAll('.random-wheel-name').forEach(el=>{el.classList.toggle('winner-name',el.textContent===winner.name);});
-  document.querySelectorAll('.random-playing-card').forEach((el,i)=>{el.classList.toggle('selected-card',el.querySelector('.card-student-name')?.textContent===winner.name);});
-  document.querySelectorAll('.random-ball').forEach(el=>{el.classList.toggle('selected-ball',el.querySelector('.ball-student-name')?.textContent===winner.name);});
+  const cards=document.querySelectorAll('.random-playing-card');
+  cards.forEach(el=>el.classList.remove('selected-card'));
+  if(cards.length){const name=cards[1]?.querySelector('.card-student-name')||cards[0].querySelector('.card-student-name');if(name)name.textContent=winner.name;(cards[1]||cards[0]).classList.add('selected-card');}
+  const balls=document.querySelectorAll('.random-ball');
+  balls.forEach(el=>el.classList.remove('selected-ball'));
+  if(balls.length){const name=balls[0].querySelector('.ball-student-name');if(name)name.textContent=winner.name;balls[0].classList.add('selected-ball');}
   randomPickerWinners.push(winner);
   document.getElementById('randomGameHistory').innerHTML=randomPickerWinners.map((x,i)=>'<span>'+(i+1)+'. '+escapeHtml(x.name)+'</span>').join('');
   playWinnerSound();
