@@ -2554,117 +2554,7 @@ function exportMessagesLogToPdf() {
     
     const printWindow = window.open('', '_blank');
     printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>سجل المراسلات</title></head><body>' + html + getTeacherSignatureReportMarkup() + '
-<style id="points-smart-sidebar-controller">
-/* Three-state smart navigation: expanded, icon rail, hidden. Existing menu items and IDs remain untouched. */
-.header-buttons{transition:width .24s ease,transform .24s ease,opacity .2s ease, padding .24s ease!important}
-#pointsSidebarToggle{position:fixed!important;z-index:2005!important;top:16px!important;right:18px!important;width:44px!important;height:44px!important;display:grid!important;place-items:center!important;border:1px solid #d6bd78!important;border-radius:13px!important;background:linear-gradient(135deg,#173b60,#102a47)!important;color:#fff!important;font:900 23px/1 Arial,sans-serif!important;box-shadow:0 5px 18px #102a4738!important;cursor:pointer!important}
-#pointsSidebarToggle:hover{filter:brightness(1.12)}
-#pointsSidebarToggle:focus-visible{outline:3px solid #e7c66e!important;outline-offset:3px!important}
-#pointsSidebarToggle .points-sidebar-toggle-state{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-#pointsSidebarBackdrop{display:none}
-@media(min-width:1100px){
- body.points-sidebar-compact .container{margin-right:100px!important;margin-left:0!important}
- body.points-sidebar-compact .header-buttons{width:68px!important;max-width:68px!important;padding:66px 9px 14px!important;gap:9px!important;overflow-x:hidden!important}
- body.points-sidebar-compact .header-buttons>.current-class-display,
- body.points-sidebar-compact .header-buttons>div:first-child,
- body.points-sidebar-compact .header-buttons>div:nth-child(2){display:none!important}
- body.points-sidebar-compact .header-buttons .dropdown{width:48px!important;min-width:48px!important;margin:0 auto!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn,
- body.points-sidebar-compact .header-buttons .developer-direct-btn{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;justify-content:center!important;font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:hidden!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn span{display:none!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn:before,
- body.points-sidebar-compact .header-buttons .developer-direct-btn:before{font-size:23px!important;line-height:1!important}
- body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(1) .dropdown-btn:before{content:"📋"}
- body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(2) .dropdown-btn:before{content:"👨‍🎓"}
- body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(3) .dropdown-btn:before{content:"📊"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(1) .dropdown-btn:before{content:"⭐"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(2) .dropdown-btn:before{content:"🏆"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(3) .dropdown-btn:before{content:"📋"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(4) .dropdown-btn:before{content:"🎮"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(5) .dropdown-btn:before{content:"⚙️"}
- body.points-sidebar-compact .header-buttons .developer-direct-btn:before{content:"👨‍💻"}
- body.points-sidebar-compact .header-buttons .dropdown-content{display:none!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn{border-radius:13px!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn:hover{transform:scale(1.04)}
- body.points-sidebar-hidden .container{margin-right:0!important;margin-left:0!important}
- body.points-sidebar-hidden .header-buttons{transform:translateX(calc(100% + 34px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-}
-@media(max-width:1099px){
- #pointsSidebarToggle{top:10px!important;right:10px!important;width:42px!important;height:42px!important}
- #pointsSidebarBackdrop{position:fixed;inset:0;z-index:1490;background:rgba(10,24,42,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
- body.points-sidebar-expanded #pointsSidebarBackdrop,
- body.points-sidebar-compact #pointsSidebarBackdrop{display:block}
- body .header-buttons{position:fixed!important;z-index:1500!important;top:62px!important;right:10px!important;bottom:10px!important;left:auto!important;width:min(310px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;padding:14px!important;border:1px solid #dce3ee!important;border-radius:18px!important;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)!important;box-shadow:0 16px 44px rgba(15,35,60,.25)!important;transform:translateX(0);opacity:1;visibility:visible;transition:transform .24s ease,opacity .2s ease!important}
- body.points-sidebar-compact .header-buttons{width:68px!important;max-width:68px!important;padding:12px 9px!important;align-items:center!important}
- body.points-sidebar-compact .header-buttons>div:first-child,
- body.points-sidebar-compact .header-buttons>div:nth-child(2){display:none!important}
- body.points-sidebar-compact .header-buttons .row1,
- body.points-sidebar-compact .header-buttons .row2{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
- body.points-sidebar-compact .header-buttons .dropdown{width:48px!important;min-width:48px!important;margin:0 auto!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn,
- body.points-sidebar-compact .header-buttons .developer-direct-btn{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:0!important;overflow:hidden!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn span{display:none!important}
- body.points-sidebar-compact .header-buttons .dropdown-btn:before,
- body.points-sidebar-compact .header-buttons .developer-direct-btn:before{font-size:23px!important;line-height:1!important}
- body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(1) .dropdown-btn:before{content:"📋"}
- body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(2) .dropdown-btn:before{content:"👨‍🎓"}
- body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(3) .dropdown-btn:before{content:"📊"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(1) .dropdown-btn:before{content:"⭐"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(2) .dropdown-btn:before{content:"🏆"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(3) .dropdown-btn:before{content:"📋"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(4) .dropdown-btn:before{content:"🎮"}
- body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(5) .dropdown-btn:before{content:"⚙️"}
- body.points-sidebar-compact .header-buttons .developer-direct-btn:before{content:"👨‍💻"}
- body.points-sidebar-compact .header-buttons .dropdown-content{display:none!important}
- body.points-sidebar-hidden .header-buttons{transform:translateX(calc(100% + 24px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-}
-@media(prefers-reduced-motion:reduce){.header-buttons,#pointsSidebarToggle{transition:none!important}}
-</style>
-<script id="points-smart-sidebar-controller">
-(function(){
-  'use strict';
-  const menu=document.querySelector('.header-buttons');
-  if(!menu || document.getElementById('pointsSidebarToggle')) return;
-  const key='pointsStaffSidebarState';
-  const states=['expanded','compact','hidden'];
-  let state='expanded';
-  try{const saved=localStorage.getItem(key);if(states.includes(saved))state=saved;}catch(_){}
-  const toggle=document.createElement('button');
-  toggle.id='pointsSidebarToggle';
-  toggle.type='button';
-  toggle.innerHTML='<span aria-hidden="true">☰</span><span class="points-sidebar-toggle-state"></span>';
-  const backdrop=document.createElement('div');
-  backdrop.id='pointsSidebarBackdrop';
-  backdrop.setAttribute('aria-hidden','true');
-  document.body.appendChild(backdrop);
-  document.body.appendChild(toggle);
-  function apply(next){
-    state=states.includes(next)?next:'expanded';
-    document.body.classList.remove('points-sidebar-expanded','points-sidebar-compact','points-sidebar-hidden');
-    document.body.classList.add('points-sidebar-'+state);
-    const labels={
-      expanded:'القائمة مفتوحة بالكامل — اضغط لتصغيرها',
-      compact:'القائمة مصغّرة إلى أيقونات — اضغط لإخفائها',
-      hidden:'القائمة مخفية — اضغط لإظهارها'
-    };
-    toggle.title=labels[state];
-    toggle.setAttribute('aria-label',labels[state]);
-    toggle.setAttribute('aria-expanded',state!=='hidden'?'true':'false');
-    toggle.querySelector('.points-sidebar-toggle-state').textContent=labels[state];
-    try{localStorage.setItem(key,state);}catch(_){}
-  }
-  toggle.addEventListener('click',function(){
-    const next=state==='expanded'?'compact':state==='compact'?'hidden':'expanded';
-    apply(next);
-  });
-  backdrop.addEventListener('click',function(){apply('hidden');});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape' && state!=='hidden')apply('hidden');});
-  menu.addEventListener('click',function(e){
-    if(e.target.closest('.dropdown-content a')) apply('hidden');
-  });
-  apply(state);
-})();
-</script>
+
 
 </body></html>');
     printWindow.document.close();
@@ -9320,6 +9210,94 @@ window.POINTS_LWS={open,close,newWorksheet,showList,fileSelected,addField,save,o
 })();
 </script>
 
+
+<style id="points-smart-sidebar-controller">
+/* Three-state smart navigation: expanded, icon rail, hidden. Existing menu items and IDs remain untouched. */
+.header-buttons{transition:width .24s ease,transform .24s ease,opacity .2s ease,padding .24s ease!important}
+#pointsSidebarToggle{position:fixed!important;z-index:2005!important;top:16px!important;right:18px!important;width:44px!important;height:44px!important;display:grid!important;place-items:center!important;border:1px solid #d6bd78!important;border-radius:13px!important;background:linear-gradient(135deg,#173b60,#102a47)!important;color:#fff!important;font:900 23px/1 Arial,sans-serif!important;box-shadow:0 5px 18px #102a4738!important;cursor:pointer!important}
+#pointsSidebarToggle:hover{filter:brightness(1.12)}
+#pointsSidebarToggle:focus-visible{outline:3px solid #e7c66e!important;outline-offset:3px!important}
+#pointsSidebarToggle .points-sidebar-toggle-state{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#pointsSidebarBackdrop{display:none}
+@media(min-width:1100px){
+ body.points-sidebar-compact .container{margin-right:100px!important;margin-left:0!important}
+ body.points-sidebar-compact .header-buttons{width:68px!important;max-width:68px!important;padding:66px 9px 14px!important;gap:9px!important;overflow-x:hidden!important}
+ body.points-sidebar-compact .header-buttons>div:first-child,body.points-sidebar-compact .header-buttons>div:nth-child(2){display:none!important}
+ body.points-sidebar-compact .header-buttons .dropdown{width:48px!important;min-width:48px!important;margin:0 auto!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn,body.points-sidebar-compact .header-buttons .developer-direct-btn{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;justify-content:center!important;font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:hidden!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn span{display:none!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn:before,body.points-sidebar-compact .header-buttons .developer-direct-btn:before{font-size:23px!important;line-height:1!important}
+ body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(1) .dropdown-btn:before{content:"📋"}
+ body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(2) .dropdown-btn:before{content:"👨‍🎓"}
+ body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(3) .dropdown-btn:before{content:"📊"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(1) .dropdown-btn:before{content:"⭐"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(2) .dropdown-btn:before{content:"🏆"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(3) .dropdown-btn:before{content:"📋"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(4) .dropdown-btn:before{content:"🎮"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(5) .dropdown-btn:before{content:"⚙️"}
+ body.points-sidebar-compact .header-buttons .developer-direct-btn:before{content:"👨‍💻"}
+ body.points-sidebar-compact .header-buttons .dropdown-content{display:none!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn{border-radius:13px!important}
+ body.points-sidebar-hidden .container{margin-right:0!important;margin-left:0!important}
+ body.points-sidebar-hidden .header-buttons{transform:translateX(calc(100% + 34px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+}
+@media(max-width:1099px){
+ #pointsSidebarToggle{top:10px!important;right:10px!important;width:42px!important;height:42px!important}
+ #pointsSidebarBackdrop{position:fixed;inset:0;z-index:1490;background:rgba(10,24,42,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+ body.points-sidebar-expanded #pointsSidebarBackdrop,body.points-sidebar-compact #pointsSidebarBackdrop{display:block}
+ body .header-buttons{position:fixed!important;z-index:1500!important;top:62px!important;right:10px!important;bottom:10px!important;left:auto!important;width:min(310px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;padding:14px!important;border:1px solid #dce3ee!important;border-radius:18px!important;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)!important;box-shadow:0 16px 44px rgba(15,35,60,.25)!important;transform:translateX(0);opacity:1;visibility:visible;transition:transform .24s ease,opacity .2s ease!important}
+ body.points-sidebar-compact .header-buttons{width:68px!important;max-width:68px!important;padding:12px 9px!important;align-items:center!important}
+ body.points-sidebar-compact .header-buttons>div:first-child,body.points-sidebar-compact .header-buttons>div:nth-child(2){display:none!important}
+ body.points-sidebar-compact .header-buttons .row1,body.points-sidebar-compact .header-buttons .row2{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+ body.points-sidebar-compact .header-buttons .dropdown{width:48px!important;min-width:48px!important;margin:0 auto!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn,body.points-sidebar-compact .header-buttons .developer-direct-btn{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:0!important;overflow:hidden!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn span{display:none!important}
+ body.points-sidebar-compact .header-buttons .dropdown-btn:before,body.points-sidebar-compact .header-buttons .developer-direct-btn:before{font-size:23px!important;line-height:1!important}
+ body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(1) .dropdown-btn:before{content:"📋"}
+ body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(2) .dropdown-btn:before{content:"👨‍🎓"}
+ body.points-sidebar-compact .header-buttons .row1 .dropdown:nth-child(3) .dropdown-btn:before{content:"📊"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(1) .dropdown-btn:before{content:"⭐"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(2) .dropdown-btn:before{content:"🏆"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(3) .dropdown-btn:before{content:"📋"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(4) .dropdown-btn:before{content:"🎮"}
+ body.points-sidebar-compact .header-buttons .row2 .dropdown:nth-child(5) .dropdown-btn:before{content:"⚙️"}
+ body.points-sidebar-compact .header-buttons .developer-direct-btn:before{content:"👨‍💻"}
+ body.points-sidebar-compact .header-buttons .dropdown-content{display:none!important}
+ body.points-sidebar-hidden .header-buttons{transform:translateX(calc(100% + 24px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+}
+@media(prefers-reduced-motion:reduce){.header-buttons,#pointsSidebarToggle{transition:none!important}}
+</style>
+<script id="points-smart-sidebar-controller">
+(function(){
+ 'use strict';
+ const menu=document.querySelector('.header-buttons');
+ if(!menu||document.getElementById('pointsSidebarToggle'))return;
+ const key='pointsStaffSidebarState',states=['expanded','compact','hidden'];
+ let state='expanded';
+ try{const saved=localStorage.getItem(key);if(states.includes(saved))state=saved;}catch(_){}
+ const toggle=document.createElement('button');
+ toggle.id='pointsSidebarToggle';toggle.type='button';
+ toggle.innerHTML='<span aria-hidden="true">☰</span><span class="points-sidebar-toggle-state"></span>';
+ const backdrop=document.createElement('div');
+ backdrop.id='pointsSidebarBackdrop';backdrop.setAttribute('aria-hidden','true');
+ document.body.appendChild(backdrop);document.body.appendChild(toggle);
+ function apply(next){
+  state=states.includes(next)?next:'expanded';
+  document.body.classList.remove('points-sidebar-expanded','points-sidebar-compact','points-sidebar-hidden');
+  document.body.classList.add('points-sidebar-'+state);
+  const labels={expanded:'القائمة مفتوحة بالكامل — اضغط لتصغيرها',compact:'القائمة مصغّرة إلى أيقونات — اضغط لإخفائها',hidden:'القائمة مخفية — اضغط لإظهارها'};
+  toggle.title=labels[state];toggle.setAttribute('aria-label',labels[state]);
+  toggle.setAttribute('aria-expanded',state!=='hidden'?'true':'false');
+  toggle.querySelector('.points-sidebar-toggle-state').textContent=labels[state];
+  try{localStorage.setItem(key,state);}catch(_){}
+ }
+ toggle.addEventListener('click',function(){apply(state==='expanded'?'compact':state==='compact'?'hidden':'expanded');});
+ backdrop.addEventListener('click',function(){apply('hidden');});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&state!=='hidden')apply('hidden');});
+ menu.addEventListener('click',function(e){if(e.target.closest('.dropdown-content a'))apply('hidden');});
+ apply(state);
+})();
+</script>
 
 </body>
 </html>
