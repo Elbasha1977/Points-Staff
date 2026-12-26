@@ -2001,7 +2001,7 @@ async function loadFirebaseData(){
   return false;
  }
  try{
-  if(isSchoolManager()){allClassesData={};classPrizes={};parentContacts={};studentLevels={};groupScores={};dailyTrackerData={};violationsData={};warningsData={};disconnectedStudents={};studentRewards={};medicalConditions={};academicScores={};assessmentsScores={};savedGroupings={};diagnosticData={};messagesLog=[];monthlyPoints={};currentClass='';availablePrizesCount=0;}
+  if(isSchoolManager()){allClassesData={};classPrizes={};parentContacts={};studentLevels={};groupScores={};studentGroupLocks={};dailyTrackerData={};violationsData={};warningsData={};disconnectedStudents={};studentRewards={};medicalConditions={};academicScores={};assessmentsScores={};savedGroupings={};diagnosticData={};messagesLog=[];monthlyPoints={};currentClass='';availablePrizesCount=0;}
   const snap=await dataRef.get();
   if(snap.exists){
    const d=snap.data();
@@ -2011,6 +2011,7 @@ async function loadFirebaseData(){
    if(d.parentContacts!==undefined)parentContacts=d.parentContacts;
    if(d.studentLevels!==undefined)studentLevels=d.studentLevels;
    if(d.groupScores!==undefined)groupScores=d.groupScores;
+    if(d.studentGroupLocks!==undefined)studentGroupLocks=d.studentGroupLocks;
    if(d.dailyTrackerData!==undefined)dailyTrackerData=d.dailyTrackerData;
    if(d.violationsData!==undefined)violationsData=d.violationsData;
    if(d.warningsData!==undefined)warningsData=d.warningsData;
@@ -2033,7 +2034,7 @@ async function loadFirebaseData(){
   if(isSchoolManager()){
    for(const classId of classNames){
     const mirrorSnap=await firestoreDb.collection('schoolClasses').doc(firebaseProfile.schoolId+'__'+classId).get();
-    if(mirrorSnap.exists){const mirror=mirrorSnap.data();if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&mirror.classData!==undefined)allClassesData[classId]=mirror.classData;}
+    if(mirrorSnap.exists){const mirror=mirrorSnap.data();if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&mirror.classData!==undefined)allClassesData[classId]=mirror.classData;if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&mirror.studentGroupLock)studentGroupLocks[classId]=mirror.studentGroupLock;}
    }
   }
   // Ensure a school manager always has a valid current class and initialized tenant-only class data.
@@ -2066,7 +2067,7 @@ async function loadFirebaseData(){
    if(display)display.innerHTML='📚 الصف الحالي: '+currentClass;
    if(typeof updateCurrentClassDisplayText==='function')updateCurrentClassDisplayText();
   }
-  ['allClassesData','classPrizes','parentContacts','studentLevels','groupScores','dailyTrackerData','violationsData','warningsData','disconnectedStudents','studentRewards','medicalConditions','academicScores','assessmentsScores','savedGroupings','diagnosticData','messagesLog','monthlyPoints'].forEach(k=>localStorage.setItem(k,JSON.stringify(window[k]!==undefined?window[k]:eval(k))));
+  ['allClassesData','classPrizes','parentContacts','studentLevels','groupScores','studentGroupLocks','dailyTrackerData','violationsData','warningsData','disconnectedStudents','studentRewards','medicalConditions','academicScores','assessmentsScores','savedGroupings','diagnosticData','messagesLog','monthlyPoints'].forEach(k=>localStorage.setItem(k,JSON.stringify(window[k]!==undefined?window[k]:eval(k))));
   firebaseSyncReady=true;
   if(statusEl)statusEl.textContent=isSchoolManager()?'☁️ تم الاتصال ببيانات المدرسة':'☁️ Connected';
   return true;
@@ -2096,7 +2097,7 @@ async function saveFirebaseData(){
     // Secure sidecar is reconciled first. Existing balances are retained server-side;
     // new students start at zero. Do not write the mirror if this step fails.
     await syncRoster({classId,schoolId:tenant,studentNames:students.map(s=>s&&s.name||'')});
-    const mirror={classId,classData,schoolId:tenant,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebaseCurrentUser.uid};
+    const mirror={classId,classData,schoolId:tenant,studentGroupLock:studentGroupLocks[classId]||null,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebaseCurrentUser.uid};
     batch.set(firestoreDb.collection('schoolClasses').doc(tenant+'__'+classId),mirror,{merge:true});
    }
    await batch.commit();
@@ -2107,7 +2108,7 @@ async function saveFirebaseData(){
  const dataRef=getTenantDataRef();
  if(!dataRef)return;
  const tenant=isSchoolManager()?firebaseProfile.schoolId:null;
- const payload={allClassesData,currentClass,classPrizes,parentContacts,studentLevels,groupScores,dailyTrackerData,violationsData,warningsData,disconnectedStudents,studentRewards,medicalConditions,academicScores,assessmentsScores,savedGroupings,diagnosticData,messagesLog,monthlyPoints,availablePrizesCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebaseCurrentUser.uid};
+ const payload={allClassesData,currentClass,classPrizes,parentContacts,studentLevels,groupScores,studentGroupLocks,dailyTrackerData,violationsData,warningsData,disconnectedStudents,studentRewards,medicalConditions,academicScores,assessmentsScores,savedGroupings,diagnosticData,messagesLog,monthlyPoints,availablePrizesCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebaseCurrentUser.uid};
  if(tenant)payload.schoolId=tenant;
  try{
   await dataRef.set(payload,{merge:true});
@@ -2117,7 +2118,7 @@ async function saveFirebaseData(){
     classIds.slice(start,start+400).forEach(classId=>{
       const effectiveTenant=tenant||'main';
       const docId=effectiveTenant+'__'+classId;
-      const mirror={classId:classId,classData:allClassesData[classId],schoolId:effectiveTenant,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebaseCurrentUser.uid};
+      const mirror={classId:classId,classData:allClassesData[classId],schoolId:effectiveTenant,studentGroupLock:studentGroupLocks[classId]||null,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebaseCurrentUser.uid};
       batch.set(firestoreDb.collection('schoolClasses').doc(docId),mirror,{merge:true});
     });
     await batch.commit();
@@ -2142,6 +2143,7 @@ let classPrizes = {};
 let parentContacts = {};
 let studentLevels = {};
 let groupScores = {};
+let studentGroupLocks = {};
 let dailyTrackerData = {};
 let violationsData = {};
 let warningsData = {};
@@ -3975,7 +3977,33 @@ function createStudentCard(student, showLevel) {
     return '<span class="group-student-card" style="background: linear-gradient(135deg, #f8fafc, #e2e8f0);">👤 ' + student.name + (showLevel ? '<span class="level-badge ' + colorClass + '">' + level + '</span>' : '') + '</span>';
 }
 
+function persistStudentGroupLocks() {
+    localStorage.setItem('studentGroupLocks', JSON.stringify(studentGroupLocks));
+    if (typeof saveFirebaseData === 'function') saveFirebaseData();
+}
+
+function renderLockedStudentGrouping() {
+    const lock = studentGroupLocks[currentClass];
+    if (!lock || !lock.locked || !Array.isArray(lock.groups)) return;
+    const students = getCurrentStudents();
+    const byName = new Map(students.map(student => [String(student.name), student]));
+    const assigned = new Set();
+    const groups = lock.groups.map(names => (Array.isArray(names) ? names : []).map(name => {
+        const student = byName.get(String(name));
+        if (student) assigned.add(String(name));
+        return student;
+    }).filter(Boolean));
+    const unassigned = students.filter(student => !assigned.has(String(student.name)));
+    if (unassigned.length) groups.push(unassigned);
+    showGroupsDisplay(groups, lock.type || 'مجموعات');
+    if (unassigned.length) {
+        const status = document.getElementById('groupsLockStatus');
+        if (status) status.textContent = '🔒 التصنيف مثبت. يوجد ' + unassigned.length + ' طالب جديد غير مضاف إلى المجموعات المحفوظة؛ لم نغيّر توزيع الطلاب السابق.';
+    }
+}
+
 function createPairGroups() {
+    if (studentGroupLocks[currentClass]?.locked) { alert('🔒 هذا التصنيف مثبت. ألغِ التثبيت أولاً لإنشاء توزيع جديد.'); renderLockedStudentGrouping(); return; }
     const students = getCurrentStudents();
     if (students.length < 2) { alert('⚠️ يجب أن يكون هناك طالبان على الأقل'); return; }
     const sorted = sortStudentsByLevel(students);
@@ -4008,6 +4036,7 @@ function askNumberOfGroups() {
 }
 
 function createGroups(groupCount) {
+    if (studentGroupLocks[currentClass]?.locked) { alert('🔒 هذا التصنيف مثبت. ألغِ التثبيت أولاً لإنشاء توزيع جديد.'); renderLockedStudentGrouping(); return; }
     const students = getCurrentStudents();
     if (students.length < groupCount) { alert('⚠️ عدد الطلاب أقل من عدد المجموعات'); return; }
     const sorted = sortStudentsByLevel(students);
@@ -4023,6 +4052,7 @@ function createGroups(groupCount) {
 
 function showGroupsDisplay(groups, type) {
     const groupKey = currentClass + '_' + type + '_' + Date.now();
+    const isLocked = !!(studentGroupLocks[currentClass] && studentGroupLocks[currentClass].locked);
     if(!groupScores[groupKey]) { groupScores[groupKey] = {}; groups.forEach((_,i)=> groupScores[groupKey][i]=0); }
     const colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#F9B5AC','#C7CEE6','#B5EAD7','#FFD93D'];
     let html = '<h2 style="text-align:center;margin-bottom:20px">📊 ' + (type === 'ثنائيات' ? 'تقسيم ثنائيات' : 'تقسيم مجموعات') + '</h2>';
@@ -4034,7 +4064,7 @@ function showGroupsDisplay(groups, type) {
     modalDiv.className = 'modal';
     modalDiv.style.display = 'flex';
     modalDiv.style.background = 'rgba(0,0,0,0.85)';
-    modalDiv.innerHTML = '<div class="modal-content large" style="max-width:900px;position:relative"><button class="modal-close-x" onclick="this.closest(\'.modal\').remove();">✕</button><div style="max-height:75vh;overflow-y:auto">' + html + '</div><div style="display:flex;justify-content:center;gap:15px;margin-top:20px"><button id="saveGroupsBtn" style="background:#16a34a;color:white;border:none;padding:12px 30px;border-radius:25px;cursor:pointer">💾 حفظ الدرجات</button><button id="closeGroupsBtn" style="background:#6b7280;color:white;border:none;padding:12px 30px;border-radius:25px;cursor:pointer">إغلاق</button></div></div>';
+    modalDiv.innerHTML = '<div class="modal-content large" style="max-width:900px;position:relative"><button class="modal-close-x" onclick="this.closest(\\'.modal\\').remove();">✕</button><div id="groupsLockStatus" style="text-align:center;font-weight:bold;margin:0 0 12px;color:' + (isLocked ? '#047857' : '#92400e') + '">' + (isLocked ? '🔒 هذا التصنيف مثبت ولن يتغير حتى إلغاء التثبيت.' : '⚠️ التصنيف غير مثبت؛ يمكنك تثبيته للحفاظ على المجموعات.') + '</div><div style="max-height:75vh;overflow-y:auto">' + html + '</div><div style="display:flex;justify-content:center;gap:15px;margin-top:20px;flex-wrap:wrap"><button id="saveGroupsBtn" style="background:#16a34a;color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">💾 حفظ الدرجات</button><button id="toggleStudentGroupingLockBtn" style="background:' + (isLocked ? '#b45309' : '#0f766e') + ';color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">' + (isLocked ? '🔓 إلغاء التثبيت' : '🔒 تثبيت التصنيف') + '</button><button id="closeGroupsBtn" style="background:#6b7280;color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">إغلاق</button></div></div>';
     document.body.appendChild(modalDiv);
     document.getElementById('saveGroupsBtn').onclick = () => {
         document.querySelectorAll('.group-score-input').forEach(inp=>{ const idx = parseInt(inp.dataset.groupIdx); groupScores[groupKey][idx] = parseInt(inp.value)||0; });
@@ -4043,8 +4073,28 @@ function showGroupsDisplay(groups, type) {
         modalDiv.remove();
     };
     document.getElementById('closeGroupsBtn').onclick = () => modalDiv.remove();
+    document.getElementById('toggleStudentGroupingLockBtn').onclick = () => {
+        const button = document.getElementById('toggleStudentGroupingLockBtn');
+        const status = document.getElementById('groupsLockStatus');
+        if (studentGroupLocks[currentClass]?.locked) {
+            if (!confirm('هل تريد إلغاء تثبيت التصنيف؟ لن يتغير التوزيع إلا عندما تنفذ تصنيفاً جديداً.')) return;
+            delete studentGroupLocks[currentClass];
+            persistStudentGroupLocks();
+            button.textContent = '🔒 تثبيت التصنيف';
+            button.style.background = '#0f766e';
+            if (status) { status.textContent = '⚠️ تم إلغاء التثبيت؛ يمكنك الآن إنشاء توزيع جديد.'; status.style.color = '#92400e'; }
+        } else {
+            studentGroupLocks[currentClass] = { locked: true, type: type, groups: groups.map(group => group.map(student => String(student.name))), lockedAt: Date.now() };
+            persistStudentGroupLocks();
+            button.textContent = '🔓 إلغاء التثبيت';
+            button.style.background = '#b45309';
+            if (status) { status.textContent = '🔒 تم تثبيت التصنيف وحفظ أسماء الطلاب في مجموعاتهم.'; status.style.color = '#047857'; }
+        }
+    };
     modalDiv.onclick = (e) => { if(e.target === modalDiv) modalDiv.remove(); };
 }
+
+// ==================== نقاط المجموعات}
 
 // ==================== نقاط المجموعات ====================
 let currentGroupingForPoints = { groups: [], type: 'مجموعات', timestamp: null };
@@ -5951,6 +6001,7 @@ function restoreData(file) {
             if(d.parentContacts) parentContacts = d.parentContacts;
             if(d.studentLevels) studentLevels = d.studentLevels;
             if(d.groupScores) groupScores = d.groupScores;
+            if(d.studentGroupLocks) { studentGroupLocks = d.studentGroupLocks; localStorage.setItem('studentGroupLocks', JSON.stringify(studentGroupLocks)); }
             if(d.dailyTrackerData) dailyTrackerData = d.dailyTrackerData;
             if(d.violationsData) violationsData = d.violationsData;
             if(d.warningsData) warningsData = d.warningsData;
@@ -6012,6 +6063,8 @@ function fullSystemReset() {
         availablePrizesCount = 5;
         diagnosticData = {};
         savedGroupings = {};
+        studentGroupLocks = {};
+        localStorage.setItem('studentGroupLocks', JSON.stringify(studentGroupLocks));
         saveDiagnosticData();
         saveAcademicScores();
         saveAssessmentsScores();
@@ -6031,6 +6084,7 @@ function closePrizeModal() { document.getElementById('prizeModal').style.display
 
 // ==================== التقسيم ====================
 function showDivisionOptions() {
+    if (studentGroupLocks[currentClass]?.locked) { renderLockedStudentGrouping(); return; }
     const students = getCurrentStudents();
     if(students.length === 0){ alert('⚠️ لا يوجد طلاب'); return; }
     if(Object.keys(studentLevels[currentClass] || {}).length === 0){ alert('⚠️ حدد مستويات الطلاب أولاً'); return; }
@@ -6749,6 +6803,8 @@ const savedLevels = localStorage.getItem('studentLevels');
 if(savedLevels) { try { studentLevels = JSON.parse(savedLevels); } catch(e) {} }
 const savedGroupScores = localStorage.getItem('groupScores');
 if(savedGroupScores) { try { groupScores = JSON.parse(savedGroupScores); } catch(e) {} }
+const savedStudentGroupLocks = localStorage.getItem('studentGroupLocks');
+if(savedStudentGroupLocks) { try { studentGroupLocks = JSON.parse(savedStudentGroupLocks); } catch(e) { studentGroupLocks = {}; } }
 const savedTrackerData = localStorage.getItem('dailyTrackerData');
 if(savedTrackerData) { try { dailyTrackerData = JSON.parse(savedTrackerData); } catch(e) {} }
 const savedViolationsData = localStorage.getItem('violationsData');
@@ -6789,6 +6845,7 @@ function saveAllData() {
     localStorage.setItem('parentContacts', JSON.stringify(parentContacts));
     localStorage.setItem('studentLevels', JSON.stringify(studentLevels));
     localStorage.setItem('groupScores', JSON.stringify(groupScores));
+    localStorage.setItem('studentGroupLocks', JSON.stringify(studentGroupLocks));
     localStorage.setItem('dailyTrackerData', JSON.stringify(dailyTrackerData));
     localStorage.setItem('violationsData', JSON.stringify(violationsData));
     localStorage.setItem('warningsData', JSON.stringify(warningsData));
@@ -6800,6 +6857,8 @@ function saveAllData() {
     saveAssessmentsScores();
     saveFirebaseData();
 }
+
+function isStudentDisconnected}
 
 function isStudentDisconnected(studentName) { return !!(disconnectedStudents[currentClass] && disconnectedStudents[currentClass][studentName]); }
 function getStudentStatusLabel(student) { return isStudentDisconnected(student.name) ? 'طالب منقطع' : null; }
@@ -7352,7 +7411,8 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('closeCelebrationBtn').onclick = closeCelebrationModal;
     document.getElementById('openAllRewardsBtn').onclick = openRewardsForAll;
     document.getElementById('closePrizeModalBtn').onclick = closePrizeModal;
-    document.getElementById('closeImageModalBtn').onclick = closeImageModal;
+    const closeImageModalBtn = document.getElementById('closeImageModalBtn');
+    if (closeImageModalBtn) closeImageModalBtn.onclick = closeImageModal;
     document.getElementById('confirmRestoreBtn').onclick = function() { var f = document.getElementById('restoreFileInput'); if(f.files.length) restoreData(f.files[0]); else alert('❌ اختر ملف'); };
     document.getElementById('cancelRestoreBtn').onclick = closeRestoreModal;
     
@@ -7864,6 +7924,7 @@ document.getElementById('loginBtn').onclick = async function() {
       if(classSnap.exists){
         const mirror=classSnap.data();
         if(mirror.schoolId===staffSchoolId && mirror.classId===classId && mirror.classData!==undefined)scoped[classId]=mirror.classData;
+        if(mirror.schoolId===staffSchoolId && mirror.classId===classId && mirror.studentGroupLock)studentGroupLocks[classId]=mirror.studentGroupLock;
       }
     }
     if(Object.keys(scoped).length===0){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ لم نعثر على بيانات الفصول التابعة لمدرستك. افتح حساب مدير المدرسة، وتأكد من مزامنة بيانات المدرسة ثم راجع schoolId وإسناد classIds لحساب المعلم.';return;}
