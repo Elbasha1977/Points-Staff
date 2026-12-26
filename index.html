@@ -6856,8 +6856,6 @@ function saveAllData() {
     saveFirebaseData();
 }
 
-function isStudentDisconnected}
-
 function isStudentDisconnected(studentName) { return !!(disconnectedStudents[currentClass] && disconnectedStudents[currentClass][studentName]); }
 function getStudentStatusLabel(student) { return isStudentDisconnected(student.name) ? 'طالب منقطع' : null; }
 function ensureDisconnectedAbsentForToday() {
