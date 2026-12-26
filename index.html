@@ -4064,7 +4064,7 @@ function showGroupsDisplay(groups, type) {
     modalDiv.className = 'modal';
     modalDiv.style.display = 'flex';
     modalDiv.style.background = 'rgba(0,0,0,0.85)';
-    modalDiv.innerHTML = '<div class="modal-content large" style="max-width:900px;position:relative"><button class="modal-close-x" onclick="this.closest(\\'.modal\\').remove();">✕</button><div id="groupsLockStatus" style="text-align:center;font-weight:bold;margin:0 0 12px;color:' + (isLocked ? '#047857' : '#92400e') + '">' + (isLocked ? '🔒 هذا التصنيف مثبت ولن يتغير حتى إلغاء التثبيت.' : '⚠️ التصنيف غير مثبت؛ يمكنك تثبيته للحفاظ على المجموعات.') + '</div><div style="max-height:75vh;overflow-y:auto">' + html + '</div><div style="display:flex;justify-content:center;gap:15px;margin-top:20px;flex-wrap:wrap"><button id="saveGroupsBtn" style="background:#16a34a;color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">💾 حفظ الدرجات</button><button id="toggleStudentGroupingLockBtn" style="background:' + (isLocked ? '#b45309' : '#0f766e') + ';color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">' + (isLocked ? '🔓 إلغاء التثبيت' : '🔒 تثبيت التصنيف') + '</button><button id="closeGroupsBtn" style="background:#6b7280;color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">إغلاق</button></div></div>';
+    modalDiv.innerHTML = '<div class="modal-content large" style="max-width:900px;position:relative"><button class="modal-close-x" onclick="this.closest(\'.modal\').remove();">✕</button><div id="groupsLockStatus" style="text-align:center;font-weight:bold;margin:0 0 12px;color:' + (isLocked ? '#047857' : '#92400e') + '">' + (isLocked ? '🔒 هذا التصنيف مثبت ولن يتغير حتى إلغاء التثبيت.' : '⚠️ التصنيف غير مثبت؛ يمكنك تثبيته للحفاظ على المجموعات.') + '</div><div style="max-height:75vh;overflow-y:auto">' + html + '</div><div style="display:flex;justify-content:center;gap:15px;margin-top:20px;flex-wrap:wrap"><button id="saveGroupsBtn" style="background:#16a34a;color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">💾 حفظ الدرجات</button><button id="toggleStudentGroupingLockBtn" style="background:' + (isLocked ? '#b45309' : '#0f766e') + ';color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">' + (isLocked ? '🔓 إلغاء التثبيت' : '🔒 تثبيت التصنيف') + '</button><button id="closeGroupsBtn" style="background:#6b7280;color:white;border:none;padding:12px 24px;border-radius:25px;cursor:pointer">إغلاق</button></div></div>';
     document.body.appendChild(modalDiv);
     document.getElementById('saveGroupsBtn').onclick = () => {
         document.querySelectorAll('.group-score-input').forEach(inp=>{ const idx = parseInt(inp.dataset.groupIdx); groupScores[groupKey][idx] = parseInt(inp.value)||0; });
@@ -4093,8 +4093,6 @@ function showGroupsDisplay(groups, type) {
     };
     modalDiv.onclick = (e) => { if(e.target === modalDiv) modalDiv.remove(); };
 }
-
-// ==================== نقاط المجموعات}
 
 // ==================== نقاط المجموعات ====================
 let currentGroupingForPoints = { groups: [], type: 'مجموعات', timestamp: null };
