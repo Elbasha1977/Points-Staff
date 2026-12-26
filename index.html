@@ -2034,7 +2034,7 @@ async function loadFirebaseData(){
   if(isSchoolManager()){
    for(const classId of classNames){
     const mirrorSnap=await firestoreDb.collection('schoolClasses').doc(firebaseProfile.schoolId+'__'+classId).get();
-    if(mirrorSnap.exists){const mirror=mirrorSnap.data();if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&mirror.classData!==undefined)allClassesData[classId]=mirror.classData;if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&mirror.studentGroupLock)studentGroupLocks[classId]=mirror.studentGroupLock;}
+    if(mirrorSnap.exists){const mirror=mirrorSnap.data();if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&mirror.classData!==undefined)allClassesData[classId]=mirror.classData;if(mirror.schoolId===firebaseProfile.schoolId&&mirror.classId===classId&&Object.prototype.hasOwnProperty.call(mirror,'studentGroupLock')){if(mirror.studentGroupLock)studentGroupLocks[classId]=mirror.studentGroupLock;else delete studentGroupLocks[classId];}}
    }
   }
   // Ensure a school manager always has a valid current class and initialized tenant-only class data.
@@ -4100,6 +4100,26 @@ let currentGroupingForPoints = { groups: [], type: 'مجموعات', timestamp: 
 function showGroupPointsSetup() {
     const students = getCurrentStudents();
     if (students.length < 2) { alert('⚠️ يجب أن يكون هناك طالبان على الأقل'); return; }
+    const locked = studentGroupLocks[currentClass];
+    if (locked && locked.locked && Array.isArray(locked.groups) && locked.groups.length) {
+        const byName = new Map(students.map(student => [String(student.name), student]));
+        const lockedGroups = locked.groups.map(names => (Array.isArray(names) ? names : []).map(name => byName.get(String(name))).filter(Boolean));
+        currentGroupingForPoints = { groups: lockedGroups, type: locked.type || 'مجموعات', timestamp: locked.lockedAt || Date.now() };
+        const select = document.getElementById('selectGroupForPoints');
+        select.innerHTML = '<option value="">-- اختر المجموعة --</option>';
+        lockedGroups.forEach((group, idx) => {
+            const groupName = currentGroupingForPoints.type === 'ثنائيات' ? '👥 الزوج ' + (idx + 1) : '👥 المجموعة ' + (idx + 1);
+            select.innerHTML += '<option value="' + idx + '">' + groupName + ' (' + group.length + ' طالب)</option>';
+        });
+        const reasonSelect = document.getElementById('groupPointsReasonSelect');
+        reasonSelect.innerHTML = '<option value="">-- اختر السبب --</option>';
+        positivePoints.forEach(p => { reasonSelect.innerHTML += '<option value="' + p.points + '">' + p.name + ' (' + (p.points > 0 ? '+' : '') + p.points + ')</option>'; });
+        negativePoints.forEach(n => { reasonSelect.innerHTML += '<option value="' + n.points + '">' + n.name + ' (' + n.points + ')</option>'; });
+        document.getElementById('groupMembersPreview').innerHTML = '';
+        document.getElementById('groupPointsSelectionInfo').innerHTML = '🔒 تم تحميل التصنيف المثبت لهذا الصف؛ ستُطبق النقاط على المجموعة المختارة دون إعادة توزيع الطلاب.';
+        document.getElementById('groupPointsSelectionModal').style.display = 'flex';
+        return;
+    }
     if (savedGroupings[currentClass] && savedGroupings[currentClass].groups && savedGroupings[currentClass].groups.length > 0) {
         const saved = savedGroupings[currentClass];
         const confirmLoad = confirm('📂 يوجد تقسيم محفوظ:\n\n📅 ' + saved.date + '\n👥 ' + saved.type + '\n📊 عدد: ' + saved.groups.length + '\n\nهل تريد استخدامه؟');
@@ -4133,7 +4153,8 @@ function createGroupsForPoints() {
     const students = getCurrentStudents();
     const count = parseInt(document.getElementById('groupPointsCount').value);
     const type = document.getElementById('groupPointsType').value;
-    if (count < 2 || count > 10) { alert('❌ أدخل رقماً بين 2 و 10'); return; }
+    if (!Number.isInteger(count) || count < 2 || count > 10) { alert('❌ أدخل رقماً صحيحاً بين 2 و 10'); return; }
+    if (type === 'مجموعات' && students.length < count) { alert('⚠️ عدد الطلاب أقل من عدد المجموعات'); return; }
     const sorted = sortStudentsByLevel(students);
     let groups = [];
     if (type === 'ثنائيات') {
@@ -7920,7 +7941,7 @@ document.getElementById('loginBtn').onclick = async function() {
       if(classSnap.exists){
         const mirror=classSnap.data();
         if(mirror.schoolId===staffSchoolId && mirror.classId===classId && mirror.classData!==undefined)scoped[classId]=mirror.classData;
-        if(mirror.schoolId===staffSchoolId && mirror.classId===classId && mirror.studentGroupLock)studentGroupLocks[classId]=mirror.studentGroupLock;
+        if(mirror.schoolId===staffSchoolId && mirror.classId===classId && Object.prototype.hasOwnProperty.call(mirror,'studentGroupLock')){if(mirror.studentGroupLock)studentGroupLocks[classId]=mirror.studentGroupLock;else delete studentGroupLocks[classId];}
       }
     }
     if(Object.keys(scoped).length===0){await firebaseAuth.signOut();firebaseCurrentUser=null;firebaseProfile=null;msgDiv.innerText='❌ لم نعثر على بيانات الفصول التابعة لمدرستك. افتح حساب مدير المدرسة، وتأكد من مزامنة بيانات المدرسة ثم راجع schoolId وإسناد classIds لحساب المعلم.';return;}
